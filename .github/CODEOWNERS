@@ -1,0 +1,19 @@
+# ==============================================================================
+# CODEOWNERS — AIU-SoftWave / shopsense-ai
+# Uncomment and assign GitHub handles or @AIU-SoftWave/<team> slugs once
+# teammates are onboarded (never use personal email addresses).
+# ==============================================================================
+
+# Governance & CI
+# /CONTRIBUTING.md            @AIU-SoftWave/leads
+# /.github/                   @AIU-SoftWave/leads
+
+# Domain / Subsystem Ownership
+# /data/                      @<data-eda-lead>
+# /notebooks/                 @<ml-lead>
+# /artifacts/                 @<ml-lead>
+# /backend/                   @<backend-lead>
+# /frontend/                  @<frontend-lead>
+# /**/Dockerfile*             @<backend-lead>
+# /compose*.yaml              @<backend-lead>
+# /docs/                      @<report-lead>
