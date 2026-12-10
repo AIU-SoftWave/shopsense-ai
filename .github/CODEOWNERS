@@ -1,19 +1,50 @@
 # ==============================================================================
 # CODEOWNERS — AIU-SoftWave / shopsense-ai
-# Uncomment and assign GitHub handles or @AIU-SoftWave/<team> slugs once
-# teammates are onboarded (never use personal email addresses).
+# Maps each subsystem to its Primary Owner + Team Lead (@AbooSalh).
+# Note: GitHub CODEOWNERS evaluates rules top-to-bottom and the LAST matching
+# pattern wins. Keep the default `*` catch-all at the top and more specific
+# overrides below broader directory rules.
 # ==============================================================================
 
-# Governance & CI
-# /CONTRIBUTING.md            @AIU-SoftWave/leads
-# /.github/                   @AIU-SoftWave/leads
+# Default fallback for any unlisted file or future directory (e.g., tests/)
+*                                           @AbooSalh
 
-# Domain / Subsystem Ownership
-# /data/                      @<data-eda-lead>
-# /notebooks/                 @<ml-lead>
-# /artifacts/                 @<ml-lead>
-# /backend/                   @<backend-lead>
-# /frontend/                  @<frontend-lead>
-# /**/Dockerfile*             @<backend-lead>
-# /compose*.yaml              @<backend-lead>
-# /docs/                      @<report-lead>
+# Governance, CI & Shared Environment Rails
+/.github/                                   @AbooSalh
+/requirements.txt                           @AbooSalh
+/.editorconfig                              @AbooSalh
+/.gitattributes                             @AbooSalh
+/.gitignore                                 @AbooSalh
+/.env.example                               @AbooSalh
+/CONTRIBUTING.md                            @AbooSalh
+/README.md                                  @AbooSalh
+
+# Role 1 — Data & EDA Lead
+/data/                                      @Mostafa-abozead @AbooSalh
+/notebooks/01_eda.ipynb                     @Mostafa-abozead @AbooSalh
+
+# Role 2 — Preprocessing & Feature Engineering Lead
+/src/                                       @xchan404 @AbooSalh
+/notebooks/02_preprocessing_and_fe.ipynb    @xchan404 @AbooSalh
+/notebooks/03b_*                            @xchan404 @AbooSalh
+
+# Role 3 — Supervised ML & Artifacts Lead
+# @muhammedhanii co-owns 03_modeling* as author of PR #21 (Issue #4)
+/notebooks/03_modeling*                     @mhmedhsny999-blip @muhammedhanii @AbooSalh
+/artifacts/                                 @mhmedhsny999-blip @AbooSalh
+
+# Role 4 — Clustering, SHAP & Report Lead
+/notebooks/04_clustering*                   @muhammedhanii @AbooSalh
+/docs/                                      @muhammedhanii @AbooSalh
+
+# Role 5 — Backend, AI Assistant & Infra Lead (Team Leader)
+/backend/                                   @AbooSalh
+/**/Dockerfile*                             @AbooSalh
+/compose*.yaml                              @AbooSalh
+
+# Role 6 — Frontend, What-If & Demo Lead
+/frontend/                                  @mostafaelbhary @AbooSalh
+# Intentional override: placed after `/docs/` above because the last matching
+# CODEOWNERS rule wins, routing presentation & Q&A files specifically to Role 6.
+/docs/ShopSense_AI_Presentation*            @mostafaelbhary @AbooSalh
+/docs/QA_PREP.md                            @mostafaelbhary @AbooSalh
