@@ -33,7 +33,18 @@ jobs:
         with:
           python-version: '3.12'
       - name: Install pinned project dependencies
-        run: python -m pip install -r requirements.txt
+        run: |
+          python -m pip install --only-binary :all: --ignore-installed --report dependency-report.json -r requirements.txt
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          report = json.loads(Path('dependency-report.json').read_text())
+          for package in sorted(report['install'], key=lambda item: item['metadata']['name'].lower()):
+              metadata = package['metadata']
+              digest = package['download_info']['archive_info']['hashes']['sha256']
+              print('LOCKED_PACKAGE {}=={} --hash=sha256:{}'.format(metadata['name'], metadata['version'], digest))
+          PY
       - name: Execute the checked-out modeling notebook
         run: |
           jupyter nbconvert --execute --to notebook --output-dir executed \
