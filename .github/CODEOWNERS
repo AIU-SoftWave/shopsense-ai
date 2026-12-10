@@ -1,19 +1,37 @@
 # ==============================================================================
 # CODEOWNERS — AIU-SoftWave / shopsense-ai
-# Uncomment and assign GitHub handles or @AIU-SoftWave/<team> slugs once
-# teammates are onboarded (never use personal email addresses).
+# Maps each subsystem to its Primary Owner + Team Lead (@AbooSalh).
 # ==============================================================================
 
-# Governance & CI
-# /CONTRIBUTING.md            @AIU-SoftWave/leads
-# /.github/                   @AIU-SoftWave/leads
+# Governance, CI & Repo Rails
+/.github/                                   @AbooSalh
+/CONTRIBUTING.md                            @AbooSalh
+/README.md                                  @AbooSalh
+/.env.example                               @AbooSalh
 
-# Domain / Subsystem Ownership
-# /data/                      @<data-eda-lead>
-# /notebooks/                 @<ml-lead>
-# /artifacts/                 @<ml-lead>
-# /backend/                   @<backend-lead>
-# /frontend/                  @<frontend-lead>
-# /**/Dockerfile*             @<backend-lead>
-# /compose*.yaml              @<backend-lead>
-# /docs/                      @<report-lead>
+# Role 1 — Data & EDA Lead
+/data/                                      @Mostafa-abozead @AbooSalh
+/notebooks/01_eda.ipynb                     @Mostafa-abozead @AbooSalh
+
+# Role 2 — Preprocessing & Feature Engineering Lead
+/src/                                       @xchan404 @AbooSalh
+/notebooks/02_preprocessing_and_fe.ipynb    @xchan404 @AbooSalh
+/notebooks/03b_*                            @xchan404 @AbooSalh
+
+# Role 3 — Supervised ML & Artifacts Lead
+/notebooks/03_modeling*                     @mhmedhsny999-blip @AbooSalh
+/artifacts/                                 @mhmedhsny999-blip @AbooSalh
+
+# Role 4 — Clustering, SHAP & Report Lead
+/notebooks/04_clustering*                   @muhammedhanii @AbooSalh
+/docs/                                      @muhammedhanii @AbooSalh
+
+# Role 5 — Backend, AI Assistant & Infra Lead (Team Leader)
+/backend/                                   @AbooSalh
+/**/Dockerfile*                             @AbooSalh
+/compose*.yaml                              @AbooSalh
+
+# Role 6 — Frontend, What-If & Demo Lead
+/frontend/                                  @mostafaelbhary @AbooSalh
+/docs/ShopSense_AI_Presentation*            @mostafaelbhary @AbooSalh
+/docs/QA_PREP.md                            @mostafaelbhary @AbooSalh
