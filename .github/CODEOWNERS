@@ -1,13 +1,23 @@
 # ==============================================================================
 # CODEOWNERS — AIU-SoftWave / shopsense-ai
 # Maps each subsystem to its Primary Owner + Team Lead (@AbooSalh).
+# Note: GitHub CODEOWNERS evaluates rules top-to-bottom and the LAST matching
+# pattern wins. Keep the default `*` catch-all at the top and more specific
+# overrides below broader directory rules.
 # ==============================================================================
 
-# Governance, CI & Repo Rails
+# Default fallback for any unlisted file or future directory (e.g., tests/)
+*                                           @AbooSalh
+
+# Governance, CI & Shared Environment Rails
 /.github/                                   @AbooSalh
+/requirements.txt                           @AbooSalh
+/.editorconfig                              @AbooSalh
+/.gitattributes                             @AbooSalh
+/.gitignore                                 @AbooSalh
+/.env.example                               @AbooSalh
 /CONTRIBUTING.md                            @AbooSalh
 /README.md                                  @AbooSalh
-/.env.example                               @AbooSalh
 
 # Role 1 — Data & EDA Lead
 /data/                                      @Mostafa-abozead @AbooSalh
@@ -19,7 +29,8 @@
 /notebooks/03b_*                            @xchan404 @AbooSalh
 
 # Role 3 — Supervised ML & Artifacts Lead
-/notebooks/03_modeling*                     @mhmedhsny999-blip @AbooSalh
+# @muhammedhanii co-owns 03_modeling* as author of PR #21 (Issue #4)
+/notebooks/03_modeling*                     @mhmedhsny999-blip @muhammedhanii @AbooSalh
 /artifacts/                                 @mhmedhsny999-blip @AbooSalh
 
 # Role 4 — Clustering, SHAP & Report Lead
@@ -33,5 +44,7 @@
 
 # Role 6 — Frontend, What-If & Demo Lead
 /frontend/                                  @mostafaelbhary @AbooSalh
+# Intentional override: placed after `/docs/` above because the last matching
+# CODEOWNERS rule wins, routing presentation & Q&A files specifically to Role 6.
 /docs/ShopSense_AI_Presentation*            @mostafaelbhary @AbooSalh
 /docs/QA_PREP.md                            @mostafaelbhary @AbooSalh
