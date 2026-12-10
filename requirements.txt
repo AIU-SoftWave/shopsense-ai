@@ -1,0 +1,14 @@
+# Core data-mining dependencies for ShopSense AI (Issue #1).
+# Exact versions verified on Python 3.12.3 with an isolated pip dry-run.
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+imbalanced-learn==0.14.2
+xgboost==3.4.1
+lightgbm==4.7.0
+shap==0.54.1
+matplotlib==3.11.2
+seaborn==0.13.2
+plotly==7.2.0
+joblib==1.6.0
+jupyter==1.1.1
