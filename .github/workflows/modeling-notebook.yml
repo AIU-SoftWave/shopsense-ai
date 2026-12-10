@@ -1,0 +1,46 @@
+name: Modeling notebook
+on:
+  pull_request:
+    paths:
+      - 'notebooks/03_modeling_and_tuning.ipynb'
+      - 'src/preprocessing.py'
+      - 'data/online_shoppers_intention.csv'
+      - 'requirements.txt'
+      - '.github/workflows/modeling-notebook.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'notebooks/03_modeling_and_tuning.ipynb'
+      - 'src/preprocessing.py'
+      - 'data/online_shoppers_intention.csv'
+      - 'requirements.txt'
+      - '.github/workflows/modeling-notebook.yml'
+permissions:
+  contents: read
+jobs:
+  execute:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      MKL_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned project dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Execute the checked-out modeling notebook
+        run: |
+          jupyter nbconvert --execute --to notebook --output-dir executed \
+            --ExecutePreprocessor.timeout=600 notebooks/03_modeling_and_tuning.ipynb
+      - name: Upload executed notebook
+        uses: actions/upload-artifact@v4
+        with:
+          name: executed-modeling-notebook
+          path: executed/03_modeling_and_tuning.ipynb
+          if-no-files-found: error
