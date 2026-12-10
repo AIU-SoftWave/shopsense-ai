@@ -23,6 +23,11 @@ Contract
    engineered features, in the order listed), followed by the one-hot
    expansions in ``CATEGORICAL_FEATURES`` order, with categories sorted
    ascending inside each categorical block (``OneHotEncoder`` default).
+6. ``Total_Pages`` and ``Total_Duration`` are exact sums of columns that stay in
+   the matrix, so the numeric block is rank-deficient. Read
+   :data:`LINEARLY_DEPENDENT_GROUPS` before interpreting coefficients,
+   permutation importance or SHAP values; it does not affect this module's
+   output shape or the #3 acceptance criteria.
 
 Randomness
 ----------
@@ -44,7 +49,8 @@ Public API
 ``load_dataset``, ``add_features``, ``build_preprocessor``, ``build_pipeline``,
 ``split_dataset``, ``get_feature_names``, ``outlier_report``, ``skew_report``.
 Constants: ``TARGET_COLUMN``, ``RAW_NUMERIC_FEATURES``, ``ENGINEERED_FEATURES``,
-``NUMERIC_FEATURES``, ``CATEGORICAL_FEATURES``, ``RANDOM_STATE``, ``TEST_SIZE``.
+``NUMERIC_FEATURES``, ``CATEGORICAL_FEATURES``, ``LINEARLY_DEPENDENT_GROUPS``,
+``RANDOM_STATE``, ``TEST_SIZE``.
 """
 
 from __future__ import annotations
@@ -105,8 +111,27 @@ ENGINEERED_FEATURES: tuple[str, ...] = (
 #: All numeric inputs to the scaler: raw numerics, then engineered features.
 NUMERIC_FEATURES: tuple[str, ...] = RAW_NUMERIC_FEATURES + ENGINEERED_FEATURES
 
-#: Categorical inputs. ``Weekend`` is cast to ``"True"``/``"False"`` strings;
-#: the four integer code columns are treated as categories, not magnitudes.
+#: Exact linear dependencies introduced by the engineered aggregates, mapped
+#: aggregate -> the raw components that are **still present** in the matrix.
+#: ``Total_Pages`` and ``Total_Duration`` are therefore rank-redundant with their
+#: components (16 numeric columns have rank 14). Consequence for #4/#5/#6:
+#: linear coefficients are not unique, permutation importance is split across the
+#: group, and SHAP attributes the same effect to the aggregate and its parts. Use
+#: this map to drop the aggregate, or to group the features together, before
+#: interpreting importances. It does not affect #3's acceptance criteria.
+LINEARLY_DEPENDENT_GROUPS: dict[str, tuple[str, ...]] = {
+    "Total_Pages": ("Administrative", "Informational", "ProductRelated"),
+    "Total_Duration": (
+        "Administrative_Duration",
+        "Informational_Duration",
+        "ProductRelated_Duration",
+    ),
+}
+
+#: Categorical inputs. ``Weekend`` is a bool and is one-hot encoded as
+#: ``Weekend_False``/``Weekend_True``; the four integer code columns are treated
+#: as categories, not magnitudes (``OperatingSystems_1`` is not "less than"
+#: ``OperatingSystems_2``).
 CATEGORICAL_FEATURES: tuple[str, ...] = (
     "Month",
     "VisitorType",
@@ -260,6 +285,12 @@ def add_features(df: pd.DataFrame) -> pd.DataFrame:
     Every formula is row-local: it uses only that session's own columns and
     never the target, so it cannot leak test information. The ``+1`` and
     ``+1e-5`` denominators keep the ratios finite for zero-activity sessions.
+
+    ``Total_Pages`` and ``Total_Duration`` are exact sums of columns that remain
+    in the matrix, so they add no new rank: see
+    :data:`LINEARLY_DEPENDENT_GROUPS`. Keep them for the required rubric deliverable
+    and for tree models, but drop or group them before interpreting linear
+    coefficients, permutation importance or SHAP values.
     """
     required = (
         "Administrative",
@@ -328,6 +359,12 @@ def build_preprocessor() -> ColumnTransformer:
         ``sparse_threshold=0.0`` forces a **dense** ``float64`` output and
         ``remainder="drop"`` guarantees only the declared columns survive.
 
+        Both branches are single-step ``Pipeline`` objects, so reach the fitted
+        estimator through the nested step name::
+
+            prep.named_transformers_["num"].named_steps["scaler"]   # RobustScaler
+            prep.named_transformers_["cat"].named_steps["onehot"]   # OneHotEncoder
+
     Notes
     -----
     The returned object is stateless until fitted. Call ``fit_transform`` on
@@ -340,10 +377,15 @@ def build_preprocessor() -> ColumnTransformer:
     Fitting on the concatenation of train and test would leak the test
     medians/IQRs and category vocabulary into training. Do not do it.
 
+    ``NUMERIC_FEATURES`` is linearly rank-deficient by construction:
+    ``Total_Pages`` and ``Total_Duration`` are exact sums of columns that remain
+    in the matrix. See :data:`LINEARLY_DEPENDENT_GROUPS` before reading linear
+    coefficients, permutation importance or SHAP values.
+
     Examples
     --------
     >>> prep = build_preprocessor()
-    >>> sorted(prep.named_transformers_)            # doctest: +SKIP
+    >>> sorted(name for name, _, _ in prep.transformers)
     ['cat', 'num']
     """
     numeric_pipeline = Pipeline(steps=[("scaler", RobustScaler())])
@@ -471,9 +513,11 @@ def get_feature_names(preprocessor: ColumnTransformer) -> list[str]:
     -------
     list[str]
         ``len(...)`` equals ``X_transformed.shape[1]``. Order is
-        ``NUMERIC_FEATURES`` first (unprefixed names because ``RobustScaler``
-        keeps one column per input), then the categorical blocks in
-        ``CATEGORICAL_FEATURES`` order, e.g. ``"cat__Month_Aug"``.
+        ``NUMERIC_FEATURES`` first, then the categorical blocks in
+        ``CATEGORICAL_FEATURES`` order. Names are **unprefixed** because
+        ``verbose_feature_names_out=False``: the first 16 entries are exactly
+        ``NUMERIC_FEATURES``, and categorical entries look like ``"Month_Aug"``
+        or ``"Weekend_True"`` (no ``cat__`` prefix).
 
     Raises
     ------
@@ -485,6 +529,8 @@ def get_feature_names(preprocessor: ColumnTransformer) -> list[str]:
     >>> names = get_feature_names(prep)              # doctest: +SKIP
     >>> names[:3]                                     # doctest: +SKIP
     ['Administrative', 'Administrative_Duration', 'Informational']
+    >>> names[16]                                     # doctest: +SKIP
+    'Month_Aug'
     """
     return [str(n) for n in preprocessor.get_feature_names_out()]
 
@@ -604,6 +650,7 @@ __all__ = [
     "NUMERIC_FEATURES",
     "CATEGORICAL_FEATURES",
     "PEAK_MONTHS",
+    "LINEARLY_DEPENDENT_GROUPS",
     "load_dataset",
     "add_features",
     "build_preprocessor",
