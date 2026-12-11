@@ -1,4 +1,15 @@
 {
+  "environment": {
+    "python_version": "3.12.13",
+    "pandas_version": "3.1.2",
+    "numpy_version": "2.5.5",
+    "sklearn_version": "1.10.0",
+    "lightgbm_version": "4.7.0",
+    "xgboost_version": "3.4.1",
+    "shap_version": "0.54.1",
+    "joblib_version": "1.6.0",
+    "generated_by": "python -m src.export_artifacts"
+  },
   "winner": {
     "name": "LightGBM (raw, tuned)",
     "best_params": {

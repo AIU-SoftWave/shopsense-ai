@@ -18,6 +18,7 @@ Produces six lightweight, reproducible artifacts under ``artifacts/``:
 from __future__ import annotations
 
 import json
+import platform
 import warnings
 from pathlib import Path
 from typing import Any
@@ -28,6 +29,7 @@ import numpy as np
 import pandas as pd
 import shap
 import sklearn
+import xgboost
 from imblearn.over_sampling import SMOTE
 from imblearn.pipeline import Pipeline as ImbPipeline
 from lightgbm import LGBMClassifier
@@ -265,6 +267,17 @@ def _train_and_verify_classifier(
     )
 
     metrics_payload = {
+        "environment": {
+            "python_version": platform.python_version(),
+            "pandas_version": pd.__version__,
+            "numpy_version": np.__version__,
+            "sklearn_version": sklearn.__version__,
+            "lightgbm_version": lightgbm.__version__,
+            "xgboost_version": xgboost.__version__,
+            "shap_version": shap.__version__,
+            "joblib_version": joblib.__version__,
+            "generated_by": "python -m src.export_artifacts",
+        },
         "winner": {
             "name": "LightGBM (raw, tuned)",
             "best_params": best_params,

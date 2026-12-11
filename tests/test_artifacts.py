@@ -2,8 +2,8 @@
 
 Runnable via either::
 
-    pytest artifacts/test_inference.py
-    python -m artifacts.test_inference
+    pytest tests/test_artifacts.py
+    python tests/test_artifacts.py
 """
 
 from __future__ import annotations
@@ -146,6 +146,11 @@ def test_kmeans_test_profile_parity_and_json_integrity() -> None:
     for json_name in ("metrics.json", "eda_summary.json", "cluster_profiles.json", "feature_schema.json"):
         data = json.loads((ARTIFACTS_DIR / json_name).read_text(encoding="utf-8"))
         _assert_no_nan_or_inf(data, json_name)
+
+    metrics = json.loads((ARTIFACTS_DIR / "metrics.json").read_text(encoding="utf-8"))
+    env = metrics.get("environment", {})
+    for key in ("python_version", "sklearn_version", "lightgbm_version", "generated_by"):
+        assert key in env and env[key], f"Missing environment.{key} in metrics.json"
 
 
 if __name__ == "__main__":
