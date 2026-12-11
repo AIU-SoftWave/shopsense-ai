@@ -1,0 +1,11 @@
+.git
+.venv
+**/__pycache__
+.pytest_cache
+notebooks
+data
+docs
+frontend
+artifacts/train_test_matrices.npz
+.env
+.env.*
