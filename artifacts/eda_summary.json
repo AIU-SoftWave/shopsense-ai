@@ -1,0 +1,550 @@
+{
+  "dataset_kpis": {
+    "raw_rows": 12330,
+    "deduplicated_rows": 12205,
+    "exact_duplicates_removed": 125,
+    "raw_buyers": 1908,
+    "raw_conversion_rate_pct": 15.47,
+    "deduplicated_conversion_rate_pct": 15.63,
+    "avg_page_values": 5.89,
+    "avg_bounce_rate": 0.0222,
+    "avg_exit_rate": 0.0431,
+    "avg_product_duration_sec": 1194.75
+  },
+  "pagevalues_split": {
+    "zero": {
+      "sessions": 9600,
+      "buyers": 370,
+      "conversion_rate_pct": 3.85
+    },
+    "positive": {
+      "sessions": 2730,
+      "buyers": 1538,
+      "conversion_rate_pct": 56.34
+    }
+  },
+  "by_month": [
+    {
+      "group": "Feb",
+      "sessions": 184,
+      "buyers": 3,
+      "conversion_rate_pct": 1.63
+    },
+    {
+      "group": "Mar",
+      "sessions": 1907,
+      "buyers": 192,
+      "conversion_rate_pct": 10.07
+    },
+    {
+      "group": "May",
+      "sessions": 3364,
+      "buyers": 365,
+      "conversion_rate_pct": 10.85
+    },
+    {
+      "group": "June",
+      "sessions": 288,
+      "buyers": 29,
+      "conversion_rate_pct": 10.07
+    },
+    {
+      "group": "Jul",
+      "sessions": 432,
+      "buyers": 66,
+      "conversion_rate_pct": 15.28
+    },
+    {
+      "group": "Aug",
+      "sessions": 433,
+      "buyers": 76,
+      "conversion_rate_pct": 17.55
+    },
+    {
+      "group": "Sep",
+      "sessions": 448,
+      "buyers": 86,
+      "conversion_rate_pct": 19.2
+    },
+    {
+      "group": "Oct",
+      "sessions": 549,
+      "buyers": 115,
+      "conversion_rate_pct": 20.95
+    },
+    {
+      "group": "Nov",
+      "sessions": 2998,
+      "buyers": 760,
+      "conversion_rate_pct": 25.35
+    },
+    {
+      "group": "Dec",
+      "sessions": 1727,
+      "buyers": 216,
+      "conversion_rate_pct": 12.51
+    }
+  ],
+  "by_visitor_type": [
+    {
+      "group": "Returning_Visitor",
+      "sessions": 10551,
+      "buyers": 1470,
+      "conversion_rate_pct": 13.93
+    },
+    {
+      "group": "New_Visitor",
+      "sessions": 1694,
+      "buyers": 422,
+      "conversion_rate_pct": 24.91
+    },
+    {
+      "group": "Other",
+      "sessions": 85,
+      "buyers": 16,
+      "conversion_rate_pct": 18.82
+    }
+  ],
+  "by_weekend": [
+    {
+      "group": "False",
+      "sessions": 9462,
+      "buyers": 1409,
+      "conversion_rate_pct": 14.89
+    },
+    {
+      "group": "True",
+      "sessions": 2868,
+      "buyers": 499,
+      "conversion_rate_pct": 17.4
+    }
+  ],
+  "by_special_day": [
+    {
+      "group": "0.0",
+      "sessions": 11079,
+      "buyers": 1831,
+      "conversion_rate_pct": 16.53
+    },
+    {
+      "group": "0.2",
+      "sessions": 178,
+      "buyers": 14,
+      "conversion_rate_pct": 7.87
+    },
+    {
+      "group": "0.4",
+      "sessions": 243,
+      "buyers": 13,
+      "conversion_rate_pct": 5.35
+    },
+    {
+      "group": "0.6",
+      "sessions": 351,
+      "buyers": 29,
+      "conversion_rate_pct": 8.26
+    },
+    {
+      "group": "0.8",
+      "sessions": 325,
+      "buyers": 11,
+      "conversion_rate_pct": 3.38
+    },
+    {
+      "group": "1.0",
+      "sessions": 154,
+      "buyers": 10,
+      "conversion_rate_pct": 6.49
+    }
+  ],
+  "by_traffic_type": [
+    {
+      "group": "1",
+      "sessions": 2451,
+      "buyers": 262,
+      "conversion_rate_pct": 10.69
+    },
+    {
+      "group": "2",
+      "sessions": 3913,
+      "buyers": 847,
+      "conversion_rate_pct": 21.65
+    },
+    {
+      "group": "3",
+      "sessions": 2052,
+      "buyers": 180,
+      "conversion_rate_pct": 8.77
+    },
+    {
+      "group": "4",
+      "sessions": 1069,
+      "buyers": 165,
+      "conversion_rate_pct": 15.43
+    },
+    {
+      "group": "5",
+      "sessions": 260,
+      "buyers": 56,
+      "conversion_rate_pct": 21.54
+    },
+    {
+      "group": "6",
+      "sessions": 444,
+      "buyers": 53,
+      "conversion_rate_pct": 11.94
+    },
+    {
+      "group": "7",
+      "sessions": 40,
+      "buyers": 12,
+      "conversion_rate_pct": 30.0
+    },
+    {
+      "group": "8",
+      "sessions": 343,
+      "buyers": 95,
+      "conversion_rate_pct": 27.7
+    },
+    {
+      "group": "9",
+      "sessions": 42,
+      "buyers": 4,
+      "conversion_rate_pct": 9.52
+    },
+    {
+      "group": "10",
+      "sessions": 450,
+      "buyers": 90,
+      "conversion_rate_pct": 20.0
+    },
+    {
+      "group": "11",
+      "sessions": 247,
+      "buyers": 47,
+      "conversion_rate_pct": 19.03
+    },
+    {
+      "group": "12",
+      "sessions": 1,
+      "buyers": 0,
+      "conversion_rate_pct": 0.0
+    },
+    {
+      "group": "13",
+      "sessions": 738,
+      "buyers": 43,
+      "conversion_rate_pct": 5.83
+    },
+    {
+      "group": "14",
+      "sessions": 13,
+      "buyers": 2,
+      "conversion_rate_pct": 15.38
+    },
+    {
+      "group": "15",
+      "sessions": 38,
+      "buyers": 0,
+      "conversion_rate_pct": 0.0
+    },
+    {
+      "group": "16",
+      "sessions": 3,
+      "buyers": 1,
+      "conversion_rate_pct": 33.33
+    },
+    {
+      "group": "17",
+      "sessions": 1,
+      "buyers": 0,
+      "conversion_rate_pct": 0.0
+    },
+    {
+      "group": "18",
+      "sessions": 10,
+      "buyers": 0,
+      "conversion_rate_pct": 0.0
+    },
+    {
+      "group": "19",
+      "sessions": 17,
+      "buyers": 1,
+      "conversion_rate_pct": 5.88
+    },
+    {
+      "group": "20",
+      "sessions": 198,
+      "buyers": 50,
+      "conversion_rate_pct": 25.25
+    }
+  ],
+  "by_region": [
+    {
+      "group": "1",
+      "sessions": 4780,
+      "buyers": 771,
+      "conversion_rate_pct": 16.13
+    },
+    {
+      "group": "2",
+      "sessions": 1136,
+      "buyers": 188,
+      "conversion_rate_pct": 16.55
+    },
+    {
+      "group": "3",
+      "sessions": 2403,
+      "buyers": 349,
+      "conversion_rate_pct": 14.52
+    },
+    {
+      "group": "4",
+      "sessions": 1182,
+      "buyers": 175,
+      "conversion_rate_pct": 14.81
+    },
+    {
+      "group": "5",
+      "sessions": 318,
+      "buyers": 52,
+      "conversion_rate_pct": 16.35
+    },
+    {
+      "group": "6",
+      "sessions": 805,
+      "buyers": 112,
+      "conversion_rate_pct": 13.91
+    },
+    {
+      "group": "7",
+      "sessions": 761,
+      "buyers": 119,
+      "conversion_rate_pct": 15.64
+    },
+    {
+      "group": "8",
+      "sessions": 434,
+      "buyers": 56,
+      "conversion_rate_pct": 12.9
+    },
+    {
+      "group": "9",
+      "sessions": 511,
+      "buyers": 86,
+      "conversion_rate_pct": 16.83
+    }
+  ],
+  "month_x_visitor_type": [
+    {
+      "month": "Feb",
+      "visitor_type": "New_Visitor",
+      "sessions": 1,
+      "buyers": 0,
+      "conversion_rate_pct": 0.0
+    },
+    {
+      "month": "Feb",
+      "visitor_type": "Returning_Visitor",
+      "sessions": 183,
+      "buyers": 3,
+      "conversion_rate_pct": 1.64
+    },
+    {
+      "month": "Feb",
+      "visitor_type": "Other",
+      "sessions": 0,
+      "buyers": 0,
+      "conversion_rate_pct": null
+    },
+    {
+      "month": "Mar",
+      "visitor_type": "New_Visitor",
+      "sessions": 232,
+      "buyers": 36,
+      "conversion_rate_pct": 15.52
+    },
+    {
+      "month": "Mar",
+      "visitor_type": "Returning_Visitor",
+      "sessions": 1675,
+      "buyers": 156,
+      "conversion_rate_pct": 9.31
+    },
+    {
+      "month": "Mar",
+      "visitor_type": "Other",
+      "sessions": 0,
+      "buyers": 0,
+      "conversion_rate_pct": null
+    },
+    {
+      "month": "May",
+      "visitor_type": "New_Visitor",
+      "sessions": 319,
+      "buyers": 88,
+      "conversion_rate_pct": 27.59
+    },
+    {
+      "month": "May",
+      "visitor_type": "Returning_Visitor",
+      "sessions": 3045,
+      "buyers": 277,
+      "conversion_rate_pct": 9.1
+    },
+    {
+      "month": "May",
+      "visitor_type": "Other",
+      "sessions": 0,
+      "buyers": 0,
+      "conversion_rate_pct": null
+    },
+    {
+      "month": "June",
+      "visitor_type": "New_Visitor",
+      "sessions": 30,
+      "buyers": 7,
+      "conversion_rate_pct": 23.33
+    },
+    {
+      "month": "June",
+      "visitor_type": "Returning_Visitor",
+      "sessions": 257,
+      "buyers": 22,
+      "conversion_rate_pct": 8.56
+    },
+    {
+      "month": "June",
+      "visitor_type": "Other",
+      "sessions": 1,
+      "buyers": 0,
+      "conversion_rate_pct": 0.0
+    },
+    {
+      "month": "Jul",
+      "visitor_type": "New_Visitor",
+      "sessions": 54,
+      "buyers": 11,
+      "conversion_rate_pct": 20.37
+    },
+    {
+      "month": "Jul",
+      "visitor_type": "Returning_Visitor",
+      "sessions": 378,
+      "buyers": 55,
+      "conversion_rate_pct": 14.55
+    },
+    {
+      "month": "Jul",
+      "visitor_type": "Other",
+      "sessions": 0,
+      "buyers": 0,
+      "conversion_rate_pct": null
+    },
+    {
+      "month": "Aug",
+      "visitor_type": "New_Visitor",
+      "sessions": 72,
+      "buyers": 21,
+      "conversion_rate_pct": 29.17
+    },
+    {
+      "month": "Aug",
+      "visitor_type": "Returning_Visitor",
+      "sessions": 361,
+      "buyers": 55,
+      "conversion_rate_pct": 15.24
+    },
+    {
+      "month": "Aug",
+      "visitor_type": "Other",
+      "sessions": 0,
+      "buyers": 0,
+      "conversion_rate_pct": null
+    },
+    {
+      "month": "Sep",
+      "visitor_type": "New_Visitor",
+      "sessions": 108,
+      "buyers": 28,
+      "conversion_rate_pct": 25.93
+    },
+    {
+      "month": "Sep",
+      "visitor_type": "Returning_Visitor",
+      "sessions": 340,
+      "buyers": 58,
+      "conversion_rate_pct": 17.06
+    },
+    {
+      "month": "Sep",
+      "visitor_type": "Other",
+      "sessions": 0,
+      "buyers": 0,
+      "conversion_rate_pct": null
+    },
+    {
+      "month": "Oct",
+      "visitor_type": "New_Visitor",
+      "sessions": 124,
+      "buyers": 28,
+      "conversion_rate_pct": 22.58
+    },
+    {
+      "month": "Oct",
+      "visitor_type": "Returning_Visitor",
+      "sessions": 425,
+      "buyers": 87,
+      "conversion_rate_pct": 20.47
+    },
+    {
+      "month": "Oct",
+      "visitor_type": "Other",
+      "sessions": 0,
+      "buyers": 0,
+      "conversion_rate_pct": null
+    },
+    {
+      "month": "Nov",
+      "visitor_type": "New_Visitor",
+      "sessions": 419,
+      "buyers": 128,
+      "conversion_rate_pct": 30.55
+    },
+    {
+      "month": "Nov",
+      "visitor_type": "Returning_Visitor",
+      "sessions": 2557,
+      "buyers": 629,
+      "conversion_rate_pct": 24.6
+    },
+    {
+      "month": "Nov",
+      "visitor_type": "Other",
+      "sessions": 22,
+      "buyers": 3,
+      "conversion_rate_pct": 13.64
+    },
+    {
+      "month": "Dec",
+      "visitor_type": "New_Visitor",
+      "sessions": 335,
+      "buyers": 75,
+      "conversion_rate_pct": 22.39
+    },
+    {
+      "month": "Dec",
+      "visitor_type": "Returning_Visitor",
+      "sessions": 1330,
+      "buyers": 128,
+      "conversion_rate_pct": 9.62
+    },
+    {
+      "month": "Dec",
+      "visitor_type": "Other",
+      "sessions": 62,
+      "buyers": 13,
+      "conversion_rate_pct": 20.97
+    }
+  ]
+}
