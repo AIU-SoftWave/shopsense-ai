@@ -11,6 +11,7 @@ import io
 import os
 from collections import Counter
 from contextlib import asynccontextmanager
+from typing import Annotated
 
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
@@ -69,7 +70,7 @@ async def _validation(_: Request, exc: RequestValidationError) -> JSONResponse:
     return JSONResponse(status_code=422, content={"detail": errors})
 
 
-@app.get("/health", response_model=HealthResponse)
+@app.get("/health")
 def health() -> HealthResponse:
     missing = service.missing_artifacts()
     ready = not missing and service.json_loaded and service.models_loaded
@@ -102,7 +103,7 @@ def _row_error_messages(exc: ValidationError) -> list[str]:
 
 
 @app.post("/api/predict-batch", response_model=BatchResponse)
-async def predict_batch(file: UploadFile = File(...)) -> dict:
+async def predict_batch(file: Annotated[UploadFile, File()]) -> dict:
     raw = await file.read(MAX_UPLOAD_BYTES + 1)
     if len(raw) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=400, detail=f"File too large (max {MAX_UPLOAD_BYTES // (1024 * 1024)} MB).")

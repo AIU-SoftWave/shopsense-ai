@@ -57,7 +57,8 @@ def _post_csv(client, content: bytes):
 def test_health(client):
     body = client.get("/health").json()
     assert body["status"] == "ok"
-    assert body["models_loaded"] and body["artifacts_loaded"]
+    assert body["models_loaded"]
+    assert body["artifacts_loaded"]
     assert body["missing_artifacts"] == []
 
 
@@ -65,7 +66,8 @@ def test_overview_and_segments(client):
     ov = client.get("/api/overview").json()
     assert set(ov) == {"eda_summary", "metrics", "feature_schema"}
     seg = client.get("/api/segments").json()
-    assert "train_clusters" in seg and "pca" in seg
+    assert "train_clusters" in seg
+    assert "pca" in seg
 
 
 def test_predict_valid(client):

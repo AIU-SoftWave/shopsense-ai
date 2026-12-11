@@ -8,14 +8,15 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     OMP_NUM_THREADS=1
 
 # LightGBM needs the OpenMP runtime
+# hadolint ignore=DL3008
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /srv
 
-COPY backend/requirements.txt backend/requirements.txt
-RUN pip install -r backend/requirements.txt
+COPY backend/requirements.lock.txt backend/requirements.lock.txt
+RUN pip install --only-binary :all: --require-hashes -r backend/requirements.lock.txt
 
 # Layout must match backend/app/services/ml_service.py (PROJECT_ROOT = /srv)
 COPY src/ src/

@@ -84,7 +84,7 @@ class MLService:
                 self._explainer = shap.TreeExplainer(model, model_output="raw")
                 self._feature_names = _feature_names(self._clf.named_steps["prep"])
                 self.load_error = None
-            except Exception as exc:  # noqa: BLE001 - surfaced via /health, not a crash
+            except Exception as exc:  # surfaced via /health, not a crash
                 self._clf = self._km = self._explainer = None
                 self.load_error = f"{type(exc).__name__}: {exc}"
 
