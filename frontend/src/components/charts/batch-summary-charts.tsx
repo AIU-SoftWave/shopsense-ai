@@ -99,7 +99,7 @@ export function BatchBreakdownCharts({ summary }: { summary: BatchSummary }) {
                 dataKey="name"
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(value: string) => value.replace(/\s*\(.*\)/, "")}
+                tickFormatter={(value: string) => value.replace(/\s*\([^)]*\)/, "")}
               />
               <YAxis tickLine={false} axisLine={false} width={36} allowDecimals={false} />
               <Tooltip
@@ -125,10 +125,10 @@ export function BatchBreakdownCharts({ summary }: { summary: BatchSummary }) {
       </div>
 
       <div>
-        <h3 className="mb-2 text-sm font-semibold text-slate-700">Risk band distribution</h3>
+        <h3 className="mb-2 text-sm font-semibold text-slate-700">Likelihood band distribution</h3>
         <div
           role="img"
-          aria-label="Predicted risk band distribution bar chart"
+          aria-label="Predicted likelihood band distribution bar chart"
           className="h-56 w-full"
         >
           <ResponsiveContainer width="100%" height="100%">
@@ -149,10 +149,10 @@ export function BatchBreakdownCharts({ summary }: { summary: BatchSummary }) {
           </ResponsiveContainer>
         </div>
         <ChartDataTable
-          caption="Predicted risk band distribution data"
+          caption="Predicted likelihood band distribution data"
           rows={riskData}
           columns={[
-            { header: "Risk band", cell: (row) => row.name },
+            { header: "Likelihood band", cell: (row) => row.name },
             { header: "Sessions", cell: (row) => formatInt(row.value) },
           ]}
         />

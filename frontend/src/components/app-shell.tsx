@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { ReactNode } from "react";
+import { useEffect, useRef, type ReactNode } from "react";
 
 import { getHealth } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -32,7 +32,26 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 function ApiStatus() {
-  const { data, loading, error } = useApi(getHealth);
+  const { data, loading, error, reload } = useApi(getHealth);
+  const requestInFlight = useRef(true);
+
+  useEffect(() => {
+    if (!loading) {
+      requestInFlight.current = false;
+    }
+  }, [loading]);
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      if (requestInFlight.current) {
+        return;
+      }
+      requestInFlight.current = true;
+      reload();
+    }, 30_000);
+
+    return () => window.clearInterval(intervalId);
+  }, [reload]);
 
   let label = "API online";
   let dot = "bg-emerald-500";

@@ -74,7 +74,7 @@ export function OverviewView() {
         <StatCard
           label="Conversion rate"
           value={formatPct(kpis.deduplicated_conversion_rate_pct, 2)}
-          hint={`${formatInt(kpis.raw_buyers)} buyers in the raw dataset`}
+          hint={`Share of ${formatInt(kpis.deduplicated_rows)} deduplicated sessions`}
           tone="success"
         />
         <StatCard

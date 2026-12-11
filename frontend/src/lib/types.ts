@@ -35,6 +35,14 @@ export interface PageValuesSplitEntry {
   conversion_rate_pct: number;
 }
 
+export interface MonthVisitorTypeStat {
+  month: MonthName;
+  visitor_type: VisitorTypeName;
+  sessions: number;
+  buyers: number;
+  conversion_rate_pct: number | null;
+}
+
 export interface DatasetKpis {
   raw_rows: number;
   deduplicated_rows: number;
@@ -57,7 +65,7 @@ export interface EdaSummary {
   by_special_day: GroupStat[];
   by_traffic_type: GroupStat[];
   by_region: GroupStat[];
-  month_x_visitor_type: unknown;
+  month_x_visitor_type: MonthVisitorTypeStat[];
 }
 
 export interface HeldoutMetrics {

@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import { getOverview, predictBatch, toErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { getCsvDataRowsError, MAX_CSV_DATA_ROWS } from "@/lib/csv-records";
 import { downloadText, toCsv } from "@/lib/download";
 import { formatBytes, formatInt, formatPct, formatProbability } from "@/lib/format";
 import { buildSampleCsv } from "@/lib/sample-csv";
@@ -39,11 +40,13 @@ export function BatchView() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [validatingFile, setValidatingFile] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<BatchResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
+  const fileValidationId = useRef(0);
 
   const schema: FeatureSchema | null = schemaQuery.data?.feature_schema ?? null;
 
@@ -54,32 +57,52 @@ export function BatchView() {
   }
 
   function clearUploadState() {
+    fileValidationId.current += 1;
     setSelectedFile(null);
+    setValidatingFile(false);
     setFileError(null);
     setError(null);
     setResult(null);
     resetFileInput();
   }
 
-  function acceptFile(file: File | null) {
+  async function acceptFile(file: File | null) {
     if (!file) {
       clearUploadState();
       return;
     }
+    const validationId = ++fileValidationId.current;
     const validationError = validateCsvFile(file);
-    if (validationError) {
-      setSelectedFile(null);
-      setFileError(validationError);
-      setError(null);
-      setResult(null);
-      resetFileInput();
-      return;
-    }
+    setSelectedFile(null);
+    setValidatingFile(false);
     setFileError(null);
     setError(null);
     setResult(null);
-    setSelectedFile(file);
     resetFileInput();
+    if (validationError) {
+      setFileError(validationError);
+      return;
+    }
+    setValidatingFile(true);
+    try {
+      const csvError = getCsvDataRowsError(await file.text());
+      if (validationId !== fileValidationId.current) {
+        return;
+      }
+      if (csvError) {
+        setFileError(csvError);
+        return;
+      }
+      setSelectedFile(file);
+    } catch (caught) {
+      if (validationId === fileValidationId.current) {
+        setFileError(`Could not read the selected CSV file: ${toErrorMessage(caught)}`);
+      }
+    } finally {
+      if (validationId === fileValidationId.current) {
+        setValidatingFile(false);
+      }
+    }
   }
 
   function clearAll() {
@@ -174,7 +197,7 @@ export function BatchView() {
               onDrop={(event) => {
                 event.preventDefault();
                 setDragging(false);
-                acceptFile(event.dataTransfer.files?.[0] ?? null);
+                void acceptFile(event.dataTransfer.files?.[0] ?? null);
               }}
               className={cn(
                 "rounded-2xl border-2 border-dashed px-6 py-10 text-center transition-colors",
@@ -192,7 +215,8 @@ export function BatchView() {
                   Drag and drop a CSV here, or browse
                 </span>
                 <span className="mt-1 block text-xs text-slate-500">
-                  Up to 5 MB and 5,000 rows. All 17 raw input columns are required.
+                  Up to 5 MB and {MAX_CSV_DATA_ROWS.toLocaleString("en-US")} data rows. All 17
+                  raw input columns are required.
                 </span>
               </label>
               <input
@@ -201,9 +225,16 @@ export function BatchView() {
                 type="file"
                 accept=".csv,text/csv"
                 className="sr-only"
-                onChange={(event) => acceptFile(event.target.files?.[0] ?? null)}
+                onChange={(event) => void acceptFile(event.target.files?.[0] ?? null)}
               />
             </div>
+
+            {validatingFile ? (
+              <div role="status" className="flex items-center gap-2 text-sm text-slate-500">
+                <Spinner className="h-4 w-4" />
+                Checking CSV rows...
+              </div>
+            ) : null}
 
             {selectedFile ? (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
@@ -218,7 +249,7 @@ export function BatchView() {
             ) : null}
 
             <div className="flex flex-wrap items-center gap-3">
-              <Button onClick={handleScore} disabled={!selectedFile || submitting}>
+              <Button onClick={handleScore} disabled={!selectedFile || submitting || validatingFile}>
                 {submitting ? (
                   <>
                     <Spinner className="h-4 w-4 border-white/40 border-t-white" />
@@ -317,7 +348,7 @@ export function BatchView() {
           <Card>
             <CardHeader
               title="Predicted conversion summary"
-              description="Outcome split and K-Means persona / risk band distributions from the scored rows."
+              description="Outcome split and K-Means persona / likelihood band distributions from the scored rows."
             />
             <CardBody className="grid gap-6 lg:grid-cols-3">
               <div className="lg:col-span-1">
@@ -347,7 +378,7 @@ export function BatchView() {
                   <Th>Row</Th>
                   <Th>Purchase probability</Th>
                   <Th>Prediction</Th>
-                  <Th>Risk band</Th>
+                  <Th>Likelihood Band</Th>
                   <Th>Persona</Th>
                   <Th>Cluster</Th>
                 </Tr>

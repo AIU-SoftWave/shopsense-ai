@@ -36,7 +36,9 @@ export function ProbabilityGauge({
   return (
     <div
       role="img"
-      aria-label={`Purchase probability ${formatProbability(clamped)} with ${riskBand.toLowerCase()} risk. Decision threshold ${formatProbability(
+      aria-label={`Purchase probability ${formatProbability(
+        clamped,
+      )} with ${riskBand.toLowerCase()} purchase likelihood. Decision threshold ${formatProbability(
         thresholdFraction,
       )}.`}
       className="mx-auto w-full max-w-sm"

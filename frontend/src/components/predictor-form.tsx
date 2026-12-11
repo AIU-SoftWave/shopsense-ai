@@ -5,12 +5,9 @@ import { useState, type FormEvent } from "react";
 import { getValidationIssues, predictSession, toErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatFeatureName, formatProbability, formatSigned } from "@/lib/format";
-import { formatLimit, guidanceHint, numericLimitsFor } from "@/lib/validation";
-import type {
-  FeatureSchema,
-  PredictionResponse,
-  SessionInput,
-} from "@/lib/types";
+import { buildPayload, type FormValues } from "@/lib/predictor";
+import { guidanceHint, numericLimitsFor } from "@/lib/validation";
+import type { FeatureSchema, PredictionResponse } from "@/lib/types";
 import { ShapDriverChart } from "./charts/shap-driver-chart";
 import { ProbabilityGauge } from "./charts/probability-gauge";
 import { Badge, riskTone } from "./ui/badge";
@@ -18,8 +15,6 @@ import { Button } from "./ui/button";
 import { Card, CardBody, CardHeader } from "./ui/card";
 import { PageHeader } from "./ui/page-header";
 import { EmptyState, InlineAlert, LoadingState, Spinner } from "./ui/states";
-
-type FormValues = Record<string, string | boolean>;
 
 const LABELS: Record<string, string> = {
   Administrative: "Administrative pages",
@@ -78,68 +73,6 @@ function buildInitialValues(schema: FeatureSchema): FormValues {
   return values;
 }
 
-function buildPayload(
-  schema: FeatureSchema,
-  values: FormValues,
-): { payload: SessionInput | null; errors: Record<string, string> } {
-  const errors: Record<string, string> = {};
-  const payload: Record<string, unknown> = {};
-
-  for (const column of schema.raw_input_columns) {
-    const numeric = schema.numeric_features[column];
-    if (numeric) {
-      const limits = numericLimitsFor(column, numeric);
-      const raw = String(values[column] ?? "").trim();
-      if (raw === "") {
-        errors[column] = "This field is required.";
-        continue;
-      }
-      const parsed = Number(raw);
-      if (!Number.isFinite(parsed)) {
-        errors[column] = "Enter a valid number.";
-        continue;
-      }
-      if (numeric.dtype === "int" && !Number.isInteger(parsed)) {
-        errors[column] = "Enter a whole number.";
-        continue;
-      }
-      if (parsed < limits.min || parsed > limits.max) {
-        errors[column] = `Must be between ${formatLimit(limits.min)} and ${formatLimit(
-          limits.max,
-        )}.`;
-        continue;
-      }
-      payload[column] = parsed;
-      continue;
-    }
-
-    const categorical = schema.categorical_features[column];
-    if (!categorical) {
-      errors[column] = "No validation schema is available for this field.";
-      continue;
-    }
-    if (categorical.dtype === "bool") {
-      payload[column] = Boolean(values[column]);
-      continue;
-    }
-    const raw = String(values[column] ?? "");
-    if (raw === "") {
-      errors[column] = "This field is required.";
-      continue;
-    }
-    if (!categorical.allowed_values.map(String).includes(raw)) {
-      errors[column] = "Choose a valid option.";
-      continue;
-    }
-    payload[column] = categorical.dtype === "int" ? Number(raw) : raw;
-  }
-
-  if (Object.keys(errors).length > 0) {
-    return { payload: null, errors };
-  }
-  return { payload: payload as unknown as SessionInput, errors };
-}
-
 function displayOptionLabel(value: string | number | boolean): string {
   return String(value).replace(/_/g, " ");
 }
@@ -172,6 +105,10 @@ export function PredictorForm({ schema }: { schema: FeatureSchema }) {
     setResult(null);
     setFieldErrors({});
     setFormError(null);
+  }
+
+  function clearResult() {
+    setResult(null);
   }
 
   function renderNumericField(column: string) {
@@ -353,7 +290,7 @@ export function PredictorForm({ schema }: { schema: FeatureSchema }) {
             description="17 raw session attributes, validated against artifact-derived bounds."
             action={
               <Button variant="ghost" size="sm" onClick={resetDefaults} disabled={submitting}>
-                Reset defaults
+                Reset form
               </Button>
             }
           />
@@ -399,7 +336,7 @@ export function PredictorForm({ schema }: { schema: FeatureSchema }) {
                     "Run prediction"
                   )}
                 </Button>
-                <Button variant="secondary" onClick={resetDefaults} disabled={submitting}>
+                <Button variant="secondary" onClick={clearResult} disabled={submitting}>
                   Clear result
                 </Button>
               </div>
@@ -433,7 +370,9 @@ export function PredictorForm({ schema }: { schema: FeatureSchema }) {
                   <Badge tone={result.will_purchase ? "success" : "neutral"}>
                     {result.will_purchase ? "Predicted to purchase" : "Not predicted to purchase"}
                   </Badge>
-                  <Badge tone={riskTone(result.risk_band)}>{result.risk_band} risk</Badge>
+                  <Badge tone={riskTone(result.risk_band)}>
+                    {result.risk_band} purchase likelihood
+                  </Badge>
                   <Badge tone="brand">{result.persona_name}</Badge>
                 </div>
                 <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-slate-100 pt-4 text-sm">
@@ -450,7 +389,7 @@ export function PredictorForm({ schema }: { schema: FeatureSchema }) {
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-500">Risk band</dt>
+                    <dt className="text-slate-500">Likelihood band</dt>
                     <dd className="mt-1 font-semibold text-slate-900">{result.risk_band}</dd>
                   </div>
                   <div>
