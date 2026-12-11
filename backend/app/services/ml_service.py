@@ -148,7 +148,7 @@ class MLService:
         ]
         return {
             "purchase_probability": round(p, 6),
-            "predicted_revenue": p >= self.threshold,
+            "will_purchase": p >= self.threshold,
             "threshold": round(self.threshold, 6),
             "risk_band": self.risk_band(p),
             "cluster_id": cid,
@@ -162,7 +162,7 @@ class MLService:
         return [
             {
                 "purchase_probability": round(float(p), 6),
-                "predicted_revenue": bool(p >= self.threshold),
+                "will_purchase": bool(p >= self.threshold),
                 "risk_band": self.risk_band(float(p)),
                 "cluster_id": int(c),
                 "persona_name": self._persona(int(c)),

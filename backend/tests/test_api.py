@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import json
 import sys
 from pathlib import Path
 
@@ -75,10 +76,15 @@ def test_predict_valid(client):
     assert r.status_code == 200, r.text
     body = r.json()
     assert 0.0 <= body["purchase_probability"] <= 1.0
-    assert isinstance(body["predicted_revenue"], bool)
+    assert isinstance(body["will_purchase"], bool)
     assert body["risk_band"] in {"Low", "Medium", "High"}
     assert body["persona_name"]
-    assert abs(body["threshold"] - 0.298329) < 1e-5
+    expected_threshold = float(
+        json.loads((BACKEND_ROOT.parent / "artifacts" / "metrics.json").read_text(encoding="utf-8"))["winner"][
+            "oof_threshold"
+        ]
+    )
+    assert abs(body["threshold"] - expected_threshold) < 1e-5
     assert len(body["top_shap_drivers"]) == 5
     d = body["top_shap_drivers"][0]
     assert {"feature", "shap_value", "direction"} <= set(d)

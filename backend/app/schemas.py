@@ -66,8 +66,8 @@ class ShapDriver(BaseModel):
 
 class PredictionResponse(BaseModel):
     purchase_probability: float
-    predicted_revenue: bool = Field(
-        description="Predicted Revenue label (True = purchase) at the tuned decision threshold."
+    will_purchase: bool = Field(
+        description="Whether the session is predicted to convert (True = purchase) at the tuned decision threshold."
     )
     threshold: float
     risk_band: Literal["Low", "Medium", "High"]
@@ -79,7 +79,7 @@ class PredictionResponse(BaseModel):
 class BatchRowResult(BaseModel):
     row: int = Field(description="1-based data row number in the uploaded CSV.")
     purchase_probability: float
-    predicted_revenue: bool
+    will_purchase: bool
     risk_band: Literal["Low", "Medium", "High"]
     cluster_id: int
     persona_name: str

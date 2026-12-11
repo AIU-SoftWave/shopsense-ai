@@ -143,7 +143,7 @@ async def predict_batch(file: Annotated[UploadFile, File()]) -> dict:
 
     results = service.predict_many(pd.DataFrame(valid_rows, columns=list(RAW_INPUT_COLUMNS)))
     scored = [{"row": i, **r} for i, r in zip(valid_idx, results, strict=True)]
-    buyers = sum(r["predicted_revenue"] for r in scored)
+    buyers = sum(r["will_purchase"] for r in scored)
     summary = BatchSummary(
         rows_received=len(df),
         rows_scored=len(scored),
