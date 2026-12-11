@@ -1,0 +1,19 @@
+# ShopSense AI backend (Issue #8). Model libs are pinned to the versions that
+# produced artifacts/*.joblib (see artifacts/metrics.json -> environment).
+fastapi==0.167.0
+uvicorn==0.56.0
+pydantic==2.14.4
+python-multipart==0.0.34
+pandas==3.1.2
+numpy==2.5.5
+scikit-learn==1.10.0
+lightgbm==4.7.0
+shap==0.54.1
+joblib==1.6.0
+# xgboost / imbalanced-learn are imported when unpickling the artifacts and src/ modules
+xgboost==3.4.1
+imbalanced-learn==0.14.2
+
+# Test-only
+pytest==9.2.0
+httpx==0.29.0
