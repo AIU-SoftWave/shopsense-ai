@@ -1,0 +1,3738 @@
+{
+  "selected_k": 3,
+  "behavioral_features": [
+    "Administrative",
+    "Administrative_Duration",
+    "Informational",
+    "Informational_Duration",
+    "ProductRelated",
+    "ProductRelated_Duration",
+    "BounceRates",
+    "ExitRates",
+    "PageValues"
+  ],
+  "retrospective_disclosure": "PageValues is included as a clustering input per Issue #6, making these retrospective post-purchase personas whose conversion rates are partly definitional.",
+  "selection_curve": [
+    {
+      "k": 2,
+      "inertia": 62014.24,
+      "silhouette": 0.2914
+    },
+    {
+      "k": 3,
+      "inertia": 44735.92,
+      "silhouette": 0.3951
+    },
+    {
+      "k": 4,
+      "inertia": 32468.89,
+      "silhouette": 0.3565
+    },
+    {
+      "k": 5,
+      "inertia": 27431.89,
+      "silhouette": 0.367
+    },
+    {
+      "k": 6,
+      "inertia": 24128.74,
+      "silhouette": 0.3302
+    },
+    {
+      "k": 7,
+      "inertia": 21848.49,
+      "silhouette": 0.3257
+    },
+    {
+      "k": 8,
+      "inertia": 20034.42,
+      "silhouette": 0.3017
+    }
+  ],
+  "train_clusters": [
+    {
+      "cluster_id": 0,
+      "persona": "Product Explorers (C0)",
+      "sessions": 7226,
+      "buyers": 1083,
+      "conversion_rate_pct": 14.99,
+      "feature_means": {
+        "Administrative": 1.836,
+        "Administrative_Duration": 62.7982,
+        "Informational": 0.0396,
+        "Informational_Duration": 0.2557,
+        "ProductRelated": 26.059,
+        "ProductRelated_Duration": 955.5191,
+        "BounceRates": 0.0096,
+        "ExitRates": 0.0331,
+        "PageValues": 5.9624
+      },
+      "standardized_centers": {
+        "Administrative": -0.1303,
+        "Administrative_Duration": -0.1081,
+        "Informational": -0.429,
+        "Informational_Duration": -0.446,
+        "ProductRelated": -0.0464,
+        "ProductRelated_Duration": 0.0652,
+        "BounceRates": -0.2341,
+        "ExitRates": -0.1767,
+        "PageValues": -0.0471
+      }
+    },
+    {
+      "cluster_id": 1,
+      "persona": "Deep Researchers (C1)",
+      "sessions": 1849,
+      "buyers": 440,
+      "conversion_rate_pct": 23.8,
+      "feature_means": {
+        "Administrative": 5.1817,
+        "Administrative_Duration": 188.6866,
+        "Informational": 2.5338,
+        "Informational_Duration": 183.5395,
+        "ProductRelated": 66.7604,
+        "ProductRelated_Duration": 2628.4536,
+        "BounceRates": 0.0074,
+        "ExitRates": 0.0219,
+        "PageValues": 8.0954
+      },
+      "standardized_centers": {
+        "Administrative": 0.8458,
+        "Administrative_Duration": 0.7849,
+        "Informational": 1.8478,
+        "Informational_Duration": 1.9149,
+        "ProductRelated": 0.7967,
+        "ProductRelated_Duration": 0.6687,
+        "BounceRates": -0.2854,
+        "ExitRates": -0.4288,
+        "PageValues": 0.3685
+      }
+    },
+    {
+      "cluster_id": 2,
+      "persona": "Quick Bouncers (C2)",
+      "sessions": 689,
+      "buyers": 3,
+      "conversion_rate_pct": 0.44,
+      "feature_means": {
+        "Administrative": 0.0377,
+        "Administrative_Duration": 0.1943,
+        "Informational": 0.0174,
+        "Informational_Duration": 0.0668,
+        "ProductRelated": 2.4673,
+        "ProductRelated_Duration": 33.5855,
+        "BounceRates": 0.1667,
+        "ExitRates": 0.182,
+        "PageValues": 0.0
+      },
+      "standardized_centers": {
+        "Administrative": -0.904,
+        "Administrative_Duration": -0.9744,
+        "Informational": -0.4597,
+        "Informational_Duration": -0.4614,
+        "ProductRelated": -1.654,
+        "ProductRelated_Duration": -2.482,
+        "BounceRates": 3.2261,
+        "ExitRates": 3.0085,
+        "PageValues": -0.4954
+      }
+    }
+  ],
+  "test_clusters": [
+    {
+      "cluster_id": 0,
+      "persona": "Product Explorers (C0)",
+      "sessions": 1791,
+      "buyers": 253,
+      "conversion_rate_pct": 14.13,
+      "feature_means": {
+        "Administrative": 1.8526,
+        "Administrative_Duration": 62.516,
+        "Informational": 0.0363,
+        "Informational_Duration": 0.3406,
+        "ProductRelated": 26.1329,
+        "ProductRelated_Duration": 956.5527,
+        "BounceRates": 0.0097,
+        "ExitRates": 0.0326,
+        "PageValues": 5.3619
+      },
+      "standardized_centers": {
+        "Administrative": -0.1303,
+        "Administrative_Duration": -0.1081,
+        "Informational": -0.429,
+        "Informational_Duration": -0.446,
+        "ProductRelated": -0.0464,
+        "ProductRelated_Duration": 0.0652,
+        "BounceRates": -0.2341,
+        "ExitRates": -0.1767,
+        "PageValues": -0.0471
+      }
+    },
+    {
+      "cluster_id": 1,
+      "persona": "Deep Researchers (C1)",
+      "sessions": 463,
+      "buyers": 128,
+      "conversion_rate_pct": 27.65,
+      "feature_means": {
+        "Administrative": 5.0734,
+        "Administrative_Duration": 176.4199,
+        "Informational": 2.4968,
+        "Informational_Duration": 179.5978,
+        "ProductRelated": 65.5983,
+        "ProductRelated_Duration": 2634.3881,
+        "BounceRates": 0.0067,
+        "ExitRates": 0.0209,
+        "PageValues": 10.7093
+      },
+      "standardized_centers": {
+        "Administrative": 0.8458,
+        "Administrative_Duration": 0.7849,
+        "Informational": 1.8478,
+        "Informational_Duration": 1.9149,
+        "ProductRelated": 0.7967,
+        "ProductRelated_Duration": 0.6687,
+        "BounceRates": -0.2854,
+        "ExitRates": -0.4288,
+        "PageValues": 0.3685
+      }
+    },
+    {
+      "cluster_id": 2,
+      "persona": "Quick Bouncers (C2)",
+      "sessions": 187,
+      "buyers": 1,
+      "conversion_rate_pct": 0.53,
+      "feature_means": {
+        "Administrative": 0.0267,
+        "Administrative_Duration": 0.2642,
+        "Informational": 0.0267,
+        "Informational_Duration": 0.123,
+        "ProductRelated": 2.6684,
+        "ProductRelated_Duration": 56.5827,
+        "BounceRates": 0.1601,
+        "ExitRates": 0.1768,
+        "PageValues": 0.0
+      },
+      "standardized_centers": {
+        "Administrative": -0.904,
+        "Administrative_Duration": -0.9744,
+        "Informational": -0.4597,
+        "Informational_Duration": -0.4614,
+        "ProductRelated": -1.654,
+        "ProductRelated_Duration": -2.482,
+        "BounceRates": 3.2261,
+        "ExitRates": 3.0085,
+        "PageValues": -0.4954
+      }
+    }
+  ],
+  "pca": {
+    "explained_variance_ratio": [
+      0.4785,
+      0.1915
+    ],
+    "sample_points": [
+      {
+        "pc1": 0.6627,
+        "pc2": -1.0955,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.685,
+        "pc2": -1.3255,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -4.0251,
+        "pc2": 1.8708,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8718,
+        "pc2": -0.5085,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 3.9239,
+        "pc2": 2.5664,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.6346,
+        "pc2": -0.8408,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.7393,
+        "pc2": -0.598,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.8672,
+        "pc2": -0.6855,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.6757,
+        "pc2": 2.8059,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -3.2046,
+        "pc2": 1.2411,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.1178,
+        "pc2": -0.59,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.5372,
+        "pc2": -0.6841,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.2661,
+        "pc2": -0.0262,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.6873,
+        "pc2": -0.2039,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.8862,
+        "pc2": -0.7345,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.4291,
+        "pc2": -0.1363,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.964,
+        "pc2": -0.8075,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -3.9409,
+        "pc2": 1.6813,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.9066,
+        "pc2": -0.4541,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.1784,
+        "pc2": 0.4735,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.1047,
+        "pc2": 1.9993,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.1986,
+        "pc2": -0.7224,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.4647,
+        "pc2": -0.4898,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.1295,
+        "pc2": 2.8385,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.0182,
+        "pc2": 0.3432,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -2.7576,
+        "pc2": 0.5361,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.4597,
+        "pc2": -0.5309,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6293,
+        "pc2": -1.0574,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9169,
+        "pc2": -1.195,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.5787,
+        "pc2": -0.7508,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.0239,
+        "pc2": 1.0569,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.8722,
+        "pc2": 0.4143,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.7622,
+        "pc2": -0.3145,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8028,
+        "pc2": -1.2131,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.7217,
+        "pc2": -0.6389,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.1145,
+        "pc2": 1.5524,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3797,
+        "pc2": -0.8677,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8152,
+        "pc2": -0.9945,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.1009,
+        "pc2": -1.0474,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.6981,
+        "pc2": -0.459,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.7041,
+        "pc2": 1.6247,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8816,
+        "pc2": -0.9962,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.8897,
+        "pc2": 1.2628,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.2015,
+        "pc2": -0.2492,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -1.6921,
+        "pc2": 0.8562,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9894,
+        "pc2": -1.0587,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.3993,
+        "pc2": -1.4696,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.2684,
+        "pc2": -0.5057,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.1061,
+        "pc2": -0.3869,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.7176,
+        "pc2": -0.9051,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.4539,
+        "pc2": 0.1107,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5967,
+        "pc2": 0.4838,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.7383,
+        "pc2": -0.7307,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6134,
+        "pc2": -1.2397,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.9388,
+        "pc2": 0.9387,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.3744,
+        "pc2": 0.51,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.0414,
+        "pc2": -1.1023,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3598,
+        "pc2": -0.8949,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5195,
+        "pc2": -1.2886,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.093,
+        "pc2": -1.0481,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.8706,
+        "pc2": -0.0858,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 4.45,
+        "pc2": 2.8396,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.4195,
+        "pc2": -1.068,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.9375,
+        "pc2": -0.0968,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.1062,
+        "pc2": 1.5428,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.7775,
+        "pc2": 0.2595,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.4911,
+        "pc2": 0.4107,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.1681,
+        "pc2": -0.8626,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9824,
+        "pc2": -0.8196,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.427,
+        "pc2": -1.2223,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.2753,
+        "pc2": -1.072,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8456,
+        "pc2": 0.1056,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6263,
+        "pc2": -0.7212,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.5487,
+        "pc2": -1.7185,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.6884,
+        "pc2": 3.8218,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.4796,
+        "pc2": 2.1367,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.7417,
+        "pc2": -0.9193,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.4492,
+        "pc2": -0.0417,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.1924,
+        "pc2": -0.9836,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.287,
+        "pc2": -0.5592,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.0002,
+        "pc2": -0.9182,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.963,
+        "pc2": 1.7419,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": -1.4445,
+        "pc2": -0.1427,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.5046,
+        "pc2": 2.3903,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": -3.388,
+        "pc2": 0.4089,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.0688,
+        "pc2": -1.4106,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.3496,
+        "pc2": -0.696,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5035,
+        "pc2": -1.0393,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.5184,
+        "pc2": -1.3118,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5378,
+        "pc2": -1.3953,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.1482,
+        "pc2": -1.5096,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.5048,
+        "pc2": 1.5043,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.0183,
+        "pc2": -0.97,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.7976,
+        "pc2": -0.4632,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8551,
+        "pc2": -1.0695,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.2545,
+        "pc2": 1.888,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.5092,
+        "pc2": -0.6185,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.2464,
+        "pc2": -1.4608,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.1682,
+        "pc2": 0.612,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.7409,
+        "pc2": -0.6501,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.0709,
+        "pc2": -1.0972,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.9552,
+        "pc2": -0.4742,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.2811,
+        "pc2": -0.9798,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.8882,
+        "pc2": 2.2897,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.76,
+        "pc2": -1.0674,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.6351,
+        "pc2": -0.8175,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.0229,
+        "pc2": -1.4384,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 2.9527,
+        "pc2": 3.2976,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.9954,
+        "pc2": -0.9929,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.9887,
+        "pc2": 1.039,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.8106,
+        "pc2": -0.8094,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.6165,
+        "pc2": 2.6011,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.8229,
+        "pc2": 2.8239,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.2599,
+        "pc2": -0.3795,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.3554,
+        "pc2": 0.8705,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6238,
+        "pc2": -1.2291,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.1638,
+        "pc2": -0.549,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.1004,
+        "pc2": 0.0293,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.059,
+        "pc2": -1.4177,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.533,
+        "pc2": -0.0665,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.9835,
+        "pc2": 1.1306,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.214,
+        "pc2": -1.0479,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -3.1284,
+        "pc2": 0.864,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.6294,
+        "pc2": 1.2693,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.3788,
+        "pc2": 0.9968,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.2558,
+        "pc2": -0.2703,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9525,
+        "pc2": -1.1933,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.5846,
+        "pc2": -0.5932,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.756,
+        "pc2": -0.4755,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.0846,
+        "pc2": -0.7053,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -3.3555,
+        "pc2": 1.2318,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.801,
+        "pc2": -0.4952,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6452,
+        "pc2": -0.7095,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.1205,
+        "pc2": -1.0062,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.3715,
+        "pc2": -1.266,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.5928,
+        "pc2": 1.3886,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.4752,
+        "pc2": 2.9877,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -3.8306,
+        "pc2": 1.9286,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.3632,
+        "pc2": -0.5761,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.4005,
+        "pc2": -0.913,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.0159,
+        "pc2": -0.2663,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6712,
+        "pc2": -0.249,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.1732,
+        "pc2": -0.6154,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.2996,
+        "pc2": -0.4344,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.9029,
+        "pc2": 1.019,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": -5.4752,
+        "pc2": 2.9877,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6785,
+        "pc2": -0.6888,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.0122,
+        "pc2": 0.3894,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.3356,
+        "pc2": -0.9979,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 2.6167,
+        "pc2": 0.6736,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": -1.0149,
+        "pc2": -1.0965,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.6241,
+        "pc2": 1.8623,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.1067,
+        "pc2": -0.7212,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.7484,
+        "pc2": -0.5036,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.6329,
+        "pc2": 2.0786,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9349,
+        "pc2": -1.1412,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.2413,
+        "pc2": -1.5295,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.2451,
+        "pc2": -1.2209,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9266,
+        "pc2": -0.8884,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.113,
+        "pc2": -0.8577,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.3453,
+        "pc2": 2.5362,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.1706,
+        "pc2": -0.6654,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9412,
+        "pc2": -1.1239,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.4062,
+        "pc2": -0.5345,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6472,
+        "pc2": 0.4597,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.0534,
+        "pc2": -0.9631,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.3852,
+        "pc2": 0.4724,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.4634,
+        "pc2": 1.1752,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.4588,
+        "pc2": 0.0017,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -2.2543,
+        "pc2": 0.1973,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.4133,
+        "pc2": -0.3215,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.3764,
+        "pc2": -0.8436,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.4407,
+        "pc2": -0.0508,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.085,
+        "pc2": -0.3825,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.5201,
+        "pc2": 1.808,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": -1.5722,
+        "pc2": -0.1552,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.5315,
+        "pc2": -0.6333,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.5104,
+        "pc2": -0.2689,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3403,
+        "pc2": -0.6486,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3402,
+        "pc2": -0.9071,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.9477,
+        "pc2": 1.4519,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.0587,
+        "pc2": -0.1947,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.985,
+        "pc2": -1.1836,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8762,
+        "pc2": -1.1174,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.1285,
+        "pc2": -0.6719,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.331,
+        "pc2": -0.5799,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.3163,
+        "pc2": -0.7455,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.1066,
+        "pc2": -0.9284,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5582,
+        "pc2": -1.3808,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.9028,
+        "pc2": -0.716,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.5002,
+        "pc2": 1.3684,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3605,
+        "pc2": -0.1466,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3482,
+        "pc2": -0.8713,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5738,
+        "pc2": -1.1366,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.0285,
+        "pc2": -0.6733,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8933,
+        "pc2": -0.7039,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.7481,
+        "pc2": 1.4625,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.175,
+        "pc2": -0.3575,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.5638,
+        "pc2": 1.2321,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.1245,
+        "pc2": -0.475,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.6588,
+        "pc2": 1.1869,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.0098,
+        "pc2": -1.1915,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.148,
+        "pc2": -1.6018,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.2094,
+        "pc2": -0.4223,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.4655,
+        "pc2": -1.0065,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.9213,
+        "pc2": 1.6968,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.1089,
+        "pc2": -0.7204,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.7783,
+        "pc2": -0.5762,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.0637,
+        "pc2": -0.758,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -3.211,
+        "pc2": 0.7471,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.775,
+        "pc2": -1.2991,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.4434,
+        "pc2": -0.0632,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.0533,
+        "pc2": 0.3019,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.1142,
+        "pc2": -1.44,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5457,
+        "pc2": -1.3676,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.3539,
+        "pc2": -0.443,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8835,
+        "pc2": -0.8916,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.012,
+        "pc2": -0.4921,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.7306,
+        "pc2": -1.2162,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.9836,
+        "pc2": 0.8387,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.4248,
+        "pc2": -0.8334,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.8977,
+        "pc2": -1.8346,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.1612,
+        "pc2": -1.4896,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.2022,
+        "pc2": -0.8679,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.1119,
+        "pc2": -1.0411,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.2941,
+        "pc2": -0.7688,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.7635,
+        "pc2": 0.5402,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.2596,
+        "pc2": -1.2319,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.5809,
+        "pc2": -0.2812,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.61,
+        "pc2": 1.7079,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.3213,
+        "pc2": 0.9883,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.4004,
+        "pc2": 0.2576,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.2847,
+        "pc2": -0.1876,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.1075,
+        "pc2": -1.6123,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.3169,
+        "pc2": -0.7319,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.5406,
+        "pc2": -1.2458,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.7887,
+        "pc2": -1.23,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.3161,
+        "pc2": -0.6705,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.3488,
+        "pc2": -0.6085,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.483,
+        "pc2": 0.9324,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.0231,
+        "pc2": -0.3617,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.1956,
+        "pc2": 1.8954,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.0492,
+        "pc2": 0.0525,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 2.656,
+        "pc2": 1.9235,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.6662,
+        "pc2": -0.346,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5744,
+        "pc2": -1.3508,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9647,
+        "pc2": -0.9193,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.4612,
+        "pc2": -1.2928,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 4.3136,
+        "pc2": 3.2217,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.3499,
+        "pc2": -0.6137,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.048,
+        "pc2": -1.6192,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.0496,
+        "pc2": -0.3518,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.7094,
+        "pc2": -0.2152,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.649,
+        "pc2": -0.3908,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.028,
+        "pc2": -0.3064,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.0176,
+        "pc2": -0.2067,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.0138,
+        "pc2": 0.1751,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3886,
+        "pc2": -0.877,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.828,
+        "pc2": 0.4843,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.0875,
+        "pc2": -0.5501,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.167,
+        "pc2": -0.3348,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.6718,
+        "pc2": -0.4497,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.9419,
+        "pc2": 2.8489,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.4522,
+        "pc2": 0.6948,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.25,
+        "pc2": -0.1493,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.2473,
+        "pc2": -0.8509,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.635,
+        "pc2": -1.0525,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.0005,
+        "pc2": -0.1215,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.984,
+        "pc2": -0.7608,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.973,
+        "pc2": -1.1087,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -1.0762,
+        "pc2": -1.0726,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.2709,
+        "pc2": -0.7665,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.1388,
+        "pc2": 0.1912,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.0549,
+        "pc2": 1.5481,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.6745,
+        "pc2": 0.389,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.1179,
+        "pc2": -1.3129,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.1236,
+        "pc2": -0.5045,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.7378,
+        "pc2": -1.2529,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.4525,
+        "pc2": 0.6043,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.4588,
+        "pc2": 0.7946,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.3105,
+        "pc2": -0.182,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.0509,
+        "pc2": -0.2025,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3593,
+        "pc2": -0.9491,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.7014,
+        "pc2": -0.2701,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.0528,
+        "pc2": -0.4334,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.684,
+        "pc2": -0.7904,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.749,
+        "pc2": -0.9316,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6468,
+        "pc2": -1.2813,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.3473,
+        "pc2": -0.7754,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.43,
+        "pc2": -0.9644,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.1209,
+        "pc2": -1.6291,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8202,
+        "pc2": -1.2923,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -3.8672,
+        "pc2": 2.1348,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.9867,
+        "pc2": -0.8636,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.4581,
+        "pc2": -1.2484,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.8436,
+        "pc2": -0.6912,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.2602,
+        "pc2": -1.699,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9014,
+        "pc2": -0.9311,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.9616,
+        "pc2": 0.6396,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.8449,
+        "pc2": 0.8877,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.052,
+        "pc2": -0.6832,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8716,
+        "pc2": -1.2354,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.4213,
+        "pc2": -0.6869,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.3971,
+        "pc2": -0.1406,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.8658,
+        "pc2": 1.0069,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.0564,
+        "pc2": -0.762,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9873,
+        "pc2": -1.1822,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.7839,
+        "pc2": -1.0805,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.3391,
+        "pc2": 0.3881,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.0414,
+        "pc2": -1.3573,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.8671,
+        "pc2": 1.9663,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5229,
+        "pc2": -1.3749,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6802,
+        "pc2": -1.3004,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.6392,
+        "pc2": -0.8675,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.3471,
+        "pc2": -0.3238,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.2415,
+        "pc2": -0.3162,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.0922,
+        "pc2": -0.2641,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.4873,
+        "pc2": -1.1396,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.7187,
+        "pc2": -0.3864,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6211,
+        "pc2": -0.8035,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.1414,
+        "pc2": -0.3224,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.3945,
+        "pc2": 1.9356,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.9005,
+        "pc2": 0.6253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.687,
+        "pc2": -1.2538,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.0408,
+        "pc2": -1.594,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.4152,
+        "pc2": 1.2036,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -3.8105,
+        "pc2": 1.6695,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.7901,
+        "pc2": 1.7057,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.1771,
+        "pc2": 2.9005,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.2804,
+        "pc2": -0.555,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.3803,
+        "pc2": -1.0995,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 4.1904,
+        "pc2": 2.4621,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": -3.1092,
+        "pc2": 3.3076,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5943,
+        "pc2": -0.8698,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.9141,
+        "pc2": -0.2789,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.2254,
+        "pc2": -0.6539,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6146,
+        "pc2": -1.1257,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.1197,
+        "pc2": -0.4107,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.5669,
+        "pc2": -1.329,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.621,
+        "pc2": -0.6545,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -2.735,
+        "pc2": 0.0536,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6367,
+        "pc2": -1.3458,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.0528,
+        "pc2": -0.4157,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6709,
+        "pc2": 0.0437,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.436,
+        "pc2": -0.2127,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.0754,
+        "pc2": -1.1877,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.5086,
+        "pc2": -0.9633,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.5361,
+        "pc2": -0.6804,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.3408,
+        "pc2": -1.321,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.4297,
+        "pc2": -1.1781,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6377,
+        "pc2": -0.3964,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.8583,
+        "pc2": 0.9054,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6749,
+        "pc2": -0.4951,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.633,
+        "pc2": -0.694,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -1.6728,
+        "pc2": -0.7022,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.0254,
+        "pc2": -0.4471,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.3562,
+        "pc2": -0.5887,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.2157,
+        "pc2": -0.7856,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.0486,
+        "pc2": -0.5277,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.756,
+        "pc2": 0.7493,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.6149,
+        "pc2": 1.6119,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.7159,
+        "pc2": 2.5943,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.1857,
+        "pc2": -0.3218,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.3167,
+        "pc2": -1.1268,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.0243,
+        "pc2": -0.5271,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.0437,
+        "pc2": -1.1513,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 2.4231,
+        "pc2": -0.8658,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.4164,
+        "pc2": 0.5184,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -4.9387,
+        "pc2": 2.845,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.9023,
+        "pc2": -0.267,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.2054,
+        "pc2": -0.958,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5296,
+        "pc2": -1.1945,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.6192,
+        "pc2": 2.2734,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": -1.0163,
+        "pc2": -1.0917,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.5697,
+        "pc2": 0.6372,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.2043,
+        "pc2": -0.8516,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.3881,
+        "pc2": -1.3351,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.1369,
+        "pc2": -1.3937,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.1986,
+        "pc2": -0.8567,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.4824,
+        "pc2": 0.1134,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6348,
+        "pc2": -1.1455,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.9127,
+        "pc2": 0.0233,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.2677,
+        "pc2": -1.4242,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.133,
+        "pc2": 1.5714,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.5163,
+        "pc2": -0.4488,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.1667,
+        "pc2": -1.6648,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.278,
+        "pc2": -0.8739,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8654,
+        "pc2": -1.1824,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.2645,
+        "pc2": 0.9304,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.7418,
+        "pc2": -1.2591,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.2189,
+        "pc2": -1.0659,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.5688,
+        "pc2": -0.6126,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.5441,
+        "pc2": 0.4425,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.5062,
+        "pc2": -0.4057,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5325,
+        "pc2": -1.417,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3353,
+        "pc2": -0.8792,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.871,
+        "pc2": -0.4562,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.2576,
+        "pc2": -0.8775,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.8238,
+        "pc2": -0.314,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.424,
+        "pc2": -0.7058,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.3234,
+        "pc2": 0.4674,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.1704,
+        "pc2": -0.5433,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3936,
+        "pc2": -0.6343,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.0347,
+        "pc2": -0.0381,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6567,
+        "pc2": 2.2301,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.8602,
+        "pc2": -1.1684,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.7677,
+        "pc2": 0.1624,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.5126,
+        "pc2": -0.588,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.2987,
+        "pc2": -0.6212,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3992,
+        "pc2": -0.7895,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -3.4953,
+        "pc2": 1.3745,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": -5.6164,
+        "pc2": 3.0253,
+        "cluster_id": 2,
+        "persona": "Quick Bouncers (C2)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.7099,
+        "pc2": 3.8461,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.0997,
+        "pc2": -1.0868,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.4166,
+        "pc2": -0.8402,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.386,
+        "pc2": -1.2949,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.3174,
+        "pc2": 0.0463,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -1.9659,
+        "pc2": -0.5104,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6669,
+        "pc2": -0.3028,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.9766,
+        "pc2": -0.4807,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.7707,
+        "pc2": -0.2986,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.8911,
+        "pc2": -0.8364,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.3769,
+        "pc2": -0.8189,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5896,
+        "pc2": -1.1139,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.64,
+        "pc2": -0.8396,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.6882,
+        "pc2": -1.1059,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.4477,
+        "pc2": -0.6516,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.3927,
+        "pc2": -0.7724,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6639,
+        "pc2": -0.3569,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.017,
+        "pc2": -1.5203,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -1.0461,
+        "pc2": -0.7917,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.7554,
+        "pc2": -0.0769,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.9633,
+        "pc2": 1.0604,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.3047,
+        "pc2": -0.2136,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.5874,
+        "pc2": -0.3701,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.2199,
+        "pc2": -1.3654,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6631,
+        "pc2": -0.3595,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.4478,
+        "pc2": -1.3932,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.1771,
+        "pc2": -0.9437,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.6256,
+        "pc2": -0.618,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.2858,
+        "pc2": 1.0562,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.4215,
+        "pc2": -0.7296,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.0951,
+        "pc2": -0.7222,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.2935,
+        "pc2": -1.6142,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -0.6306,
+        "pc2": -0.9126,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.5122,
+        "pc2": -1.0174,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.9508,
+        "pc2": -0.762,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.3662,
+        "pc2": -1.0246,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.3384,
+        "pc2": 1.8445,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.7752,
+        "pc2": -0.2109,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.4819,
+        "pc2": -0.0564,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.293,
+        "pc2": -0.878,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.6658,
+        "pc2": -0.2649,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.4828,
+        "pc2": -1.0097,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.2918,
+        "pc2": -1.0789,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.6467,
+        "pc2": -0.4938,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.5533,
+        "pc2": -0.2894,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.258,
+        "pc2": 2.401,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.0817,
+        "pc2": -1.0799,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.1922,
+        "pc2": -0.574,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -1.6182,
+        "pc2": -0.8053,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.1368,
+        "pc2": -1.0333,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 0.0245,
+        "pc2": -0.633,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 5.5056,
+        "pc2": 2.739,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.2924,
+        "pc2": 0.7661,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.9067,
+        "pc2": -1.1002,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.4118,
+        "pc2": -0.2424,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.167,
+        "pc2": -1.5364,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.8169,
+        "pc2": -0.5798,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 2.1486,
+        "pc2": -0.5599,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.3262,
+        "pc2": -1.2282,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 0.0698,
+        "pc2": -1.4306,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": -2.8445,
+        "pc2": 0.0715,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.1398,
+        "pc2": -1.4936,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.0357,
+        "pc2": 1.5818,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.8631,
+        "pc2": -0.9893,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.7141,
+        "pc2": -1.084,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 3.655,
+        "pc2": 2.3785,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 0
+      },
+      {
+        "pc1": 4.7513,
+        "pc2": 2.2937,
+        "cluster_id": 1,
+        "persona": "Deep Researchers (C1)",
+        "revenue": 1
+      },
+      {
+        "pc1": 3.1061,
+        "pc2": -0.9784,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 1
+      },
+      {
+        "pc1": 1.4987,
+        "pc2": -0.8831,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -0.3767,
+        "pc2": -0.4147,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": 1.1648,
+        "pc2": -0.8025,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -1.4174,
+        "pc2": -0.288,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      },
+      {
+        "pc1": -2.735,
+        "pc2": 0.0536,
+        "cluster_id": 0,
+        "persona": "Product Explorers (C0)",
+        "revenue": 0
+      }
+    ]
+  }
+}

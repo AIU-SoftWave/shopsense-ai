@@ -1,0 +1,249 @@
+{
+  "environment": {
+    "python_version": "3.12.13",
+    "pandas_version": "3.1.2",
+    "numpy_version": "2.5.5",
+    "sklearn_version": "1.10.0",
+    "lightgbm_version": "4.7.0",
+    "xgboost_version": "3.4.1",
+    "shap_version": "0.54.1",
+    "joblib_version": "1.6.0",
+    "generated_by": "python -m src.export_artifacts"
+  },
+  "winner": {
+    "name": "LightGBM (raw, tuned)",
+    "best_params": {
+      "num_leaves": 15,
+      "n_estimators": 100,
+      "min_child_samples": 20,
+      "learning_rate": 0.08
+    },
+    "cv_pr_auc": 0.7495,
+    "oof_threshold": 0.29832924615866785,
+    "heldout_at_oof_threshold": {
+      "threshold": 0.298329,
+      "pr_auc": 0.7521,
+      "roc_auc": 0.9368,
+      "precision": 0.634,
+      "recall": 0.7618,
+      "f1": 0.692,
+      "accuracy": 0.8939
+    },
+    "heldout_at_default_threshold": {
+      "threshold": 0.5,
+      "pr_auc": 0.7521,
+      "roc_auc": 0.9368,
+      "precision": 0.7169,
+      "recall": 0.623,
+      "f1": 0.6667,
+      "accuracy": 0.9025
+    },
+    "confusion_matrix_at_oof": {
+      "tn": 1891,
+      "fp": 168,
+      "fn": 91,
+      "tp": 291
+    }
+  },
+  "baseline": {
+    "name": "Logistic Regression (raw baseline)",
+    "heldout_at_default_threshold": {
+      "threshold": 0.5,
+      "pr_auc": 0.6534,
+      "roc_auc": 0.899,
+      "precision": 0.7596,
+      "recall": 0.4136,
+      "f1": 0.5356,
+      "accuracy": 0.8878
+    }
+  },
+  "pagevalues_ablation": {
+    "full_model_at_oof": {
+      "threshold": 0.298329,
+      "pr_auc": 0.7521,
+      "roc_auc": 0.9368,
+      "precision": 0.634,
+      "recall": 0.7618,
+      "f1": 0.692,
+      "accuracy": 0.8939
+    },
+    "without_pagevalues_at_oof": {
+      "threshold": 0.224762,
+      "pr_auc": 0.3739,
+      "roc_auc": 0.7941,
+      "precision": 0.3594,
+      "recall": 0.6257,
+      "f1": 0.4565,
+      "accuracy": 0.7669
+    },
+    "delta_pr_auc": -0.3782,
+    "delta_roc_auc": -0.1427,
+    "delta_f1": -0.2355
+  },
+  "cv_comparison": [
+    {
+      "model": "LightGBM",
+      "strategy": "raw",
+      "cv_pr_auc_mean": 0.7434,
+      "cv_pr_auc_std": 0.0209,
+      "cv_roc_auc_mean": 0.9287,
+      "cv_f1_mean": 0.6444
+    },
+    {
+      "model": "LightGBM",
+      "strategy": "weighted",
+      "cv_pr_auc_mean": 0.7411,
+      "cv_pr_auc_std": 0.0249,
+      "cv_roc_auc_mean": 0.9267,
+      "cv_f1_mean": 0.6731
+    },
+    {
+      "model": "Random Forest",
+      "strategy": "raw",
+      "cv_pr_auc_mean": 0.7363,
+      "cv_pr_auc_std": 0.0202,
+      "cv_roc_auc_mean": 0.9193,
+      "cv_f1_mean": 0.6076
+    },
+    {
+      "model": "LightGBM",
+      "strategy": "SMOTE",
+      "cv_pr_auc_mean": 0.7347,
+      "cv_pr_auc_std": 0.0149,
+      "cv_roc_auc_mean": 0.9278,
+      "cv_f1_mean": 0.6652
+    },
+    {
+      "model": "Random Forest",
+      "strategy": "weighted",
+      "cv_pr_auc_mean": 0.7229,
+      "cv_pr_auc_std": 0.0204,
+      "cv_roc_auc_mean": 0.9242,
+      "cv_f1_mean": 0.67
+    },
+    {
+      "model": "XGBoost",
+      "strategy": "weighted",
+      "cv_pr_auc_mean": 0.7216,
+      "cv_pr_auc_std": 0.0181,
+      "cv_roc_auc_mean": 0.919,
+      "cv_f1_mean": 0.6554
+    },
+    {
+      "model": "XGBoost",
+      "strategy": "SMOTE",
+      "cv_pr_auc_mean": 0.7213,
+      "cv_pr_auc_std": 0.0199,
+      "cv_roc_auc_mean": 0.9205,
+      "cv_f1_mean": 0.6404
+    },
+    {
+      "model": "Random Forest",
+      "strategy": "SMOTE",
+      "cv_pr_auc_mean": 0.714,
+      "cv_pr_auc_std": 0.0206,
+      "cv_roc_auc_mean": 0.9221,
+      "cv_f1_mean": 0.6549
+    },
+    {
+      "model": "XGBoost",
+      "strategy": "raw",
+      "cv_pr_auc_mean": 0.7135,
+      "cv_pr_auc_std": 0.0208,
+      "cv_roc_auc_mean": 0.9179,
+      "cv_f1_mean": 0.6304
+    },
+    {
+      "model": "Logistic Regression",
+      "strategy": "weighted",
+      "cv_pr_auc_mean": 0.6456,
+      "cv_pr_auc_std": 0.0254,
+      "cv_roc_auc_mean": 0.8994,
+      "cv_f1_mean": 0.6089
+    },
+    {
+      "model": "Logistic Regression",
+      "strategy": "SMOTE",
+      "cv_pr_auc_mean": 0.6416,
+      "cv_pr_auc_std": 0.0242,
+      "cv_roc_auc_mean": 0.8945,
+      "cv_f1_mean": 0.5957
+    },
+    {
+      "model": "Logistic Regression",
+      "strategy": "raw",
+      "cv_pr_auc_mean": 0.6347,
+      "cv_pr_auc_std": 0.0238,
+      "cv_roc_auc_mean": 0.8874,
+      "cv_f1_mean": 0.5003
+    }
+  ],
+  "top_global_shap_features": [
+    {
+      "feature": "PageValues",
+      "mean_abs_shap": 1.50488
+    },
+    {
+      "feature": "Month_May",
+      "mean_abs_shap": 0.7125
+    },
+    {
+      "feature": "Month_Nov",
+      "mean_abs_shap": 0.31771
+    },
+    {
+      "feature": "Month_Mar",
+      "mean_abs_shap": 0.29757
+    },
+    {
+      "feature": "ExitRates",
+      "mean_abs_shap": 0.24717
+    },
+    {
+      "feature": "Administrative_Duration",
+      "mean_abs_shap": 0.09281
+    },
+    {
+      "feature": "BounceRates",
+      "mean_abs_shap": 0.08129
+    },
+    {
+      "feature": "Month_Dec",
+      "mean_abs_shap": 0.06996
+    },
+    {
+      "feature": "Total_Duration",
+      "mean_abs_shap": 0.06313
+    },
+    {
+      "feature": "Product_Page_Ratio",
+      "mean_abs_shap": 0.05852
+    },
+    {
+      "feature": "Total_Pages",
+      "mean_abs_shap": 0.05226
+    },
+    {
+      "feature": "TrafficType_13",
+      "mean_abs_shap": 0.04656
+    },
+    {
+      "feature": "ProductRelated_Duration",
+      "mean_abs_shap": 0.04492
+    },
+    {
+      "feature": "Administrative",
+      "mean_abs_shap": 0.0383
+    },
+    {
+      "feature": "TrafficType_1",
+      "mean_abs_shap": 0.03827
+    }
+  ],
+  "split_sizes": {
+    "train_sessions": 9764,
+    "train_buyers": 1526,
+    "test_sessions": 2441,
+    "test_buyers": 382
+  }
+}
