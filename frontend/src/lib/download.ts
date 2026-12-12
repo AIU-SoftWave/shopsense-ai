@@ -11,7 +11,8 @@ export function downloadText(
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
-  URL.revokeObjectURL(url);
+  // Revoke on the next tick so Safari can start the download before the URL is freed.
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 function startsWithFormulaPrefix(text: string): boolean {

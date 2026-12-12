@@ -55,6 +55,7 @@ export function OverviewView() {
   const leaderboard = [...overview.metrics.cv_comparison].sort(
     (a, b) => b.cv_pr_auc_mean - a.cv_pr_auc_mean,
   );
+  const bestBaseline = leaderboard[0];
 
   return (
     <div className="space-y-6">
@@ -171,8 +172,8 @@ export function OverviewView() {
 
       <Card>
         <CardHeader
-          title="Cross-validation leaderboard"
-          description="Mean 5-fold cross-validation scores for every model and imbalance strategy."
+          title="Baseline tuning grid"
+          description="Mean 5-fold cross-validation scores for every baseline model and imbalance strategy. The tuned winner is compared separately in the model comparison table above."
         />
         <Table minWidth={720}>
           <THead>
@@ -206,6 +207,15 @@ export function OverviewView() {
             ))}
           </TBody>
         </Table>
+        <p className="border-t border-slate-100 px-5 py-3 text-xs text-slate-500">
+          The tuned winner reaches CV PR-AUC{" "}
+          <span className="font-semibold text-slate-700">
+            {formatMetric(winner.cv_pr_auc, 4)}
+          </span>
+          {bestBaseline
+            ? `, compared with ${formatMetric(bestBaseline.cv_pr_auc_mean, 4)} for the best baseline grid row above.`
+            : "."}
+        </p>
       </Card>
     </div>
   );

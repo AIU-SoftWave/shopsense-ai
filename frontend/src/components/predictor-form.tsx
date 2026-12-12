@@ -240,11 +240,17 @@ export function PredictorForm({ schema }: { readonly schema: FeatureSchema }) {
               type="checkbox"
               checked={Boolean(values[column])}
               onChange={(event) => setValue(column, event.target.checked)}
+              aria-invalid={Boolean(error)}
+              aria-describedby={error ? `${id}-error` : undefined}
               className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
             />
             {hint ?? "Enabled"}
           </label>
-          {error ? <p className="mt-1 text-xs font-medium text-rose-600">{error}</p> : null}
+          {error ? (
+            <p id={`${id}-error`} className="mt-1 text-xs font-medium text-rose-600">
+              {error}
+            </p>
+          ) : null}
         </div>
       );
     }
@@ -260,6 +266,7 @@ export function PredictorForm({ schema }: { readonly schema: FeatureSchema }) {
           value={String(values[column] ?? "")}
           onChange={(event) => setValue(column, event.target.value)}
           aria-invalid={Boolean(error)}
+          aria-describedby={error ? `${id}-error` : undefined}
           className={cn(
             "mt-1 w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 shadow-sm focus:outline-none focus:ring-2",
             error
@@ -273,7 +280,11 @@ export function PredictorForm({ schema }: { readonly schema: FeatureSchema }) {
             </option>
           ))}
         </select>
-        {error ? <p className="mt-1 text-xs font-medium text-rose-600">{error}</p> : null}
+        {error ? (
+          <p id={`${id}-error`} className="mt-1 text-xs font-medium text-rose-600">
+            {error}
+          </p>
+        ) : null}
       </div>
     );
   }
@@ -338,7 +349,7 @@ export function PredictorForm({ schema }: { readonly schema: FeatureSchema }) {
             <CardBody className="space-y-6">
               {formError ? <InlineAlert tone="danger">{formError}</InlineAlert> : null}
 
-              <fieldset>
+              <fieldset disabled={submitting}>
                 <legend className="mb-3 text-sm font-semibold text-slate-900">Engagement</legend>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {ENGAGEMENT_COLUMNS.filter((column) => schema.numeric_features[column]).map(
@@ -347,7 +358,7 @@ export function PredictorForm({ schema }: { readonly schema: FeatureSchema }) {
                 </div>
               </fieldset>
 
-              <fieldset>
+              <fieldset disabled={submitting}>
                 <legend className="mb-3 text-sm font-semibold text-slate-900">
                   Rates &amp; value
                 </legend>
@@ -358,7 +369,7 @@ export function PredictorForm({ schema }: { readonly schema: FeatureSchema }) {
                 </div>
               </fieldset>
 
-              <fieldset>
+              <fieldset disabled={submitting}>
                 <legend className="mb-3 text-sm font-semibold text-slate-900">Session context</legend>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {categoricalColumns.map((column) => renderCategoricalField(column))}

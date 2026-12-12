@@ -20,6 +20,11 @@ import type { BatchSummary } from "@/lib/types";
 
 import { ChartDataTable } from "./chart-data-table";
 
+function clusterIdFromPersona(personaName: string, fallback: number): number {
+  const match = /\(C(\d+)\)/.exec(personaName);
+  return match ? Number.parseInt(match[1], 10) : fallback;
+}
+
 export function BatchOutcomeChart({ summary }: { readonly summary: BatchSummary }) {
   const notBuyers = Math.max(summary.rows_scored - summary.predicted_buyers, 0);
   const data = [
@@ -109,7 +114,10 @@ export function BatchBreakdownCharts({ summary }: { readonly summary: BatchSumma
               />
             <Bar dataKey="value" radius={[6, 6, 0, 0]} isAnimationActive={false}>
               {personaData.map((entry, index) => (
-                <Cell key={entry.name} fill={clusterColor(index)} />
+                <Cell
+                  key={entry.name}
+                  fill={clusterColor(clusterIdFromPersona(entry.name, index))}
+                />
               ))}
             </Bar>
           </BarChart>
