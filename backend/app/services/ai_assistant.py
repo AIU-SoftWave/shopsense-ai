@@ -189,6 +189,14 @@ def _normalize_month(month: str | None) -> str | None:
     return MONTH_ALIASES.get(month.strip().lower())
 
 
+def _record_float(val: float, ints: set[int], floats: list[float]) -> None:
+    floats.append(val)
+    if val.is_integer():
+        ints.add(int(val))
+    if 0.0 < val <= 1.0:
+        floats.append(val * 100.0)
+
+
 def _collect_numbers(obj: Any, ints: set[int], floats: list[float]) -> None:
     if isinstance(obj, bool):
         return
@@ -197,12 +205,7 @@ def _collect_numbers(obj: Any, ints: set[int], floats: list[float]) -> None:
         floats.append(float(abs(obj)))
         return
     if isinstance(obj, float):
-        val = abs(obj)
-        floats.append(val)
-        if val.is_integer():
-            ints.add(int(val))
-        if 0.0 < val <= 1.0:
-            floats.append(val * 100.0)
+        _record_float(abs(obj), ints, floats)
         return
     if isinstance(obj, dict):
         for key, value in obj.items():
@@ -234,8 +237,8 @@ def _collect_named_numbers(obj: Any, field_names: set[str], out: set[float]) -> 
 
 
 _NUMBER_RE = re.compile(r"(?<![\w.])(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)")
-_MULTIPLIER_SUFFIX_RE = re.compile(r"^\s*[x×](?![A-Za-z])", re.IGNORECASE)
-_FOLD_SUFFIX_RE = re.compile(r"^\s*-\s*fold(?![A-Za-z])", re.IGNORECASE)
+_MULTIPLIER_SUFFIX_RE = re.compile(r"^\s*[x×](?![a-z])", re.IGNORECASE)
+_FOLD_SUFFIX_RE = re.compile(r"^\s*-\s*fold(?![a-z])", re.IGNORECASE)
 _ATTACHED_ALPHA_RE = re.compile(r"^[A-Za-z]+")
 _ORDERED_MARKER_RE = re.compile(r"(?m)^\s*\d+[.)]\s+")
 _K_FROM_RANGE_RE = re.compile(
@@ -246,7 +249,7 @@ _K_EQ_RANGE_RE = re.compile(
     r"\bk\s*[=:]\s*(\d+)(?![\w.])\s*(?:to|through|[-–—])\s*(\d+)(?![\w.])",
     re.IGNORECASE,
 )
-_K_VALUE_RE = re.compile(r"\bk\s*[=:]?\s*(\d+)(?![\w.])", re.IGNORECASE)
+_K_VALUE_RE = re.compile(r"\bk(?:\s*[=:]\s*|\s+)(\d+)(?![\w.])", re.IGNORECASE)
 
 
 @dataclass(frozen=True)

@@ -8,6 +8,8 @@ import type {
   SegmentsResponse,
   SessionInput,
   ValidationIssue,
+  WhatIfRequest,
+  WhatIfResponse,
 } from "./types";
 
 const configuredBaseUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -175,6 +177,10 @@ export function predictSession(session: SessionInput): Promise<PredictionRespons
 
 export function chatWithAssistant(payload: ChatRequest): Promise<ChatResponse> {
   return jsonRequest<ChatResponse>("/api/chat", payload, CHAT_REQUEST_TIMEOUT_MS);
+}
+
+export function predictWhatIf(payload: WhatIfRequest): Promise<WhatIfResponse> {
+  return jsonRequest<WhatIfResponse>("/api/what-if", payload);
 }
 
 export function predictBatch(file: File): Promise<BatchResponse> {
