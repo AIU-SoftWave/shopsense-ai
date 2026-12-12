@@ -87,4 +87,4 @@ npm test
 
 ## Deployment
 
-Set `NEXT_PUBLIC_API_URL` to the deployed FastAPI URL before building, and add the frontend origin to the backend's `CORS_ORIGINS`. Containerization and cloud deployment are tracked in issue #12.
+Set `NEXT_PUBLIC_API_URL` to the deployed FastAPI URL before building, and add the frontend origin to the backend's `CORS_ORIGINS`. Production runs on Vercel at https://shopsense.asaleh.dev; see the root [README](../README.md#deployment) for the full setup and [`Dockerfile`](./Dockerfile) for the container build.

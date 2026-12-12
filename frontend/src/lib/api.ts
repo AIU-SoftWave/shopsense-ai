@@ -11,6 +11,7 @@ import type {
   WhatIfRequest,
   WhatIfResponse,
 } from "./types";
+import { createWarmup } from "./warmup";
 
 const configuredBaseUrl = process.env.NEXT_PUBLIC_API_URL;
 
@@ -107,7 +108,7 @@ function messageFromBody(body: unknown, status: number): string {
   return `Request failed with status ${status}.`;
 }
 
-async function request<T>(
+async function rawRequest<T>(
   path: string,
   init?: RequestInit,
   timeoutMs: number = API_REQUEST_TIMEOUT_MS,
@@ -141,6 +142,24 @@ async function request<T>(
     throw new ApiError(messageFromBody(body, response.status), response.status, body);
   }
   return body as T;
+}
+
+/** Per-attempt timeout for warm-up health pings while the backend cold starts. */
+const WARMUP_PING_TIMEOUT_MS = 20_000;
+
+export const backendWarmup = createWarmup({
+  ping: () => rawRequest<HealthResponse>("/health", undefined, WARMUP_PING_TIMEOUT_MS),
+});
+
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  timeoutMs: number = API_REQUEST_TIMEOUT_MS,
+): Promise<T> {
+  // Configuration errors should surface immediately, not after a warm-up.
+  getApiBaseUrl();
+  await backendWarmup.ensureAwake();
+  return rawRequest<T>(path, init, timeoutMs);
 }
 
 function jsonRequest<T>(

@@ -1,0 +1,10 @@
+node_modules
+.next
+.vercel
+.env
+.env.*
+tsconfig.tsbuildinfo
+*.test.ts
+*.test.tsx
+README.md
+AGENTS.md
