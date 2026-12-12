@@ -76,6 +76,67 @@ class PredictionResponse(BaseModel):
     top_shap_drivers: list[ShapDriver]
 
 
+class WhatIfRequest(BaseModel):
+    """Baseline and modified complete sessions for the What-If simulator."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    baseline: SessionInput
+    modified: SessionInput
+
+
+class WhatIfPredictionResponse(PredictionResponse):
+    """One side of a What-If comparison, with explicit class probabilities."""
+
+    class_probabilities: dict[str, float] = Field(
+        description='Class probabilities as {"purchase": p, "no_purchase": 1 - p} (0-1 scale).'
+    )
+    predicted_class: int = Field(
+        description="1 when will_purchase is true at the tuned threshold, otherwise 0."
+    )
+
+
+class ShapShift(BaseModel):
+    """Change in one feature's SHAP value between baseline and modified.
+
+    Values are null when the feature is outside that side's top-5 drivers;
+    ``delta`` is null unless the feature is in both top-5 lists. Null means
+    "not in top 5", never zero.
+    """
+
+    feature: str
+    baseline_shap_value: float | None
+    modified_shap_value: float | None
+    delta: float | None = Field(
+        description="modified_shap_value - baseline_shap_value, or null if either side is null."
+    )
+    baseline_direction: Literal["increases_purchase", "decreases_purchase"] | None
+    modified_direction: Literal["increases_purchase", "decreases_purchase"] | None
+
+
+class ChangedFeature(BaseModel):
+    feature: str
+    baseline: Any
+    modified: Any
+
+
+class WhatIfResponse(BaseModel):
+    baseline: WhatIfPredictionResponse
+    modified: WhatIfPredictionResponse
+    probability_delta: float = Field(
+        description=(
+            "modified purchase_probability minus baseline purchase_probability, "
+            "on the 0-1 probability scale (positive = modified higher). "
+            "Multiply by 100 for percentage points."
+        )
+    )
+    prediction_changed: bool = Field(description="True when will_purchase flips between sides.")
+    cluster_changed: bool
+    persona_changed: bool
+    changed_features: list[ChangedFeature]
+    shap_shifts: list[ShapShift]
+
+
 class BatchRowResult(BaseModel):
     row: int = Field(description="1-based data row number in the uploaded CSV.")
     purchase_probability: float

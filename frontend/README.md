@@ -63,7 +63,7 @@ If the variable is missing, the dashboard shows an actionable configuration erro
 | `/segments` | K-Means personas and the PCA cluster scatter plot |
 | `/predict` | Live session predictor with probability gauge, persona, and SHAP drivers |
 | `/batch` | Batch CSV scoring, summary charts, preview, and scored CSV export |
-| `/what-if` | Placeholder for the What-If simulator (issue #9) |
+| `/what-if` | What-If simulator (issue #9): preset scenarios and sliders scored via `POST /api/what-if`, with side-by-side gauges, probability delta, persona shift, and SHAP driver shifts |
 | `/assistant` | Placeholder for the grounded AI assistant (issue #10) |
 
 ## Project structure

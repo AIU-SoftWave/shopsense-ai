@@ -269,6 +269,43 @@ export interface BatchResponse {
   rejected_rows: RowError[];
 }
 
+export interface WhatIfRequest {
+  baseline: SessionInput;
+  modified: SessionInput;
+}
+
+export interface WhatIfPredictionResponse extends PredictionResponse {
+  class_probabilities: Record<string, number>;
+  predicted_class: number;
+}
+
+export interface ShapShift {
+  feature: string;
+  baseline_shap_value: number | null;
+  modified_shap_value: number | null;
+  delta: number | null;
+  baseline_direction: ShapDriver["direction"] | null;
+  modified_direction: ShapDriver["direction"] | null;
+}
+
+export interface ChangedFeature {
+  feature: string;
+  baseline: string | number | boolean;
+  modified: string | number | boolean;
+}
+
+export interface WhatIfResponse {
+  baseline: WhatIfPredictionResponse;
+  modified: WhatIfPredictionResponse;
+  /** Modified minus baseline purchase probability (0-1 scale); x100 = percentage points. */
+  probability_delta: number;
+  prediction_changed: boolean;
+  cluster_changed: boolean;
+  persona_changed: boolean;
+  changed_features: ChangedFeature[];
+  shap_shifts: ShapShift[];
+}
+
 export interface ValidationIssue {
   loc: string[];
   msg: string;

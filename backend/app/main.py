@@ -24,10 +24,13 @@ from app.schemas import (
     RAW_INPUT_COLUMNS,
     BatchResponse,
     BatchSummary,
+    ChangedFeature,
     HealthResponse,
     PredictionResponse,
     RowError,
     SessionInput,
+    WhatIfRequest,
+    WhatIfResponse,
 )
 from app.services.ml_service import ArtifactsNotReady, service
 
@@ -96,6 +99,25 @@ def segments() -> dict:
 @app.post("/api/predict", response_model=PredictionResponse)
 def predict(session: SessionInput) -> dict:
     return service.predict_one(session.model_dump())
+
+
+@app.post("/api/what-if", response_model=WhatIfResponse)
+def what_if(request: WhatIfRequest) -> dict:
+    """Score baseline and modified sessions with the real ML/K-Means/SHAP pipelines."""
+    baseline_row = request.baseline.model_dump()
+    modified_row = request.modified.model_dump()
+    try:
+        result = service.compare_what_if(baseline_row, modified_row)
+    except ArtifactsNotReady:
+        raise
+    except Exception as exc:  # noqa: BLE001 - never leak internals to clients
+        raise HTTPException(status_code=500, detail="Model inference failed for this request.") from exc
+    changed = [
+        ChangedFeature(feature=col, baseline=baseline_row[col], modified=modified_row[col])
+        for col in RAW_INPUT_COLUMNS
+        if baseline_row[col] != modified_row[col]
+    ]
+    return {**result, "changed_features": changed}
 
 
 def _row_error_messages(exc: ValidationError) -> list[str]:
