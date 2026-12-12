@@ -110,7 +110,7 @@ shopsense-ai/
 ├── frontend/         # Next.js + Tailwind dashboard + Dockerfile
 ├── compose.yaml      # Local Docker Compose stack (backend + frontend)
 ├── render.yaml       # Render Blueprint for the API
-└── docs/             # Final report + paper PDFs; source in docs/report/ (build_report.py, latex/build_latex.py)
+└── docs/             # Final report + paper PDFs; source in docs/report/ (make_figures.py, build_report.py, latex/build_latex.py)
 ```
 
 ---

@@ -1,18 +1,19 @@
-"""Build docs/ShopSense_AI_Report.pdf from the exported artifacts and notebooks.
+"""Build docs/ShopSense_AI_Report.pdf from the exported artifacts.
 
-Every number in the report is read from ``artifacts/*.json`` (or, for the few
-notebook-only results, quoted from the executed notebooks and listed in
-``NOTEBOOK_FACTS`` below), so the PDF cannot drift from the live app.
+Every number in the report is read from ``artifacts/*.json`` or computed from
+``data/online_shoppers_intention.csv``. The few results that exist only in
+executed notebook output are quoted once, in ``NOTEBOOK_FACTS`` below.
 
 Usage (from the repository root):
-    python docs/report/build_report.py
+    .venv/bin/python docs/report/make_figures.py   # charts + equations (needs matplotlib)
+    python docs/report/build_report.py             # fills report.html, renders the PDF
 
 Requires the ``weasyprint`` CLI on PATH. Standard library only otherwise.
 """
 
 from __future__ import annotations
 
-import base64
+import csv
 import json
 import shutil
 import subprocess
@@ -24,25 +25,26 @@ ROOT = Path(__file__).resolve().parents[2]
 REPORT_DIR = ROOT / "docs" / "report"
 FIG_DIR = REPORT_DIR / "figures"
 ARTIFACTS = ROOT / "artifacts"
-NOTEBOOKS = ROOT / "notebooks"
+DATASET = ROOT / "data" / "online_shoppers_intention.csv"
 OUTPUT_PDF = ROOT / "docs" / "ShopSense_AI_Report.pdf"
 BUILD_HTML = REPORT_DIR / "build" / "report.rendered.html"
 
-# (notebook, cell index, image index within the cell) -> figure file name
-FIGURES = {
-    "monthly_conversion.png": ("01_eda.ipynb", 8, 0),
-    "pagevalues_split.png": ("01_eda.ipynb", 14, 0),
-    "roc_pr_curves.png": ("03_modeling_and_tuning.ipynb", 10, 0),
-    "confusion_matrix.png": ("03b_feature_selection_and_errors.ipynb", 16, 0),
-    "k_selection.png": ("04_clustering_and_shap.ipynb", 3, 0),
-    "persona_pca.png": ("04_clustering_and_shap.ipynb", 6, 0),
-    "shap_global.png": ("04_clustering_and_shap.ipynb", 9, 1),
-}
+# Produced by make_figures.py; the build stops if any is missing.
+FIGURES = [
+    "cover_sparkline", "monthly_conversion", "pagevalues_split", "pr_roc", "ablation_slope",
+    "k_selection", "persona_dots", "shap_global", "plan_matrix",
+]
+EQUATIONS = ["ap", "profit", "psi", "hurdle"]
 
 # Results that exist only in executed notebook output (not exported to JSON).
 NOTEBOOK_FACTS = {
     # 03_modeling_and_tuning.ipynb, "Verified results and handoff"
     "rf_tuned_cv_ap": "0.7435",
+    "lr_w_thr": "0.6315",  # class-weighted logistic regression at its own OOF threshold
+    "lr_w_ap": "0.6643",
+    "lr_w_prec": "0.6290",
+    "lr_w_rec": "0.6702",
+    "lr_w_f1": "0.6489",
     # 03b_feature_selection_and_errors.ipynb, section 2
     "mi20_ap": "0.7472",
     "rfe20_ap": "0.7468",
@@ -94,15 +96,12 @@ def by_group(rows: list[dict]) -> dict[str, dict]:
     return {str(r["group"]): r for r in rows}
 
 
-def extract_figures() -> None:
-    FIG_DIR.mkdir(parents=True, exist_ok=True)
-    for out_name, (notebook, cell_idx, img_idx) in FIGURES.items():
-        nb = json.loads((NOTEBOOKS / notebook).read_text(encoding="utf-8"))
-        outputs = nb["cells"][cell_idx].get("outputs", [])
-        images = [o["data"]["image/png"] for o in outputs if "image/png" in o.get("data", {})]
-        if img_idx >= len(images):
-            sys.exit(f"Figure {out_name}: {notebook} cell {cell_idx} has no image #{img_idx}")
-        (FIG_DIR / out_name).write_bytes(base64.b64decode(images[img_idx]))
+def check_figures() -> None:
+    expected = [FIG_DIR / f"{n}.svg" for n in FIGURES] + [FIG_DIR / f"eq_{n}.svg" for n in EQUATIONS]
+    expected += [FIG_DIR / "paper" / f"{n}.pdf" for n in FIGURES]
+    missing = [str(p.relative_to(ROOT)) for p in expected if not p.exists()]
+    if missing:
+        sys.exit("Missing figures (run .venv/bin/python docs/report/make_figures.py): " + ", ".join(missing))
 
 
 def table(headers: list[str], rows: list[list[str]], cls: str = "") -> str:
@@ -112,6 +111,27 @@ def table(headers: list[str], rows: list[list[str]], cls: str = "") -> str:
     return f"<table{class_attr}><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>"
 
 
+def csv_facts() -> dict[str, str]:
+    """Special-day effect inside May: rules out 'it is just May's low rate'."""
+    with DATASET.open(newline="", encoding="utf-8") as fh:
+        rows = list(csv.DictReader(fh))
+
+    def rate(subset: list[dict]) -> float:
+        return 100 * sum(r["Revenue"] == "TRUE" for r in subset) / len(subset)
+
+    near = [r for r in rows if float(r["SpecialDay"]) > 0]
+    may = [r for r in rows if r["Month"] == "May"]
+    may_ret = [r for r in may if r["VisitorType"] == "Returning_Visitor"]
+    return {
+        "near_in_may": num(sum(r["Month"] == "May" for r in near)),
+        "near_total": num(len(near)),
+        "may_near_cr": pct(rate([r for r in may if float(r["SpecialDay"]) > 0])),
+        "may_zero_cr": pct(rate([r for r in may if float(r["SpecialDay"]) == 0])),
+        "may_ret_near_cr": pct(rate([r for r in may_ret if float(r["SpecialDay"]) > 0])),
+        "may_ret_zero_cr": pct(rate([r for r in may_ret if float(r["SpecialDay"]) == 0])),
+    }
+
+
 def build_values() -> dict[str, str]:
     eda = load("eda_summary.json")
     prep = load("preprocessing_summary.json")
@@ -119,6 +139,7 @@ def build_values() -> dict[str, str]:
     clusters = load("cluster_profiles.json")
 
     v: dict[str, str] = dict(NOTEBOOK_FACTS)
+    v.update(csv_facts())
 
     k = eda["dataset_kpis"]
     v.update(
@@ -132,14 +153,11 @@ def build_values() -> dict[str, str]:
 
     pv = eda["pagevalues_split"]
     v.update(
-        pv0_sessions=num(pv["zero"]["sessions"]),
-        pv0_buyers=num(pv["zero"]["buyers"]),
         pv0_cr=pct(pv["zero"]["conversion_rate_pct"]),
-        pvpos_sessions=num(pv["positive"]["sessions"]),
-        pvpos_buyers=num(pv["positive"]["buyers"]),
         pvpos_cr=pct(pv["positive"]["conversion_rate_pct"]),
         pv_lift=f'{pv["positive"]["conversion_rate_pct"] / pv["zero"]["conversion_rate_pct"]:.1f}',
         pvpos_buyer_share=pct(100 * pv["positive"]["buyers"] / k["raw_buyers"]),
+        pvpos_session_share=pct(100 * pv["positive"]["sessions"] / k["raw_rows"]),
     )
 
     months = by_group(eda["by_month"])
@@ -151,16 +169,15 @@ def build_values() -> dict[str, str]:
         may_cr=pct(months["May"]["conversion_rate_pct"]),
         may_sessions=num(months["May"]["sessions"]),
         oct_cr=pct(months["Oct"]["conversion_rate_pct"]),
-        dec_cr=pct(months["Dec"]["conversion_rate_pct"]),
         n_months=str(len(months)),
+        nov_pp=f'{months["Nov"]["conversion_rate_pct"] - k["raw_conversion_rate_pct"]:+.2f}',
+        nov_x=f'{months["Nov"]["conversion_rate_pct"] / k["raw_conversion_rate_pct"]:.2f}',
     )
 
     vt = by_group(eda["by_visitor_type"])
     v.update(
         new_cr=pct(vt["New_Visitor"]["conversion_rate_pct"]),
-        new_sessions=num(vt["New_Visitor"]["sessions"]),
         ret_cr=pct(vt["Returning_Visitor"]["conversion_rate_pct"]),
-        ret_sessions=num(vt["Returning_Visitor"]["sessions"]),
         ret_share=pct(100 * vt["Returning_Visitor"]["sessions"] / k["raw_rows"]),
     )
 
@@ -169,10 +186,9 @@ def build_values() -> dict[str, str]:
 
     sd = by_group(eda["by_special_day"])
     near = [r for g, r in sd.items() if g != "0.0"]
-    near_cr = 100 * sum(r["buyers"] for r in near) / sum(r["sessions"] for r in near)
     v.update(
         sd0_cr=pct(sd["0.0"]["conversion_rate_pct"]),
-        sd_near_cr=pct(near_cr),
+        sd_near_cr=pct(100 * sum(r["buyers"] for r in near) / sum(r["sessions"] for r in near)),
         sd_near_sessions=num(sum(r["sessions"] for r in near)),
     )
 
@@ -180,7 +196,6 @@ def build_values() -> dict[str, str]:
     v.update(
         tt2_cr=pct(tt["2"]["conversion_rate_pct"]),
         tt2_sessions=num(tt["2"]["sessions"]),
-        tt2_buyers=num(tt["2"]["buyers"]),
         tt13_cr=pct(tt["13"]["conversion_rate_pct"]),
         tt13_sessions=num(tt["13"]["sessions"]),
         tt3_cr=pct(tt["3"]["conversion_rate_pct"]),
@@ -205,6 +220,7 @@ def build_values() -> dict[str, str]:
     dflt = w["heldout_at_default_threshold"]
     cm = w["confusion_matrix_at_oof"]
     base = metrics["baseline"]["heldout_at_default_threshold"]
+    sizes = metrics["split_sizes"]
     v.update(
         winner=w["name"],
         win_params=", ".join(f"{k_}={v_}" for k_, v_ in w["best_params"].items()),
@@ -219,18 +235,19 @@ def build_values() -> dict[str, str]:
         dflt_prec=f4(dflt["precision"]),
         dflt_rec=f4(dflt["recall"]),
         dflt_f1=f4(dflt["f1"]),
-        dflt_acc=f4(dflt["accuracy"]),
         cm_tn=num(cm["tn"]),
         cm_fp=num(cm["fp"]),
         cm_fn=num(cm["fn"]),
         cm_tp=num(cm["tp"]),
-        test_buyers=num(metrics["split_sizes"]["test_buyers"]),
+        test_buyers=num(sizes["test_buyers"]),
+        no_skill=f4(sizes["test_buyers"] / sizes["test_sessions"]),
         base_ap=f4(base["pr_auc"]),
         base_roc=f4(base["roc_auc"]),
         base_f1=f4(base["f1"]),
         base_rec=f4(base["recall"]),
         ap_gain=f"+{held['pr_auc'] - base['pr_auc']:.4f}",
         f1_gain=f"+{held['f1'] - base['f1']:.4f}",
+        f1_gain_tuned=f"+{held['f1'] - float(NOTEBOOK_FACTS['lr_w_f1']):.4f}",
     )
 
     abl = metrics["pagevalues_ablation"]
@@ -239,60 +256,39 @@ def build_values() -> dict[str, str]:
         abl_ap=f4(no_pv["pr_auc"]),
         abl_roc=f4(no_pv["roc_auc"]),
         abl_f1=f4(no_pv["f1"]),
-        abl_prec=f4(no_pv["precision"]),
-        abl_rec=f4(no_pv["recall"]),
-        abl_thr=f"{no_pv['threshold']:.4f}",
-        abl_d_ap=f"{abl['delta_pr_auc']:.4f}",
-        abl_d_roc=f"{abl['delta_roc_auc']:.4f}",
-        abl_d_f1=f"{abl['delta_f1']:.4f}",
+        abl_d_ap=f"{abl['delta_pr_auc']:.4f}".replace("-", "−"),
         abl_ap_retained=pct(100 * no_pv["pr_auc"] / held["pr_auc"]),
     )
-    v["ablation_table"] = table(
-        ["Model (held-out, own OOF threshold)", "Threshold", "PR-AUC", "ROC-AUC", "Precision", "Recall", "F1"],
-        [
-            ["Full feature set", v["thr"], v["win_ap"], v["win_roc"], v["win_prec"], v["win_rec"], v["win_f1"]],
-            ["Without <code>PageValues</code>", v["abl_thr"], v["abl_ap"], v["abl_roc"], v["abl_prec"], v["abl_rec"], v["abl_f1"]],
-            ["<b>Δ</b>", "", f"<b>{v['abl_d_ap']}</b>", v["abl_d_roc"], "", "", v["abl_d_f1"]],
-        ],
-        "num",
-    )
 
-    # CV comparison: model x strategy grid of mean CV PR-AUC (5-fold, training partition)
+    # Mean CV PR-AUC +/- std per model x imbalance strategy (5-fold, training partition).
     grid: dict[str, dict[str, dict]] = {}
     for row in metrics["cv_comparison"]:
         grid.setdefault(row["model"], {})[row["strategy"]] = row
-    order = ["Logistic Regression", "Random Forest", "XGBoost", "LightGBM"]
-    cv_rows = []
     best_cv = max(metrics["cv_comparison"], key=lambda r: r["cv_pr_auc_mean"])
-    for model in order:
+    cv_rows = []
+    for model in ["Logistic Regression", "Random Forest", "XGBoost", "LightGBM"]:
         cells = [model]
         for strat in ["raw", "weighted", "SMOTE"]:
             r = grid[model][strat]
             cell = f"{r['cv_pr_auc_mean']:.4f} ± {r['cv_pr_auc_std']:.4f}"
-            if r is best_cv:
-                cell = f"<b>{cell}</b>"
-            cells.append(cell)
+            cells.append(f"<b>{cell}</b>" if r is best_cv else cell)
         cv_rows.append(cells)
     v["cv_table"] = table(["Model", "Raw", "Class-weighted", "SMOTE"], cv_rows, "num")
     v["n_cv_configs"] = str(len(metrics["cv_comparison"]))
 
     v["threshold_table"] = table(
-        ["Operating point", "Threshold", "Precision", "Recall", "F1", "Accuracy"],
+        ["Model and operating point", "Threshold", "Precision", "Recall", "F1"],
         [
-            ["Default", "0.5000", v["dflt_prec"], v["dflt_rec"], v["dflt_f1"], v["dflt_acc"]],
-            ["<b>OOF-optimised (deployed)</b>", v["thr"], v["win_prec"], v["win_rec"], v["win_f1"], v["win_acc"]],
+            ["LightGBM, default", "0.5000", v["dflt_prec"], v["dflt_rec"], v["dflt_f1"]],
+            ["<b>LightGBM, OOF-tuned (deployed)</b>", v["thr"], v["win_prec"], v["win_rec"], f"<b>{v['win_f1']}</b>"],
+            ["Logistic regression, weighted, OOF-tuned", v["lr_w_thr"], v["lr_w_prec"], v["lr_w_rec"], v["lr_w_f1"]],
+            ["Logistic regression baseline, default 0.5", "0.5000", f4(base["precision"]), v["base_rec"], v["base_f1"]],
         ],
         "num",
     )
 
-    shap = metrics["top_global_shap_features"][:8]
-    v["shap_table"] = table(
-        ["#", "Feature", "mean |SHAP|"],
-        [[str(i + 1), f"<code>{r['feature']}</code>", f"{r['mean_abs_shap']:.3f}"] for i, r in enumerate(shap)],
-        "num compact",
-    )
+    shap = metrics["top_global_shap_features"]
     v["shap_pv"] = f"{shap[0]['mean_abs_shap']:.2f}"
-    v["shap_2nd"] = f"{shap[1]['mean_abs_shap']:.2f}"
     v["shap_ratio"] = f"{shap[0]['mean_abs_shap'] / shap[1]['mean_abs_shap']:.1f}"
 
     curve = {r["k"]: r for r in clusters["selection_curve"]}
@@ -302,48 +298,38 @@ def build_values() -> dict[str, str]:
         sil=f"{curve[sel_k]['silhouette']:.3f}",
         sil_k_min=str(min(curve)),
         sil_k_max=str(max(curve)),
-        pca_var=pct(100 * sum(clusters["pca"]["explained_variance_ratio"])),
         n_cluster_features=str(len(clusters["behavioral_features"])),
     )
     test_by_id = {c["cluster_id"]: c for c in clusters["test_clusters"]}
-    persona_rows = []
-    for c in clusters["train_clusters"]:
-        t = test_by_id[c["cluster_id"]]
-        m = c["feature_means"]
-        persona_rows.append([
-            c["persona"],
-            num(c["sessions"]),
-            pct(c["conversion_rate_pct"]),
-            pct(t["conversion_rate_pct"]),
-            f"{m['ProductRelated']:.1f}",
-            f"{m['BounceRates']:.4f}",
-            f"{m['PageValues']:.2f}",
-        ])
-    v["persona_table"] = table(
-        ["Persona", "Train sessions", "Train CR", "Test CR", "Product pages", "Bounce rate", "PageValues"],
-        persona_rows,
-        "num",
-    )
     personas = {c["persona"]: c for c in clusters["train_clusters"]}
-    deep = personas["Deep Researchers (C1)"]
-    bounce = personas["Quick Bouncers (C2)"]
+    deep, bounce = personas["Deep Researchers (C1)"], personas["Quick Bouncers (C2)"]
+    expl = personas["Product Explorers (C0)"]
     v.update(
         deep_cr=pct(deep["conversion_rate_pct"]),
         deep_test_cr=pct(test_by_id[deep["cluster_id"]]["conversion_rate_pct"]),
+        deep_pages=f"{deep['feature_means']['ProductRelated']:.1f}",
+        deep_secs=num(round(deep["feature_means"]["ProductRelated_Duration"])),
+        deep_info=f"{deep['feature_means']['Informational']:.2f}",
         bounce_cr=pct(bounce["conversion_rate_pct"]),
         bounce_sessions=num(bounce["sessions"]),
-        bounce_buyers=num(bounce["buyers"]),
         bounce_br=f"{bounce['feature_means']['BounceRates']:.3f}",
+        bounce_pages=f"{bounce['feature_means']['ProductRelated']:.1f}",
+        expl_cr=pct(expl["conversion_rate_pct"]),
+        expl_share=pct(100 * expl["sessions"] / sum(c["sessions"] for c in personas.values())),
     )
 
-    v["team_rows"] = "".join(f"<tr><td>{name}</td><td>{sid}</td></tr>" for name, sid in TEAM)
+    half = (len(TEAM) + 1) // 2
+    v["team_list"] = "".join(
+        "<ul>" + "".join(f"<li>{name}<span>{sid}</span></li>" for name, sid in TEAM[i:i + half]) + "</ul>"
+        for i in (0, half)
+    )
     return v
 
 
 def main() -> None:
     if shutil.which("weasyprint") is None:
         sys.exit("weasyprint CLI not found on PATH (pip install weasyprint)")
-    extract_figures()
+    check_figures()
     values = build_values()
     template = Template((REPORT_DIR / "report.html").read_text(encoding="utf-8"))
     try:

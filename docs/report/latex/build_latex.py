@@ -1,7 +1,7 @@
 """Build the LaTeX paper version of the report: docs/ShopSense_AI_Paper.pdf.
 
-Reuses ../build_report.py for artifact loading, number formatting and figure
-extraction, so the HTML report and this paper always quote the same numbers.
+Reuses ../build_report.py for artifact loading and number formatting, and the
+figures drawn by ../make_figures.py (figures/paper/*.pdf, one column wide), so the HTML report and this paper always quote the same numbers.
 
     python docs/report/latex/build_latex.py
 
@@ -27,9 +27,9 @@ BUILD = HERE / "build"
 OUTPUT_PDF = br.ROOT / "docs" / "ShopSense_AI_Paper.pdf"
 
 # HTML-only entries from build_values() that have LaTeX equivalents below.
-HTML_KEYS = {"ablation_table", "cv_table", "threshold_table", "shap_table", "persona_table", "team_rows"}
+HTML_KEYS = {"cv_table", "threshold_table", "team_list"}
 
-TEX_ESCAPES = {"\\": r"\textbackslash{}", "%": r"\%", "&": r"\&", "_": r"\_", "#": r"\#", "$": r"\$", "{": r"\{", "}": r"\}"}
+TEX_ESCAPES = {"\\": r"\textbackslash{}", "%": r"\%", "&": r"\&", "_": r"\_", "#": r"\#", "$": r"\$", "{": r"\{", "}": r"\}", "−": r"\ensuremath{-}", "×": r"\ensuremath{\times}"}
 
 
 def tex(text: str) -> str:
@@ -46,7 +46,6 @@ def rows(cells: list[list[str]]) -> str:
 
 def tables() -> str:
     metrics = br.load("metrics.json")
-    clusters = br.load("cluster_profiles.json")
     out: list[str] = []
 
     # Mean CV PR-AUC +/- std per model x imbalance strategy; best cell in bold.
@@ -64,43 +63,14 @@ def tables() -> str:
         cv.append(line)
     out.append(r"\newcommand{\CVRows}{" + rows(cv) + "}")
 
-    w = metrics["winner"]
-    held, dflt = w["heldout_at_oof_threshold"], w["heldout_at_default_threshold"]
+    v = br.build_values()
     thr = [
-        ["Default", "0.5000"] + [f"{dflt[k]:.4f}" for k in ("precision", "recall", "f1", "accuracy")],
-        [r"\textbf{OOF-tuned}", f"{w['oof_threshold']:.4f}"] + [f"{held[k]:.4f}" for k in ("precision", "recall", "f1", "accuracy")],
+        ["LightGBM, default", "0.5000", v["dflt_prec"], v["dflt_rec"], v["dflt_f1"]],
+        [r"\textbf{LightGBM, OOF (deployed)}", v["thr"], v["win_prec"], v["win_rec"], r"\textbf{" + v["win_f1"] + "}"],
+        ["LR weighted, OOF", v["lr_w_thr"], v["lr_w_prec"], v["lr_w_rec"], v["lr_w_f1"]],
+        ["LR baseline, default", "0.5000", f"{metrics['baseline']['heldout_at_default_threshold']['precision']:.4f}", v["base_rec"], v["base_f1"]],
     ]
     out.append(r"\newcommand{\ThresholdRows}{" + rows(thr) + "}")
-
-    abl = metrics["pagevalues_ablation"]
-    full, nopv = abl["full_model_at_oof"], abl["without_pagevalues_at_oof"]
-    keys = ("threshold", "pr_auc", "roc_auc", "precision", "recall", "f1")
-    ab = [
-        ["Full"] + [f"{full[k]:.4f}" for k in keys],
-        [r"No \texttt{PageValues}"] + [f"{nopv[k]:.4f}" for k in keys],
-        [r"$\Delta$", "", rf"\textbf{{{abl['delta_pr_auc']:.4f}}}", f"{abl['delta_roc_auc']:.4f}", "", "", f"{abl['delta_f1']:.4f}"],
-    ]
-    out.append(r"\newcommand{\AblationRows}{" + rows(ab) + "}")
-
-    test_by_id = {c["cluster_id"]: c for c in clusters["test_clusters"]}
-    pr = []
-    for c in clusters["train_clusters"]:
-        m = c["feature_means"]
-        name = c["persona"].replace(" (", r"~(")
-        pr.append([
-            tex(name),
-            br.num(c["sessions"]),
-            tex(br.pct(c["conversion_rate_pct"])),
-            tex(br.pct(test_by_id[c["cluster_id"]]["conversion_rate_pct"])),
-            f"{m['ProductRelated']:.1f}",
-            f"{m['BounceRates']:.4f}",
-            f"{m['PageValues']:.2f}",
-        ])
-    out.append(r"\newcommand{\PersonaRows}{" + rows(pr) + "}")
-
-    sh = [[str(i + 1), code(r["feature"]), f"{r['mean_abs_shap']:.3f}"]
-          for i, r in enumerate(metrics["top_global_shap_features"][:8])]
-    out.append(r"\newcommand{\ShapRows}{" + rows(sh) + "}")
     return "\n".join(out)
 
 
@@ -122,7 +92,7 @@ def generated_tex() -> str:
 def main() -> None:
     if shutil.which("latexmk") is None:
         sys.exit("latexmk not found (install texlive + latexmk)")
-    br.extract_figures()
+    br.check_figures()
     BUILD.mkdir(exist_ok=True)
     (BUILD / "generated.tex").write_text(generated_tex(), encoding="utf-8")
     result = subprocess.run(
