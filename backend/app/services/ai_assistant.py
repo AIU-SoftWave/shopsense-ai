@@ -29,6 +29,7 @@ CLUSTERS_ARTIFACT: ArtifactSource = "cluster_profiles.json"
 GEMINI_HOST = "generativelanguage.googleapis.com"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_TOTAL_TIMEOUT_SEC = 25.0
+GEMINI_MAX_OUTPUT_TOKENS = 2048
 MAX_TOOL_ROUNDS = 3
 _MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
 _CURRENCY_RE = re.compile(r"(?:[$€£]\s*\d|\b\d+(?:[.,]\d+)?\s*(?:usd|dollars?)\b)", re.IGNORECASE)
@@ -587,7 +588,10 @@ class AIAssistantService:
                 "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
                 "contents": contents,
                 "tools": [{"functionDeclarations": TOOL_DECLARATIONS}],
-                "generationConfig": {"temperature": 0.1},
+                "generationConfig": {
+                    "temperature": 0.1,
+                    "maxOutputTokens": GEMINI_MAX_OUTPUT_TOKENS,
+                },
             }
             data = self._post_gemini(model, api_key, payload, timeout=remaining)
             parts = _extract_parts(data)
@@ -618,7 +622,7 @@ class AIAssistantService:
         tool_results: list[dict[str, Any]],
     ) -> ChatResponse:
         if not tools_used:
-            return _out_of_scope_response(mode="gemini", model=model, fallback_reason=None)
+            return _unverified_model_response(model)
 
         if not _verify_grounded_answer(text, tool_results):
             logger.warning("Gemini answer failed numeric/currency verification; falling back deterministically")
@@ -792,6 +796,23 @@ def _out_of_scope_response(
         evidence=[],
         grounded=False,
         fallback_reason=fallback_reason,
+    )
+
+
+def _unverified_model_response(model: str) -> ChatResponse:
+    return ChatResponse(
+        answer=(
+            "I couldn't verify an answer against the project artifacts. "
+            "Please ask about monthly conversion, visitor types, traffic and regions, "
+            "model metrics, clusters, or feature importance."
+        ),
+        mode="gemini",
+        model=model,
+        sources=[],
+        tools_used=[],
+        evidence=[],
+        grounded=False,
+        fallback_reason="unverified_model_output",
     )
 
 

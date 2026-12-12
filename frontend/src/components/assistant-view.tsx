@@ -127,7 +127,7 @@ function MessageBubble({ turn }: { readonly turn: ChatTurn }) {
               ? `Gemini (${turn.model ?? "3.5-flash-lite"})`
               : "Artifact fallback"}
           </Badge>
-          {turn.grounded === false ? (
+          {turn.grounded === false && turn.fallbackReason !== "unverified_model_output" ? (
             <Badge tone="warning">Out of dataset scope</Badge>
           ) : null}
           {turn.fallbackReason ? (

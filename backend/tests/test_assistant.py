@@ -331,7 +331,7 @@ def _patch_gemini_tool_answer(monkeypatch, tool_name: str, text: str) -> None:
 
 def test_chat_gemini_skips_tools_is_gated_to_out_of_scope(client, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
-    _patch_fake_gemini(
+    captured = _patch_fake_gemini(
         monkeypatch,
         [
             {
@@ -351,7 +351,12 @@ def test_chat_gemini_skips_tools_is_gated_to_out_of_scope(client, monkeypatch):
     body = r.json()
     assert body["grounded"] is False
     assert body["sources"] == []
+    assert body["fallback_reason"] == "unverified_model_output"
+    assert "couldn't verify" in body["answer"]
+    assert "outside the ShopSense AI project dataset" not in body["answer"]
     assert "$42.30" not in body["answer"]
+    max_output_tokens = captured[0]["body"]["generationConfig"]["maxOutputTokens"]
+    assert 0 < max_output_tokens <= 2048
 
 
 def test_chat_gemini_hallucinated_currency_falls_back(client, monkeypatch):
