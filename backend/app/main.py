@@ -24,11 +24,14 @@ from app.schemas import (
     RAW_INPUT_COLUMNS,
     BatchResponse,
     BatchSummary,
+    ChatRequest,
+    ChatResponse,
     HealthResponse,
     PredictionResponse,
     RowError,
     SessionInput,
 )
+from app.services.ai_assistant import assistant
 from app.services.ml_service import ArtifactsNotReady, service
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
@@ -80,6 +83,7 @@ def health() -> HealthResponse:
         models_loaded=service.models_loaded,
         missing_artifacts=missing,
         detail=service.load_error,
+        assistant_mode=assistant.configured_mode(),
     )
 
 
@@ -96,6 +100,11 @@ def segments() -> dict:
 @app.post("/api/predict", response_model=PredictionResponse)
 def predict(session: SessionInput) -> dict:
     return service.predict_one(session.model_dump())
+
+
+@app.post("/api/chat")
+def chat(payload: ChatRequest) -> ChatResponse:
+    return assistant.answer(payload.message, payload.history)
 
 
 def _row_error_messages(exc: ValidationError) -> list[str]:

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ApiError, getValidationIssues, normalizeApiBaseUrl } from "./api";
 import type { ValidationIssue } from "./types";
@@ -36,5 +36,48 @@ describe("getValidationIssues", () => {
       [],
     );
     expect(getValidationIssues(new Error("network failure"))).toEqual([]);
+  });
+});
+
+describe("chatWithAssistant", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("posts JSON payload to /api/chat and uses the 30s chat timeout", async () => {
+    vi.resetModules();
+    vi.stubEnv("NEXT_PUBLIC_API_URL", "http://localhost:8000");
+    const apiMod = await import("./api");
+
+    expect(apiMod.CHAT_REQUEST_TIMEOUT_MS).toBe(30_000);
+    const mockResponse = {
+      answer: "November converts at 25.35%.",
+      mode: "fallback",
+      model: null,
+      sources: ["eda_summary.json"],
+      tools_used: ["get_monthly_conversion"],
+      evidence: [],
+      grounded: true,
+      fallback_reason: null,
+    };
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(JSON.stringify(mockResponse), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await apiMod.chatWithAssistant({
+      message: "Which month converts highest?",
+      history: [{ role: "user", content: "Hello" }],
+    });
+    expect(result.answer).toBe("November converts at 25.35%.");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("http://localhost:8000/api/chat");
+    expect(init.method).toBe("POST");
   });
 });

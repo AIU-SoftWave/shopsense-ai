@@ -1,0 +1,283 @@
+"""Unit and API tests for the grounded Smart Data Mining Assistant (Issue #10)."""
+
+from __future__ import annotations
+
+import http.client
+import json
+import sys
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+BACKEND_ROOT = Path(__file__).resolve().parents[1]
+if str(BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(BACKEND_ROOT))
+
+from app.main import app  # noqa: E402
+from app.services.ai_assistant import assistant  # noqa: E402
+
+ARTIFACTS_DIR = BACKEND_ROOT.parent / "artifacts"
+
+
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as c:
+        yield c
+
+
+def _load_artifact(name: str) -> dict:
+    return json.loads((ARTIFACTS_DIR / name).read_text(encoding="utf-8"))
+
+
+def test_grounding_tools_match_artifacts(client):
+    eda = _load_artifact("eda_summary.json")
+    metrics = _load_artifact("metrics.json")
+    clusters = _load_artifact("cluster_profiles.json")
+
+    ov_data, ov_art, _ = assistant.get_dataset_overview()
+    assert ov_art == "eda_summary.json"
+    assert ov_data["dataset_kpis"]["raw_rows"] == eda["dataset_kpis"]["raw_rows"]
+    assert ov_data["split_sizes"]["test_sessions"] == metrics["split_sizes"]["test_sessions"]
+
+    m_data, m_art, _ = assistant.get_monthly_conversion("Nov")
+    assert m_art == "eda_summary.json"
+    assert m_data["highest_month"]["group"] == "Nov"
+    assert m_data["highest_month"]["conversion_rate_pct"] == 25.35
+    assert m_data["selected_month"]["group"] == "Nov"
+
+    vt_data, vt_art, _ = assistant.get_visitor_type_stats()
+    assert vt_art == "eda_summary.json"
+    assert vt_data["new_vs_returning_diff_pp"] == 10.98
+
+    tr_data, tr_art, _ = assistant.get_traffic_and_region_stats(top_n=3)
+    assert tr_art == "eda_summary.json"
+    assert len(tr_data["top_traffic_by_sessions"]) == 3
+
+    mc_data, mc_art, _ = assistant.get_model_comparison()
+    assert mc_art == "metrics.json"
+    assert mc_data["winner"]["heldout_at_oof_threshold"]["pr_auc"] == metrics["winner"]["heldout_at_oof_threshold"]["pr_auc"]
+    assert mc_data["gains_at_oof_vs_baseline"]["pr_auc"] == 0.0987
+
+    cl_data, cl_art, _ = assistant.get_cluster_summary()
+    assert cl_art == "cluster_profiles.json"
+    assert cl_data["selected_k"] == clusters["selected_k"]
+    assert cl_data["highest_converting_train_cluster"] == "Deep Researchers (C1)"
+
+    ft_data, ft_art, _ = assistant.get_top_features(top_n=5)
+    assert ft_art == "metrics.json"
+    assert len(ft_data["top_global_shap_features"]) == 5
+    assert ft_data["top_global_shap_features"][0]["feature"] == "PageValues"
+
+
+def test_chat_fallback_q1_monthly_conversion(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = client.post(
+        "/api/chat",
+        json={"message": "Which month has the highest conversion rate and how does it compare to the overall average?"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "fallback"
+    assert body["grounded"] is True
+    assert "eda_summary.json" in body["sources"]
+    assert "get_monthly_conversion" in body["tools_used"]
+    assert "25.35" in body["answer"]
+    assert "15.47" in body["answer"]
+
+
+def test_chat_fallback_q2_model_comparison(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = client.post(
+        "/api/chat",
+        json={"message": "How did our best model perform compared to the Logistic Regression baseline on PR-AUC and F1?"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "fallback"
+    assert body["grounded"] is True
+    assert "metrics.json" in body["sources"]
+    assert "0.7521" in body["answer"]
+    assert "0.6534" in body["answer"]
+    assert "0.692" in body["answer"]
+    assert "0.5356" in body["answer"]
+
+
+def test_chat_fallback_q3_kmeans_segments(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = client.post(
+        "/api/chat",
+        json={"message": "Which K-Means visitor segment converts the most, and what defines their browsing behavior?"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "fallback"
+    assert body["grounded"] is True
+    assert "cluster_profiles.json" in body["sources"]
+    assert "Deep Researchers" in body["answer"]
+    assert "23.8" in body["answer"]
+    assert "PageValues" in body["answer"]
+
+
+def test_chat_fallback_q4_shap_and_ablation(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = client.post(
+        "/api/chat",
+        json={"message": "What are the top SHAP features driving predictions, and what happens without PageValues?"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["grounded"] is True
+    assert "metrics.json" in body["sources"]
+    assert "1.50488" in body["answer"]
+    assert "0.3739" in body["answer"]
+
+
+def test_chat_fallback_q5_visitor_types(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = client.post(
+        "/api/chat",
+        json={"message": "Do New_Visitor or Returning_Visitor sessions convert at a higher rate?"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["grounded"] is True
+    assert "eda_summary.json" in body["sources"]
+    assert "24.91" in body["answer"]
+    assert "13.93" in body["answer"]
+
+
+def test_chat_out_of_scope_guardrail(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = client.post(
+        "/api/chat",
+        json={"message": "What is the average order value in USD?"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "fallback"
+    assert body["grounded"] is False
+    assert body["sources"] == []
+    assert body["tools_used"] == []
+
+
+def test_chat_gemini_function_calling_mocked(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+
+    captured: list[dict] = []
+    responses = [
+        {
+            "candidates": [
+                {
+                    "content": {
+                        "role": "model",
+                        "parts": [{"functionCall": {"name": "get_monthly_conversion", "args": {"month": "Nov"}}}],
+                    }
+                }
+            ]
+        },
+        {
+            "candidates": [
+                {
+                    "content": {
+                        "role": "model",
+                        "parts": [
+                            {"text": "November has the highest conversion rate at 25.35% vs 15.47% overall."}
+                        ],
+                    }
+                }
+            ]
+        },
+    ]
+
+    class FakeResp:
+        def __init__(self, payload: dict):
+            self.status = 200
+            self._payload = json.dumps(payload).encode("utf-8")
+
+        def read(self) -> bytes:
+            return self._payload
+
+    class FakeHTTPSConnection:
+        def __init__(self, host: str, timeout: int = 20):
+            self.host = host
+            self.timeout = timeout
+
+        def request(self, method: str, path: str, body: bytes, headers: dict):
+            captured.append({"method": method, "path": path, "headers": headers, "body": json.loads(body)})
+
+        def getresponse(self):
+            return FakeResp(responses[len(captured) - 1])
+
+        def close(self):
+            return None
+
+    monkeypatch.setattr(http.client, "HTTPSConnection", FakeHTTPSConnection)
+
+    r = client.post(
+        "/api/chat",
+        json={"message": "Which month converts the best?"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "gemini"
+    assert body["model"] == "gemini-2.5-flash"
+    assert body["grounded"] is True
+    assert body["sources"] == ["eda_summary.json"]
+    assert body["tools_used"] == ["get_monthly_conversion"]
+    assert "25.35%" in body["answer"]
+    assert len(captured) == 2
+    assert captured[0]["headers"]["x-goog-api-key"] == "test-key-not-real"
+    assert "test-key-not-real" not in captured[0]["path"]
+
+
+def test_chat_gemini_http_error_falls_back_cleanly(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
+
+    class ErrorResp:
+        status = 429
+
+        def read(self) -> bytes:
+            return b'{"error":{"message":"rate limit"}}'
+
+    class FailingHTTPSConnection:
+        def __init__(self, host: str, timeout: int = 20):
+            self.host = host
+
+        def request(self, method: str, path: str, body: bytes, headers: dict):
+            return None
+
+        def getresponse(self):
+            return ErrorResp()
+
+        def close(self):
+            return None
+
+    monkeypatch.setattr(http.client, "HTTPSConnection", FailingHTTPSConnection)
+
+    r = client.post(
+        "/api/chat",
+        json={"message": "Which month has the highest conversion rate?"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "fallback"
+    assert body["fallback_reason"] == "gemini_unavailable"
+    assert body["grounded"] is True
+    assert "25.35" in body["answer"]
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        {"message": ""},
+        {"message": "   "},
+        {"message": "a" * 2001},
+        {"message": "hello", "history": [{"role": "system", "content": "hack"}]},
+        {"message": "hello", "extra_field": True},
+    ],
+)
+def test_chat_validation_422(client, payload):
+    r = client.post("/api/chat", json=payload)
+    assert r.status_code == 422

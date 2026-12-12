@@ -108,12 +108,47 @@ class BatchResponse(BaseModel):
     rejected_rows: list[RowError]
 
 
+ArtifactSource = Literal["eda_summary.json", "metrics.json", "cluster_profiles.json"]
+
+
+class ChatMessage(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=4000)
+
+
+class ChatRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    message: str = Field(min_length=1, max_length=2000)
+    history: list[ChatMessage] = Field(default_factory=list, max_length=12)
+
+
+class ChatEvidence(BaseModel):
+    artifact: ArtifactSource
+    tool: str
+    summary: str
+
+
+class ChatResponse(BaseModel):
+    answer: str
+    mode: Literal["gemini", "fallback"]
+    model: str | None = None
+    sources: list[ArtifactSource]
+    tools_used: list[str]
+    evidence: list[ChatEvidence]
+    grounded: bool
+    fallback_reason: str | None = None
+
+
 class HealthResponse(BaseModel):
     status: Literal["ok", "degraded"]
     artifacts_loaded: bool
     models_loaded: bool
     missing_artifacts: list[str]
     detail: str | None = None
+    assistant_mode: Literal["gemini", "fallback"] = "fallback"
 
 
 JsonDict = dict[str, Any]
