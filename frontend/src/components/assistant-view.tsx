@@ -9,6 +9,8 @@ import {
   SUGGESTED_QUESTIONS,
   buildHistoryPayload,
   parseAnswerBlocks,
+  parseInlineTokens,
+  type AnswerBlock,
   type ChatTurn,
 } from "@/lib/assistant";
 import { cn } from "@/lib/cn";
@@ -21,35 +23,78 @@ import { InlineAlert } from "./ui/states";
 
 const MAX_MESSAGE_LENGTH = 2000;
 
-function renderInlineBold(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+function renderInlineTokens(text: string) {
+  return parseInlineTokens(text).map((tok, idx) => {
+    if (tok.kind === "code") {
       return (
-        <strong key={`${idx}-${part}`} className="font-semibold text-slate-900">
-          {part.slice(2, -2)}
+        <code
+          key={`${idx}-code`}
+          className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs text-slate-800"
+        >
+          {tok.text}
+        </code>
+      );
+    }
+    if (tok.kind === "bold") {
+      return (
+        <strong key={`${idx}-bold`} className="font-semibold text-slate-900">
+          {tok.text}
         </strong>
       );
     }
-    return <span key={`${idx}-${part}`}>{part}</span>;
+    if (tok.kind === "italic") {
+      return (
+        <em key={`${idx}-italic`} className="italic text-slate-800">
+          {tok.text}
+        </em>
+      );
+    }
+    return <span key={`${idx}-text`}>{tok.text}</span>;
   });
+}
+
+function renderAnswerBlock(block: AnswerBlock, idx: number) {
+  if (block.kind === "heading") {
+    return (
+      <h4 key={`h-${idx}`} className="pt-1.5 text-sm font-semibold text-slate-900">
+        {renderInlineTokens(block.text)}
+      </h4>
+    );
+  }
+  if (block.kind === "divider") {
+    return <hr key={`hr-${idx}`} className="my-2 border-slate-200" />;
+  }
+  if (block.kind === "list") {
+    return (
+      <ul key={`list-${idx}`} className="list-disc space-y-1.5 pl-5">
+        {block.items.map((item, itemIdx) => (
+          <li
+            key={`item-${idx}-${itemIdx}`}
+            className={item.nested ? "ml-4 list-[circle]" : undefined}
+          >
+            {renderInlineTokens(item.text)}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (block.kind === "ordered-list") {
+    return (
+      <ol key={`olist-${idx}`} className="list-decimal space-y-1.5 pl-5">
+        {block.items.map((item, itemIdx) => (
+          <li key={`oitem-${idx}-${itemIdx}`}>{renderInlineTokens(item)}</li>
+        ))}
+      </ol>
+    );
+  }
+  return <p key={`p-${idx}`}>{renderInlineTokens(block.text)}</p>;
 }
 
 function FormattedAnswer({ text }: { readonly text: string }) {
   const blocks = parseAnswerBlocks(text);
   return (
     <div className="space-y-2.5 text-sm leading-6 text-slate-700">
-      {blocks.map((block, idx) =>
-        block.kind === "list" ? (
-          <ul key={`list-${idx}`} className="list-disc space-y-1.5 pl-5">
-            {block.items.map((item, itemIdx) => (
-              <li key={`item-${idx}-${itemIdx}`}>{renderInlineBold(item)}</li>
-            ))}
-          </ul>
-        ) : (
-          <p key={`p-${idx}`}>{renderInlineBold(block.text)}</p>
-        ),
-      )}
+      {blocks.map((block, idx) => renderAnswerBlock(block, idx))}
     </div>
   );
 }

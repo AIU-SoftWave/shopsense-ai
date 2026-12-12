@@ -4,6 +4,7 @@ import {
   SUGGESTED_QUESTIONS,
   buildHistoryPayload,
   parseAnswerBlocks,
+  parseInlineTokens,
   type ChatTurn,
 } from "./assistant";
 
@@ -39,8 +40,46 @@ describe("parseAnswerBlocks", () => {
     );
     expect(blocks).toEqual([
       { kind: "paragraph", text: "**Nov** leads at 25.35%." },
-      { kind: "list", items: ["Overall: 15.47%", "Runner-up: Oct (20.95%)"] },
+      {
+        kind: "list",
+        items: [
+          { text: "Overall: 15.47%", nested: false },
+          { text: "Runner-up: Oct (20.95%)", nested: false },
+        ],
+      },
       { kind: "paragraph", text: "Done." },
+    ]);
+  });
+
+  it("parses headings, horizontal rules, ordered lists, and nested bullets", () => {
+    const blocks = parseAnswerBlocks(
+      "### Project Overview\n\n* Top item\n  * Nested item\n\n---\n\n1. First question\n2. Second question",
+    );
+    expect(blocks).toEqual([
+      { kind: "heading", level: 3, text: "Project Overview" },
+      {
+        kind: "list",
+        items: [
+          { text: "Top item", nested: false },
+          { text: "Nested item", nested: true },
+        ],
+      },
+      { kind: "divider" },
+      { kind: "ordered-list", items: ["First question", "Second question"] },
+    ]);
+  });
+});
+
+describe("parseInlineTokens", () => {
+  it("tokenizes inline code, bold, and italics", () => {
+    expect(parseInlineTokens("Target `Revenue` is **15.47%** (*binary*).")).toEqual([
+      { kind: "text", text: "Target " },
+      { kind: "code", text: "Revenue" },
+      { kind: "text", text: " is " },
+      { kind: "bold", text: "15.47%" },
+      { kind: "text", text: " (" },
+      { kind: "italic", text: "binary" },
+      { kind: "text", text: ")." },
     ]);
   });
 });
