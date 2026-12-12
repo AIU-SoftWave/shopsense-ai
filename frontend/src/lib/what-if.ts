@@ -1,5 +1,6 @@
 import type { FormValues } from "./predictor";
-import type { SessionInput, WhatIfPreset } from "./types";
+import type { FeatureSchema, FeatureValue, SessionInput, ValidationIssue, WhatIfPreset } from "./types";
+import { numericLimitsFor } from "./validation";
 
 /** Numeric fields exposed as sliders in the What-If UI (backend-validated ranges). */
 export const SLIDER_FIELDS = [
@@ -53,15 +54,85 @@ export const PRESET_LABELS: Record<string, { title: string; description: string 
   },
 };
 
-/** Apply the exact Issue #9 patch for a preset id to its baseline session. */
+/** Apply the exact Issue #9 patch for a preset id to its baseline session.
+ * Unknown preset ids keep their original modified session untouched. */
 export function buildPreset(preset: WhatIfPreset): WhatIfPreset {
-  const patch = PRESET_PATCHES[preset.id] ?? {};
+  const patch = PRESET_PATCHES[preset.id];
   return {
     ...preset,
     name: PRESET_LABELS[preset.id]?.title ?? preset.name,
     description: PRESET_LABELS[preset.id]?.description ?? preset.description,
-    modified: { ...preset.baseline, ...patch },
+    modified: patch ? { ...preset.baseline, ...patch } : preset.modified,
   };
+}
+
+/** Fields rendered as controls in the What-If UI (all other fields are preserved). */
+export const CONTROL_FIELDS: readonly string[] = [
+  ...SLIDER_FIELDS,
+  "Month",
+  "VisitorType",
+  "Weekend",
+];
+
+export interface ValidationMapping {
+  readonly mapped: Record<string, string>;
+  readonly extras: readonly string[];
+}
+
+/** Map backend 422 issues onto visible controls; never drop an issue. */
+export function mapWhatIfValidationIssues(
+  issues: readonly ValidationIssue[],
+  visibleFields: readonly string[],
+): ValidationMapping {
+  const visible = new Set(visibleFields);
+  const mapped: Record<string, string> = {};
+  const extras: string[] = [];
+  for (const issue of issues) {
+    const key = issue.loc.at(-1) ?? "";
+    if (key && visible.has(key)) {
+      mapped[key] = issue.msg;
+    } else if (key) {
+      extras.push(`${key}: ${issue.msg}`);
+    } else {
+      extras.push(issue.msg);
+    }
+  }
+  return { mapped, extras };
+}
+
+export interface NumberInputConfig {
+  min: number;
+  max: number;
+  step: number | "any";
+}
+
+/** Number-input bounds from the backend schema (not the narrower slider range). */
+export function numberInputConfig(
+  schema: FeatureSchema,
+  field: string,
+): NumberInputConfig | null {
+  const numeric = schema.numeric_features[field];
+  if (!numeric) {
+    return null;
+  }
+  const limits = numericLimitsFor(field, numeric);
+  return {
+    min: limits.min,
+    max: limits.max,
+    step: numeric.dtype === "int" ? 1 : "any",
+  };
+}
+
+export type DeltaTone = "success" | "danger" | "neutral";
+
+export function deltaBadgeTone(delta: number): DeltaTone {
+  if (delta > 0) {
+    return "success";
+  }
+  if (delta < 0) {
+    return "danger";
+  }
+  return "neutral";
 }
 
 export function sessionToFormValues(session: SessionInput): FormValues {
@@ -74,8 +145,8 @@ export function sessionToFormValues(session: SessionInput): FormValues {
 
 export interface SessionChange {
   feature: string;
-  baseline: SessionInput[keyof SessionInput];
-  modified: SessionInput[keyof SessionInput];
+  baseline: FeatureValue;
+  modified: FeatureValue;
 }
 
 /** Input-side diff only (not a prediction); order follows the schema columns. */
@@ -94,6 +165,30 @@ export function diffSessions(
   return changes;
 }
 
+export interface WhatIfRunInputs {
+  readonly baseline: SessionInput;
+  readonly modified: SessionInput;
+}
+
+/** True when current inputs no longer match the inputs of the last successful run. */
+export function isWhatIfStale(
+  lastRun: WhatIfRunInputs | null,
+  baseline: SessionInput,
+  modified: SessionInput | null,
+  columns: readonly string[],
+): boolean {
+  if (!lastRun) {
+    return false;
+  }
+  if (!modified) {
+    return true;
+  }
+  return (
+    diffSessions(lastRun.baseline, baseline, columns).length > 0 ||
+    diffSessions(lastRun.modified, modified, columns).length > 0
+  );
+}
+
 /** probability_delta is on the 0-1 scale; render it in percentage points. */
 export function formatProbabilityDelta(delta: number): string {
   const pp = delta * 100;
@@ -101,7 +196,7 @@ export function formatProbabilityDelta(delta: number): string {
   return `${sign}${pp.toFixed(1)} pp`;
 }
 
-export function formatInputValue(value: string | number | boolean): string {
+export function formatInputValue(value: FeatureValue): string {
   if (typeof value === "boolean") {
     return value ? "true" : "false";
   }

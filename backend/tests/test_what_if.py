@@ -53,7 +53,7 @@ def test_probability_delta_same_class():
     assert probability_delta(0.4, 0.4) == 0.0
 
 
-def test_build_shap_shifts_union_and_nulls():
+def test_build_shap_shifts_union_uses_exact_values_outside_top5():
     b = [{"feature": "A", "shap_value": 0.5, "direction": "increases_purchase"},
          {"feature": "B", "shap_value": -0.2, "direction": "decreases_purchase"}]
     m = [{"feature": "A", "shap_value": 0.1, "direction": "increases_purchase"},
@@ -62,10 +62,14 @@ def test_build_shap_shifts_union_and_nulls():
     by_feature = {s["feature"]: s for s in shifts}
     assert set(by_feature) == {"A", "B", "C"}
     assert by_feature["A"]["delta"] == pytest.approx(-0.4)
-    # B is only in baseline top-5 and C only in modified top-5: null, never zero.
-    assert by_feature["B"]["modified_shap_value"] is None and by_feature["B"]["delta"] is None
-    assert by_feature["C"]["baseline_shap_value"] is None and by_feature["C"]["delta"] is None
-    assert by_feature["C"]["baseline_direction"] is None
+    # B is outside the modified top-5 and C outside the baseline top-5, but both
+    # shifts use the exact full-vector SHAP values (never zero or estimated).
+    assert by_feature["B"]["modified_shap_value"] == pytest.approx(-0.9)
+    assert by_feature["B"]["delta"] == pytest.approx(-0.7)
+    assert by_feature["B"]["modified_direction"] == "decreases_purchase"
+    assert by_feature["C"]["baseline_shap_value"] == pytest.approx(0.01)
+    assert by_feature["C"]["delta"] == pytest.approx(0.29)
+    assert by_feature["C"]["baseline_direction"] == "increases_purchase"
 
 
 def test_what_if_identical_inputs(client):
@@ -103,10 +107,16 @@ def test_what_if_bounce_reduction(client):
     )
     assert body["shap_shifts"], "expected SHAP shifts from the real explainer"
     for shift in body["shap_shifts"]:
-        if shift["delta"] is not None:
-            assert shift["delta"] == pytest.approx(
-                shift["modified_shap_value"] - shift["baseline_shap_value"], abs=1e-9
-            )
+        assert shift["baseline_shap_value"] is not None
+        assert shift["modified_shap_value"] is not None
+        assert shift["delta"] == pytest.approx(
+            shift["modified_shap_value"] - shift["baseline_shap_value"], abs=1e-9
+        )
+    # ExitRates is in the baseline top-5 but drops out of the modified top-5;
+    # its modified shift must still be the exact TreeExplainer value.
+    exit_shift = next(s for s in body["shap_shifts"] if s["feature"] == "ExitRates")
+    assert exit_shift["modified_shap_value"] is not None
+    assert exit_shift["baseline_shap_value"] == pytest.approx(-1.265547, abs=1e-9)
 
 
 @pytest.mark.parametrize(
@@ -132,7 +142,8 @@ def test_what_if_model_failure_is_generic_500(client, monkeypatch):
     monkeypatch.setattr(service, "compare_what_if", boom)
     r = client.post("/api/what-if", json={"baseline": BASELINE, "modified": BASELINE})
     assert r.status_code == 500
-    assert "secret" not in r.text and "model.pkl" not in r.text
+    assert "secret" not in r.text
+    assert "model.pkl" not in r.text
 
 
 def test_what_if_artifacts_not_ready_503(client, monkeypatch):

@@ -99,16 +99,17 @@ class WhatIfPredictionResponse(PredictionResponse):
 class ShapShift(BaseModel):
     """Change in one feature's SHAP value between baseline and modified.
 
-    Values are null when the feature is outside that side's top-5 drivers;
-    ``delta`` is null unless the feature is in both top-5 lists. Null means
-    "not in top 5", never zero.
+    Reported features are the union of both sides' top-5 drivers; values are
+    the exact TreeExplainer SHAP values from the full vectors, on both sides,
+    even when a feature is outside one side's top 5. (Fields remain nullable
+    for contract compatibility, but the service always populates them.)
     """
 
     feature: str
     baseline_shap_value: float | None
     modified_shap_value: float | None
     delta: float | None = Field(
-        description="modified_shap_value - baseline_shap_value, or null if either side is null."
+        description="modified_shap_value - baseline_shap_value (exact SHAP values)."
     )
     baseline_direction: Literal["increases_purchase", "decreases_purchase"] | None
     modified_direction: Literal["increases_purchase", "decreases_purchase"] | None

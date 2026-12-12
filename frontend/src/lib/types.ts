@@ -288,10 +288,12 @@ export interface ShapShift {
   modified_direction: ShapDriver["direction"] | null;
 }
 
+export type FeatureValue = string | number | boolean;
+
 export interface ChangedFeature {
   feature: string;
-  baseline: string | number | boolean;
-  modified: string | number | boolean;
+  baseline: FeatureValue;
+  modified: FeatureValue;
 }
 
 export interface WhatIfResponse {

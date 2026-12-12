@@ -54,38 +54,36 @@ def build_shap_shifts(
     modified_values: Any,
     feature_names: list[str],
 ) -> list[dict[str, Any]]:
-    """SHAP shifts over the union of both sides' top-5 drivers.
+    """Exact SHAP shifts over the union of both sides' top-5 drivers.
 
-    Full per-feature SHAP arrays are available internally, but a feature is
-    only reported when it appears in at least one side's top-5. A missing
-    side yields null (not zero). Entries with a computable delta are sorted
-    by absolute delta descending; null-delta entries follow in discovery
-    order (baseline top-5 order, then modified-only features).
+    The reported set is the union of the two top-5 lists, but each value is
+    taken from the full TreeExplainer vector at that feature's index — so a
+    feature outside one side's top 5 still gets its real SHAP value (and an
+    exact delta) on that side. Entries are sorted by absolute delta
+    descending. Values are never estimated or substituted with zero.
     """
-    b_top = {d["feature"]: d for d in baseline_drivers}
-    m_top = {d["feature"]: d for d in modified_drivers}
+
+    def direction(value: float) -> str:
+        return "increases_purchase" if value >= 0 else "decreases_purchase"
+
     ordered = list(dict.fromkeys([d["feature"] for d in baseline_drivers] + [d["feature"] for d in modified_drivers]))
     name_to_idx = {name: i for i, name in enumerate(feature_names)}
     shifts: list[dict[str, Any]] = []
     for feature in ordered:
-        idx = name_to_idx.get(feature)
-        b_val = round(float(baseline_values[idx]), 6) if idx is not None and feature in b_top else None
-        m_val = round(float(modified_values[idx]), 6) if idx is not None and feature in m_top else None
+        idx = name_to_idx[feature]
+        b_val = round(float(baseline_values[idx]), 6)
+        m_val = round(float(modified_values[idx]), 6)
         shifts.append(
             {
                 "feature": feature,
                 "baseline_shap_value": b_val,
                 "modified_shap_value": m_val,
-                "delta": round(m_val - b_val, 6) if b_val is not None and m_val is not None else None,
-                "baseline_direction": b_top[feature]["direction"] if feature in b_top else None,
-                "modified_direction": m_top[feature]["direction"] if feature in m_top else None,
+                "delta": round(m_val - b_val, 6),
+                "baseline_direction": direction(b_val),
+                "modified_direction": direction(m_val),
             }
         )
-    with_delta = sorted(
-        (s for s in shifts if s["delta"] is not None), key=lambda s: -abs(s["delta"])
-    )
-    without_delta = [s for s in shifts if s["delta"] is None]
-    return with_delta + without_delta
+    return sorted(shifts, key=lambda s: -abs(s["delta"]))
 
 
 class MLService:

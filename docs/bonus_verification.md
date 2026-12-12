@@ -59,8 +59,9 @@ Semantics:
   `{"purchase": p, "no_purchase": 1 - p}`.
 - Cluster IDs are nominal labels from the trained K-Means model; a persona/cluster change
   is reported as a shift only, never as an improvement.
-- `shap_shifts` covers the union of both sides' top-5 SHAP drivers. A feature outside a
-  side's top 5 has `null` values/`delta` there — null means "not in top 5", never zero.
+- `shap_shifts` covers the union of both sides' top-5 SHAP drivers, with values taken from
+  the full TreeExplainer vectors on both sides — a feature outside one side's top 5 still
+  reports its exact SHAP value and delta there (never estimated, never zero-filled).
 
 ## How the real pipelines are reused
 
@@ -114,8 +115,16 @@ Changes: `BounceRates` 0.15 → 0.01, `ExitRates` 0.18 → 0.02.
 
 Main SHAP shifts (delta = modified − baseline): `PageValues` 2.904 → 3.213016 (+0.309016),
 `Month_May` +0.076811, `Month_Mar` −0.047107. `ExitRates` (−1.265547 baseline) and
-`BounceRates` (−0.396305 baseline) drop out of the modified top 5 (null on the modified
-side), while `Total_Pages` (+0.225054) and `Month_Nov` enter it.
+`BounceRates` (−0.396305 baseline) drop out of the modified top 5, while `Total_Pages`
+(+0.225054) and `Month_Nov` enter it.
+
+On the baseline session the model heavily penalises the high bounce/exit rates
+(`ExitRates` −1.27, `BounceRates` −0.40 SHAP), keeping purchase probability at 11.7% and
+placing the session in the "Quick Bouncers" persona. Lowering those two rates removes most
+of that penalty in the model's scoring, so the probability rises to 57.2% (above the
+0.298 threshold, flipping the prediction) and the behavioural profile is re-assigned to
+"Product Explorers". This is the model reacting to features it learned to associate with
+non-conversion — it does not show that reducing bounce rates would cause purchases.
 
 ### Scenario 2 — High-Value Product Discovery
 
@@ -137,6 +146,14 @@ Main SHAP shift: `PageValues` −1.026882 → +3.712806 (delta +4.739688, direct
 decreases to increases purchase); `Month_Mar` delta +0.789297. `BounceRates`,
 `ExitRates` and `VisitorType_Returning_Visitor` enter the modified top 5.
 
+`PageValues` is the strongest learned signal in this model: at 0 its SHAP contribution is
+−1.03, while at 25 it becomes +3.71 — a swing of +4.74 that by itself explains most of the
++42.3 pp probability jump, with the longer `ProductRelated_Duration` adding a smaller
+positive contribution via the duration features. The prediction flips to purchase, but the
+K-Means persona does not change: the modified session's behavioural profile is still
+closest to the "Product Explorers" centroid. These SHAP values explain the model's
+scoring; they are not causal effects of raising PageValues.
+
 ### Scenario 3 — Peak-Season Returning Visitor
 
 Changes: `VisitorType` New_Visitor → Returning_Visitor, `Month` Mar → Nov, `Weekend` false → true.
@@ -155,6 +172,20 @@ the model's output as-is and does not claim an improvement.
 Main SHAP shifts: `PageValues` 3.739827 → 2.625757 (delta −1.11407), `ExitRates` −0.053254,
 `BounceRates` +0.006516. `Month_Mar` and `VisitorType_Returning_Visitor` leave the top 5;
 `Month_Nov` (+0.334498) and `Month_May` (+0.261071) enter it.
+
+Why does the probability fall by ~6.3 pp here? Two descriptive patterns in the training
+data (from `artifacts/eda_summary.json`, observed conversion rates — not causal effects)
+point the same way as the model: new visitors converted at 24.91% vs returning visitors'
+13.93% overall, and in November specifically new visitors converted at 30.55% vs returning
+visitors' 24.60%. The model echoes this: the `VisitorType_Returning_Visitor` contribution
+(+0.23 on the baseline) leaves the modified top 5, and although `Month_Nov` contributes
+positively (+0.33) in the modified session, the `PageValues` contribution drops from
++3.74 to +2.63 through interactions with the changed context — so the combined model score
+ends lower even though one changed feature contributes positively. The persona does not
+change because K-Means clusters only on the nine numeric behavioural features
+(`Administrative` … `PageValues`, per `artifacts/cluster_profiles.json`);
+`Month`, `VisitorType` and `Weekend` are not clustering inputs, so this scenario cannot
+move the session between personas.
 
 ## Run and test locally
 
@@ -178,8 +209,8 @@ npm test && npm run lint && npm run typecheck && npm run build
 
 ## Known limitations
 
-- SHAP shifts are limited to each side's top-5 drivers (the existing explainer surface);
-  features outside a top 5 report `null`, not an estimated value.
+- SHAP shifts report the union of both sides' top-5 driver lists (values are the exact
+  TreeExplainer vectors); features outside both top-5 lists are not reported.
 - Slider ranges are demo-friendly subsets of the backend-validated bounds (the synced
   number inputs still accept the full validated range).
 - What-If outputs are model sensitivity, not causal effects: changing a feature changes
