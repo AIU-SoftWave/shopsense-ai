@@ -26,6 +26,8 @@ from app.schemas import (
     BatchResponse,
     BatchSummary,
     ChangedFeature,
+    ChatRequest,
+    ChatResponse,
     HealthResponse,
     PredictionResponse,
     RowError,
@@ -33,6 +35,7 @@ from app.schemas import (
     WhatIfRequest,
     WhatIfResponse,
 )
+from app.services.ai_assistant import assistant
 from app.services.ml_service import ArtifactsNotReady, service
 
 logger = logging.getLogger(__name__)
@@ -86,6 +89,7 @@ def health() -> HealthResponse:
         models_loaded=service.models_loaded,
         missing_artifacts=missing,
         detail=service.load_error,
+        assistant_mode=assistant.configured_mode(),
     )
 
 
@@ -102,6 +106,11 @@ def segments() -> dict:
 @app.post("/api/predict", response_model=PredictionResponse)
 def predict(session: SessionInput) -> dict:
     return service.predict_one(session.model_dump())
+
+
+@app.post("/api/chat")
+def chat(payload: ChatRequest) -> ChatResponse:
+    return assistant.answer(payload.message, payload.history)
 
 
 @app.post(

@@ -21,7 +21,7 @@ const navItems: NavItem[] = [
   { href: "/predict", label: "Predictor" },
   { href: "/batch", label: "Batch CSV" },
   { href: "/what-if", label: "What-If" },
-  { href: "/assistant", label: "Assistant", soon: true },
+  { href: "/assistant", label: "Assistant" },
 ];
 
 function isActive(pathname: string, href: string): boolean {

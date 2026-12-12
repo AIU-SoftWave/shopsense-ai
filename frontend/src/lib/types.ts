@@ -20,6 +20,7 @@ export interface HealthResponse {
   models_loaded: boolean;
   missing_artifacts: string[];
   detail: string | null;
+  assistant_mode?: "gemini" | "fallback";
 }
 
 export interface GroupStat {
@@ -312,4 +313,35 @@ export interface ValidationIssue {
   loc: string[];
   msg: string;
   type: string;
+}
+
+export type ArtifactSource = "eda_summary.json" | "metrics.json" | "cluster_profiles.json";
+
+export type ChatRole = "user" | "assistant";
+
+export interface ChatMessagePayload {
+  role: ChatRole;
+  content: string;
+}
+
+export interface ChatRequest {
+  message: string;
+  history: ChatMessagePayload[];
+}
+
+export interface ChatEvidence {
+  artifact: ArtifactSource;
+  tool: string;
+  summary: string;
+}
+
+export interface ChatResponse {
+  answer: string;
+  mode: "gemini" | "fallback";
+  model: string | null;
+  sources: ArtifactSource[];
+  tools_used: string[];
+  evidence: ChatEvidence[];
+  grounded: boolean;
+  fallback_reason: string | null;
 }

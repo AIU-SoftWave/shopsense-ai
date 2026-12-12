@@ -61,6 +61,7 @@ def test_health(client):
     assert body["models_loaded"]
     assert body["artifacts_loaded"]
     assert body["missing_artifacts"] == []
+    assert body["assistant_mode"] in {"gemini", "fallback"}
 
 
 def test_overview_and_segments(client):

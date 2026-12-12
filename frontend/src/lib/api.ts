@@ -1,5 +1,7 @@
 import type {
   BatchResponse,
+  ChatRequest,
+  ChatResponse,
   HealthResponse,
   OverviewResponse,
   PredictionResponse,
@@ -32,6 +34,7 @@ export class ApiError extends Error {
 }
 
 export const API_REQUEST_TIMEOUT_MS = 15_000;
+export const CHAT_REQUEST_TIMEOUT_MS = 35_000;
 
 export class ApiTimeoutError extends ApiError {
   constructor(timeoutMs: number = API_REQUEST_TIMEOUT_MS) {
@@ -104,10 +107,14 @@ function messageFromBody(body: unknown, status: number): string {
   return `Request failed with status ${status}.`;
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  timeoutMs: number = API_REQUEST_TIMEOUT_MS,
+): Promise<T> {
   const base = getApiBaseUrl();
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), API_REQUEST_TIMEOUT_MS);
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
   let response: Response;
   let body: unknown;
   try {
@@ -119,7 +126,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     body = await readBody(response);
   } catch {
     if (controller.signal.aborted) {
-      throw new ApiTimeoutError();
+      throw new ApiTimeoutError(timeoutMs);
     }
     throw new ApiError(
       "Could not reach the ShopSense API. Confirm the backend is running and NEXT_PUBLIC_API_URL points to it.",
@@ -136,12 +143,20 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-function jsonRequest<T>(path: string, payload: unknown): Promise<T> {
-  return request<T>(path, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload),
-  });
+function jsonRequest<T>(
+  path: string,
+  payload: unknown,
+  timeoutMs: number = API_REQUEST_TIMEOUT_MS,
+): Promise<T> {
+  return request<T>(
+    path,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+    timeoutMs,
+  );
 }
 
 export function getHealth(): Promise<HealthResponse> {
@@ -158,6 +173,10 @@ export function getSegments(): Promise<SegmentsResponse> {
 
 export function predictSession(session: SessionInput): Promise<PredictionResponse> {
   return jsonRequest<PredictionResponse>("/api/predict", session);
+}
+
+export function chatWithAssistant(payload: ChatRequest): Promise<ChatResponse> {
+  return jsonRequest<ChatResponse>("/api/chat", payload, CHAT_REQUEST_TIMEOUT_MS);
 }
 
 export function predictWhatIf(payload: WhatIfRequest): Promise<WhatIfResponse> {
