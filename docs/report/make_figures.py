@@ -94,7 +94,7 @@ def sparkline(w: float, variant: str) -> None:
     fig, ax = figure(w, 34)
     x = np.arange(len(months))
     ax.axhline(overall, color=HAIR, lw=0.75, ls=(0, (2, 2)))
-    label(ax, -0.3, overall + 0.8, f"all months {overall:.2f}%", MUTED, ha="left")
+    label(ax, -0.3, overall + 1.4, f"all months {overall:.2f}%", MUTED, ha="left", va="bottom")
     ax.plot(x, rates, color=INK, lw=1)
     ax.scatter(x, rates, s=7, color=GREY, zorder=3)
     nov, may = months.index("Nov"), months.index("May")
@@ -123,7 +123,7 @@ def monthly(w: float, variant: str) -> None:
     for xi, r in zip(x, rates):
         label(ax, xi, r + 0.6, f"{r:.1f}", ha="center")
     ax.axhline(overall, color=INK, lw=0.75, ls=(0, (2, 2)))
-    label(ax, -0.45, overall + 0.7, f"overall {overall:.2f}%", MUTED, ha="left")
+    label(ax, -0.45, overall + 1.2, f"overall {overall:.2f}%", MUTED, ha="left", va="bottom")
     def fmt(n: int) -> str:
         return f"{n:,}" if variant == "report" or n < 1000 else f"{n / 1000:.1f}k"
     ax.set_xticks(x, [f"{m}\n{fmt(s)}" for m, s in zip(months, sessions)])
@@ -307,8 +307,8 @@ def plan(w: float, variant: str) -> None:
     jitter = {2: 0.09, 3: -0.09}
     for n, name, imp, feas, (dx, dy, ha) in PLAN:
         x, y = feas, imp + jitter.get(n, 0)
-        ax.scatter([x], [y], s=46, color=BRICK if n == 1 else INK, zorder=3)
-        ax.text(x, y, str(n), color="white", fontsize=6.5, family=MONO, ha="center", va="center", zorder=4)
+        ax.scatter([x], [y], s=72, color=BRICK if n == 1 else INK, zorder=3)
+        ax.text(x, y, str(n), color="white", fontsize=7, family=MONO, ha="center", va="center", zorder=4)
         ty = y if n in jitter else y + dy
         label(ax, x + dx, ty, name, BRICK if n == 1 else INK, family=SANS, ha=ha, va="center")
     ax.set_xlim(0.5, 3.5)

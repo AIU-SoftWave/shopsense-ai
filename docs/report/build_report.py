@@ -40,6 +40,8 @@ EQUATIONS = ["ap", "profit", "psi", "hurdle"]
 NOTEBOOK_FACTS = {
     # 03_modeling_and_tuning.ipynb, "Verified results and handoff"
     "rf_tuned_cv_ap": "0.7435",
+    "nb_base_ap": "0.6532",  # notebook 03's own fit of the raw LR baseline
+    "nb_base_f1": "0.5381",
     "lr_w_thr": "0.6315",  # class-weighted logistic regression at its own OOF threshold
     "lr_w_ap": "0.6643",
     "lr_w_prec": "0.6290",
@@ -140,6 +142,7 @@ def build_values() -> dict[str, str]:
 
     v: dict[str, str] = dict(NOTEBOOK_FACTS)
     v.update(csv_facts())
+    v["n_notebook_facts"] = str(len(NOTEBOOK_FACTS))
 
     k = eda["dataset_kpis"]
     v.update(
@@ -281,7 +284,7 @@ def build_values() -> dict[str, str]:
         [
             ["LightGBM, default", "0.5000", v["dflt_prec"], v["dflt_rec"], v["dflt_f1"]],
             ["<b>LightGBM, OOF-tuned (deployed)</b>", v["thr"], v["win_prec"], v["win_rec"], f"<b>{v['win_f1']}</b>"],
-            ["Logistic regression, weighted, OOF-tuned", v["lr_w_thr"], v["lr_w_prec"], v["lr_w_rec"], v["lr_w_f1"]],
+            ["Logistic regression, weighted, OOF-tuned*", v["lr_w_thr"], v["lr_w_prec"], v["lr_w_rec"], v["lr_w_f1"]],
             ["Logistic regression baseline, default 0.5", "0.5000", f4(base["precision"]), v["base_rec"], v["base_f1"]],
         ],
         "num",
@@ -307,6 +310,8 @@ def build_values() -> dict[str, str]:
     v.update(
         deep_cr=pct(deep["conversion_rate_pct"]),
         deep_test_cr=pct(test_by_id[deep["cluster_id"]]["conversion_rate_pct"]),
+        deep_test_pages=f'{test_by_id[deep["cluster_id"]]["feature_means"]["ProductRelated"]:.1f}',
+        deep_test_secs=num(round(test_by_id[deep["cluster_id"]]["feature_means"]["ProductRelated_Duration"])),
         deep_pages=f"{deep['feature_means']['ProductRelated']:.1f}",
         deep_secs=num(round(deep["feature_means"]["ProductRelated_Duration"])),
         deep_info=f"{deep['feature_means']['Informational']:.2f}",

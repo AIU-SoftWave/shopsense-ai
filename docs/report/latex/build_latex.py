@@ -21,7 +21,8 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
-import build_report as br  # noqa: E402  (sibling module, path set above)
+# Sibling module; importable because its directory was added to sys.path above.
+import build_report as br  # noqa: E402
 
 BUILD = HERE / "build"
 OUTPUT_PDF = br.ROOT / "docs" / "ShopSense_AI_Paper.pdf"
