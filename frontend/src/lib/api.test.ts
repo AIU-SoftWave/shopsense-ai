@@ -46,12 +46,12 @@ describe("chatWithAssistant", () => {
     vi.resetModules();
   });
 
-  it("posts JSON payload to /api/chat and uses the 30s chat timeout", async () => {
+  it("posts JSON payload to /api/chat and uses the 35s chat timeout", async () => {
     vi.resetModules();
     vi.stubEnv("NEXT_PUBLIC_API_URL", "http://localhost:8000");
     const apiMod = await import("./api");
 
-    expect(apiMod.CHAT_REQUEST_TIMEOUT_MS).toBe(30_000);
+    expect(apiMod.CHAT_REQUEST_TIMEOUT_MS).toBe(35_000);
     const mockResponse = {
       answer: "November converts at 25.35%.",
       mode: "fallback",

@@ -10,18 +10,38 @@ from __future__ import annotations
 
 import http.client
 import json
+import logging
 import os
 import re
+import time
 from typing import Any, Callable, Literal
 
 from app.schemas import ArtifactSource, ChatEvidence, ChatMessage, ChatResponse
 from app.services.ml_service import MLService, service
 
+logger = logging.getLogger(__name__)
+
+EDA_ARTIFACT: ArtifactSource = "eda_summary.json"
+METRICS_ARTIFACT: ArtifactSource = "metrics.json"
+CLUSTERS_ARTIFACT: ArtifactSource = "cluster_profiles.json"
+
 GEMINI_HOST = "generativelanguage.googleapis.com"
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
-GEMINI_TIMEOUT_SEC = 20
+GEMINI_TOTAL_TIMEOUT_SEC = 25.0
 MAX_TOOL_ROUNDS = 3
 _MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+_CURRENCY_RE = re.compile(r"(?:[$€£]\s*\d|\b\d+(?:[.,]\d+)?\s*(?:usd|dollars?)\b)", re.IGNORECASE)
+_OUT_OF_SCOPE_RE = re.compile(
+    r"\b(?:usd|dollars?|currency|prices?|order\s+value|average\s+order|"
+    r"age|gender|demographics?|skus?|product\s+names?|weather|bitcoin|stocks?|recipes?)\b",
+    re.IGNORECASE,
+)
+
+OUT_OF_SCOPE_NOTE = (
+    "**Dataset scope note:** The UCI Online Shoppers dataset only records **17 session behavioral "
+    "and context attributes** plus a binary **Revenue (`True` / `False`)** label — it does **not** "
+    "include monetary order amounts (USD/prices), product names/SKUs, or customer demographics."
+)
 
 MONTH_ALIASES: dict[str, str] = {
     "feb": "Feb",
@@ -46,6 +66,30 @@ MONTH_ALIASES: dict[str, str] = {
     "december": "Dec",
 }
 
+MONTH_CONTEXT_WORDS: tuple[str, ...] = (
+    "month",
+    "conversion",
+    "convert",
+    "rate",
+    "season",
+    "buyers",
+    "sessions",
+    "sales",
+    "highest",
+    "lowest",
+    "best",
+    "worst",
+    "february",
+    "march",
+    "june",
+    "july",
+    "august",
+    "september",
+    "october",
+    "november",
+    "december",
+)
+
 SYSTEM_INSTRUCTION = (
     "You are ShopSense AI, a grounded Data Mining assistant for the UCI Online Shoppers "
     "Purchasing Intention project (12,330 sessions, 17 behavioral/session features, binary Revenue).\n"
@@ -54,7 +98,8 @@ SYSTEM_INSTRUCTION = (
     "2. Cite ONLY exact numbers returned by the tool outputs; never invent, estimate, or extrapolate.\n"
     "3. Whenever discussing K-Means cluster conversion rates, include the retrospective caveat that "
     "PageValues is a clustering input so conversion differences are partly definitional.\n"
-    "4. If the user greets you or asks what this project/dataset is, call get_dataset_overview, give a concise friendly overview of ShopSense AI and the UCI dataset, and suggest 3 analytical questions they can ask.\n"
+    "4. If the user greets you or asks what this project/dataset is, call get_dataset_overview, "
+    "give a concise friendly overview of ShopSense AI and the UCI dataset, and suggest 3 analytical questions they can ask.\n"
     "5. If the user asks about anything outside the UCI dataset (such as USD/dollar order values, "
     "product names/SKUs, customer demographics, or unrelated general trivia), explicitly state that "
     "the project dataset does not contain that information and do not guess."
@@ -63,7 +108,7 @@ SYSTEM_INSTRUCTION = (
 TOOL_DECLARATIONS: list[dict[str, Any]] = [
     {
         "name": "get_dataset_overview",
-        "description": "Get overall UCI dataset KPIs, PageValues zero vs positive split, and train/test split sizes.",
+        "description": "Get overall UCI dataset KPIs, the 17 raw feature names, PageValues zero vs positive split, and train/test split sizes.",
     },
     {
         "name": "get_monthly_conversion",
@@ -142,6 +187,60 @@ def _normalize_month(month: str | None) -> str | None:
     return MONTH_ALIASES.get(month.strip().lower())
 
 
+def _collect_numbers(obj: Any, ints: set[int], floats: list[float]) -> None:
+    if isinstance(obj, bool):
+        return
+    if isinstance(obj, int):
+        ints.add(abs(obj))
+        floats.append(float(abs(obj)))
+        return
+    if isinstance(obj, float):
+        val = abs(obj)
+        floats.append(val)
+        ints.add(round(val))
+        if 0.0 < val <= 1.0:
+            floats.append(val * 100.0)
+        return
+    if isinstance(obj, dict):
+        for v in obj.values():
+            _collect_numbers(v, ints, floats)
+        return
+    if isinstance(obj, list):
+        for item in obj:
+            _collect_numbers(item, ints, floats)
+
+
+_NUMBER_RE = re.compile(r"(?<![A-Za-z_])\d{1,3}(?:,\d{3})*(?:\.\d+)?(?![A-Za-z_])|\b\d+(?:\.\d+)?\b")
+
+
+def _verify_grounded_answer(text: str, tool_results: list[dict[str, Any]]) -> bool:
+    """Verify no currency figures or ungrounded numbers were hallucinated."""
+    if _CURRENCY_RE.search(text):
+        logger.warning("Gemini answer rejected by currency check")
+        return False
+
+    allowed_ints: set[int] = set()
+    allowed_floats: list[float] = []
+    _collect_numbers(tool_results, allowed_ints, allowed_floats)
+
+    for match in _NUMBER_RE.finditer(text):
+        raw = match.group(0).replace(",", "")
+        if "." in raw:
+            val = float(raw)
+            tol = 0.06 if len(raw.split(".", 1)[1]) == 1 else 0.02
+            if not any(abs(val - allowed) <= tol for allowed in allowed_floats):
+                logger.warning("Gemini answer rejected on ungrounded float: %s", raw)
+                return False
+        else:
+            ival = int(raw)
+            if ival <= 20:
+                continue
+            if ival not in allowed_ints:
+                logger.warning("Gemini answer rejected on ungrounded int: %s", raw)
+                return False
+    return True
+
+
 class AIAssistantService:
     """Grounded natural-language assistant over ShopSense AI project artifacts."""
 
@@ -167,17 +266,19 @@ class AIAssistantService:
         kpis = eda["dataset_kpis"]
         pv_split = eda["pagevalues_split"]
         splits = ov["metrics"]["split_sizes"]
+        columns = ov["feature_schema"]["raw_input_columns"]
         data = {
             "dataset_kpis": kpis,
             "pagevalues_split": pv_split,
             "split_sizes": splits,
+            "raw_input_columns": columns,
         }
         summary = (
             f"Raw={kpis['raw_rows']} ({kpis['raw_buyers']} buyers, {kpis['raw_conversion_rate_pct']}%), "
             f"Dedup={kpis['deduplicated_rows']} ({kpis['deduplicated_conversion_rate_pct']}%), "
-            f"Train/Test={splits['train_sessions']}/{splits['test_sessions']}"
+            f"Train/Test={splits['train_sessions']}/{splits['test_sessions']}, {len(columns)} features"
         )
-        return data, "eda_summary.json", summary
+        return data, EDA_ARTIFACT, summary
 
     def get_monthly_conversion(self, month: str | None = None) -> tuple[dict[str, Any], ArtifactSource, str]:
         ov = self._ml.overview()
@@ -207,7 +308,7 @@ class AIAssistantService:
             f"{highest['buyers']}/{highest['sessions']}), "
             f"Lowest={lowest['group']} ({lowest['conversion_rate_pct']}%), Overall={overall}%"
         )
-        return data, "eda_summary.json", summary
+        return data, EDA_ARTIFACT, summary
 
     def get_visitor_type_stats(self) -> tuple[dict[str, Any], ArtifactSource, str]:
         eda = self._ml.overview()["eda_summary"]
@@ -224,7 +325,7 @@ class AIAssistantService:
             f"New_Visitor={rates.get('New_Visitor')}%, "
             f"Returning_Visitor={rates.get('Returning_Visitor')}% (+{diff_pp} pp)"
         )
-        return data, "eda_summary.json", summary
+        return data, EDA_ARTIFACT, summary
 
     def get_traffic_and_region_stats(self, top_n: int = 5) -> tuple[dict[str, Any], ArtifactSource, str]:
         n = _clamp_int(top_n, default=5, low=1, high=20)
@@ -243,7 +344,7 @@ class AIAssistantService:
             f"Top volume TrafficType={by_volume[0]['group']} ({by_volume[0]['sessions']} sessions, "
             f"{by_volume[0]['conversion_rate_pct']}%), Top rate={by_rate[0]['group']} ({by_rate[0]['conversion_rate_pct']}%)"
         )
-        return data, "eda_summary.json", summary
+        return data, EDA_ARTIFACT, summary
 
     def get_model_comparison(self) -> tuple[dict[str, Any], ArtifactSource, str]:
         metrics = self._ml.overview()["metrics"]
@@ -266,7 +367,7 @@ class AIAssistantService:
             f"Winner={winner['name']} PR-AUC={w_oof['pr_auc']}, F1={w_oof['f1']}, ROC-AUC={w_oof['roc_auc']} "
             f"vs Baseline PR-AUC={b_def['pr_auc']}, F1={b_def['f1']}"
         )
-        return data, "metrics.json", summary
+        return data, METRICS_ARTIFACT, summary
 
     def get_cluster_summary(self, cluster_id: int | None = None) -> tuple[dict[str, Any], ArtifactSource, str]:
         seg = self._ml.segments()
@@ -293,7 +394,7 @@ class AIAssistantService:
             f"k={selected_k} (silhouette={sil}), Top={highest_train['persona']} "
             f"({highest_train['conversion_rate_pct']}% train)"
         )
-        return data, "cluster_profiles.json", summary
+        return data, CLUSTERS_ARTIFACT, summary
 
     def get_top_features(self, top_n: int = 10) -> tuple[dict[str, Any], ArtifactSource, str]:
         n = _clamp_int(top_n, default=10, low=1, high=15)
@@ -309,7 +410,7 @@ class AIAssistantService:
             f"Top SHAP={top1['feature']} ({top1['mean_abs_shap']}), "
             f"Ablation delta PR-AUC={ablation['delta_pr_auc']}, F1={ablation['delta_f1']}"
         )
-        return data, "metrics.json", summary
+        return data, METRICS_ARTIFACT, summary
 
     # ---- tool dispatch ---------------------------------------------------
     def _execute_tool(self, name: str, args: dict[str, Any] | None) -> tuple[dict[str, Any], ArtifactSource, str]:
@@ -340,13 +441,14 @@ class AIAssistantService:
         if api_key:
             try:
                 return self._call_gemini_grounded(message, history or [], api_key)
-            except (http.client.HTTPException, OSError, TimeoutError, ValueError, KeyError, TypeError, json.JSONDecodeError):
+            except (http.client.HTTPException, OSError, ValueError, KeyError, TypeError) as exc:
+                logger.warning("Falling back from Gemini (%s)", type(exc).__name__)
                 return self._answer_fallback(message, fallback_reason="gemini_unavailable")
         return self._answer_fallback(message, fallback_reason=None)
 
     # ---- Gemini REST function calling ------------------------------------
-    def _post_gemini(self, model: str, api_key: str, payload: dict[str, Any]) -> dict[str, Any]:
-        conn = http.client.HTTPSConnection(GEMINI_HOST, timeout=GEMINI_TIMEOUT_SEC)
+    def _post_gemini(self, model: str, api_key: str, payload: dict[str, Any], timeout: float) -> dict[str, Any]:
+        conn = http.client.HTTPSConnection(GEMINI_HOST, timeout=timeout)
         try:
             body = json.dumps(payload).encode("utf-8")
             headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
@@ -354,12 +456,17 @@ class AIAssistantService:
             resp = conn.getresponse()
             raw = resp.read().decode("utf-8", errors="replace")
             if resp.status >= 400:
+                logger.warning("Gemini API error: model=%s status=%d body=%s", model, resp.status, raw[:300])
                 raise http.client.HTTPException(f"Gemini HTTP {resp.status}")
             return json.loads(raw)
         finally:
             conn.close()
 
     def _call_gemini_grounded(self, message: str, history: list[ChatMessage], api_key: str) -> ChatResponse:
+        q = message.lower()
+        if _is_out_of_scope(q) and not _has_in_scope_analytics(q):
+            return _out_of_scope_response(mode="gemini", model=self._gemini_model(), fallback_reason=None)
+
         model = self._gemini_model()
         contents: list[dict[str, Any]] = [
             {"role": "model" if item.role == "assistant" else "user", "parts": [{"text": item.content}]}
@@ -370,41 +477,68 @@ class AIAssistantService:
         sources: list[ArtifactSource] = []
         tools_used: list[str] = []
         evidence: list[ChatEvidence] = []
+        tool_results: list[dict[str, Any]] = []
+        deadline = time.monotonic() + GEMINI_TOTAL_TIMEOUT_SEC
 
         for _ in range(MAX_TOOL_ROUNDS):
+            remaining = deadline - time.monotonic()
+            if remaining <= 0.5:
+                raise TimeoutError("Gemini request deadline exceeded")
             payload = {
                 "systemInstruction": {"parts": [{"text": SYSTEM_INSTRUCTION}]},
                 "contents": contents,
                 "tools": [{"functionDeclarations": TOOL_DECLARATIONS}],
                 "generationConfig": {"temperature": 0.1},
             }
-            data = self._post_gemini(model, api_key, payload)
-            candidates = data.get("candidates") or []
-            if not candidates:
-                raise ValueError("Empty Gemini candidates")
-            content = candidates[0].get("content") or {}
-            parts = content.get("parts") or []
+            data = self._post_gemini(model, api_key, payload, timeout=remaining)
+            parts = _extract_parts(data)
             calls = [p["functionCall"] for p in parts if "functionCall" in p]
             if not calls:
                 text = "\n".join(p["text"] for p in parts if isinstance(p.get("text"), str)).strip()
                 if not text:
                     raise ValueError("Empty Gemini text")
-                return ChatResponse(
-                    answer=text,
-                    mode="gemini",
-                    model=model,
-                    sources=sources,
-                    tools_used=tools_used,
-                    evidence=evidence,
-                    grounded=bool(tools_used),
-                    fallback_reason=None,
+                return self._finalize_gemini_response(
+                    message, q, text, model, sources, tools_used, evidence, tool_results
                 )
 
             contents.append({"role": "model", "parts": parts})
-            response_parts = self._run_gemini_calls(calls, sources, tools_used, evidence)
+            response_parts = self._run_gemini_calls(calls, sources, tools_used, evidence, tool_results)
             contents.append({"role": "user", "parts": response_parts})
 
         raise ValueError("Exceeded max Gemini tool rounds")
+
+    def _finalize_gemini_response(
+        self,
+        message: str,
+        q: str,
+        text: str,
+        model: str,
+        sources: list[ArtifactSource],
+        tools_used: list[str],
+        evidence: list[ChatEvidence],
+        tool_results: list[dict[str, Any]],
+    ) -> ChatResponse:
+        if not tools_used:
+            return _out_of_scope_response(mode="gemini", model=model, fallback_reason=None)
+
+        if not _verify_grounded_answer(text, tool_results):
+            logger.warning("Gemini answer failed numeric/currency verification; falling back deterministically")
+            return self._answer_fallback(message, fallback_reason="unverified_model_output")
+
+        final_text = text
+        if _is_out_of_scope(q) and not _mentions_scope_limit(text.lower()):
+            final_text = f"{OUT_OF_SCOPE_NOTE}\n\n{text}"
+
+        return ChatResponse(
+            answer=final_text,
+            mode="gemini",
+            model=model,
+            sources=sources,
+            tools_used=tools_used,
+            evidence=evidence,
+            grounded=True,
+            fallback_reason=None,
+        )
 
     def _run_gemini_calls(
         self,
@@ -412,12 +546,14 @@ class AIAssistantService:
         sources: list[ArtifactSource],
         tools_used: list[str],
         evidence: list[ChatEvidence],
+        tool_results: list[dict[str, Any]],
     ) -> list[dict[str, Any]]:
         response_parts: list[dict[str, Any]] = []
         for call in calls:
             name = str(call.get("name", ""))
             args = call.get("args") if isinstance(call.get("args"), dict) else {}
             result, artifact, summary = self._execute_tool(name, args)
+            tool_results.append(result)
             if artifact not in sources:
                 sources.append(artifact)
             if name not in tools_used:
@@ -432,119 +568,16 @@ class AIAssistantService:
     # ---- deterministic fallback router -----------------------------------
     def _answer_fallback(self, message: str, fallback_reason: str | None) -> ChatResponse:
         q = message.lower()
-        sections: list[str] = []
-        sources: list[ArtifactSource] = []
-        tools_used: list[str] = []
-        evidence: list[ChatEvidence] = []
+        out_of_scope = _is_out_of_scope(q)
+        if out_of_scope and not _has_in_scope_analytics(q):
+            return _out_of_scope_response(mode="fallback", model=None, fallback_reason=fallback_reason)
 
-        def record(tool: str, artifact: ArtifactSource, summary: str, text: str) -> None:
-            if artifact not in sources:
-                sources.append(artifact)
-            if tool not in tools_used:
-                tools_used.append(tool)
-            evidence.append(ChatEvidence(artifact=artifact, tool=tool, summary=summary))
-            sections.append(text)
+        sections, sources, tools_used, evidence = self._route_fallback_intents(q)
+        if not sections:
+            return _out_of_scope_response(mode="fallback", model=None, fallback_reason=fallback_reason)
 
-        matched_month = _detect_month_in_text(q)
-        has_domain_intent = False
-
-        if matched_month or _has_any(q, ("month", "season", "highest conversion", "lowest conversion", "best month", "worst month")):
-            has_domain_intent = True
-            m_data, m_art, m_sum = self.get_monthly_conversion(matched_month)
-            ov_data, ov_art, ov_sum = self.get_dataset_overview()
-            record("get_monthly_conversion", m_art, m_sum, _format_monthly_answer(m_data))
-            if ov_art not in sources:
-                sources.append(ov_art)
-            tools_used.append("get_dataset_overview")
-            evidence.append(ChatEvidence(artifact=ov_art, tool="get_dataset_overview", summary=ov_sum))
-
-        if _has_any(
-            q,
-            ("model", "baseline", "logistic", "lightgbm", "lgbm", "xgboost", "random forest", "pr-auc", "pr auc", "roc", "f1", "precision", "recall", "accuracy", "threshold", "confusion", "smote", "cross-validation", "cv "),
-        ):
-            has_domain_intent = True
-            data, art, sum_txt = self.get_model_comparison()
-            record("get_model_comparison", art, sum_txt, _format_model_answer(data))
-
-        if _has_any(
-            q,
-            ("cluster", "segment", "persona", "k-means", "kmeans", "silhouette", "deep researcher", "product explorer", "quick bouncer", "browsing behavior"),
-        ):
-            has_domain_intent = True
-            data, art, sum_txt = self.get_cluster_summary()
-            record("get_cluster_summary", art, sum_txt, _format_cluster_answer(data))
-
-        if _has_any(
-            q,
-            ("shap", "feature", "driver", "important", "importance", "ablation", "pagevalues", "page values", "without pagevalues"),
-        ):
-            has_domain_intent = True
-            f_data, f_art, f_sum = self.get_top_features()
-            ov_data, ov_art, ov_sum = self.get_dataset_overview()
-            record("get_top_features", f_art, f_sum, _format_features_answer(f_data, ov_data))
-            if ov_art not in sources:
-                sources.append(ov_art)
-            if "get_dataset_overview" not in tools_used:
-                tools_used.append("get_dataset_overview")
-                evidence.append(ChatEvidence(artifact=ov_art, tool="get_dataset_overview", summary=ov_sum))
-
-        if _has_any(q, ("visitor", "returning", "new visitor", "weekend", "weekday", "special day", "holiday")):
-            has_domain_intent = True
-            data, art, sum_txt = self.get_visitor_type_stats()
-            record("get_visitor_type_stats", art, sum_txt, _format_visitor_answer(data))
-
-        if _has_any(q, ("traffic", "region", "channel")):
-            has_domain_intent = True
-            data, art, sum_txt = self.get_traffic_and_region_stats()
-            record("get_traffic_and_region_stats", art, sum_txt, _format_traffic_region_answer(data))
-
-        if not has_domain_intent and not _is_out_of_scope(q) and _has_any(
-            q,
-            (
-                "dataset",
-                "overview",
-                "summary",
-                "kpi",
-                "how many",
-                "total",
-                "duplicate",
-                "imbalance",
-                "split",
-                "conversion rate",
-                "average",
-                "project",
-                "data",
-                "explain",
-                "about",
-                "shopsense",
-            ),
-        ):
-            has_domain_intent = True
-            data, art, sum_txt = self.get_dataset_overview()
-            record("get_dataset_overview", art, sum_txt, _format_overview_answer(data))
-
-        if not has_domain_intent and not _is_out_of_scope(q) and _is_greeting(q):
-            has_domain_intent = True
-            data, art, sum_txt = self.get_dataset_overview()
-            record(
-                "get_dataset_overview",
-                art,
-                sum_txt,
-                "Hi! I'm **ShopSense AI**, grounded in the UCI Online Shoppers dataset, LightGBM model metrics, and K-Means personas.\n\n"
-                + _format_overview_answer(data),
-            )
-
-        if not has_domain_intent:
-            return ChatResponse(
-                answer=_format_out_of_scope_answer(),
-                mode="fallback",
-                model=None,
-                sources=[],
-                tools_used=[],
-                evidence=[],
-                grounded=False,
-                fallback_reason=fallback_reason,
-            )
+        if out_of_scope:
+            sections.insert(0, OUT_OF_SCOPE_NOTE)
 
         return ChatResponse(
             answer="\n\n".join(sections),
@@ -557,9 +590,200 @@ class AIAssistantService:
             fallback_reason=fallback_reason,
         )
 
+    def _route_fallback_intents(
+        self, q: str
+    ) -> tuple[list[str], list[ArtifactSource], list[str], list[ChatEvidence]]:
+        sections: list[str] = []
+        sources: list[ArtifactSource] = []
+        tools_used: list[str] = []
+        evidence: list[ChatEvidence] = []
+
+        def record(tool: str, artifact: ArtifactSource, summary: str, text: str | None) -> None:
+            if artifact not in sources:
+                sources.append(artifact)
+            if tool not in tools_used:
+                tools_used.append(tool)
+            evidence.append(ChatEvidence(artifact=artifact, tool=tool, summary=summary))
+            if text is not None:
+                sections.append(text)
+
+        matched_month = _detect_month_in_text(q)
+        if matched_month or _has_any(q, ("month", "season", "highest conversion", "lowest conversion", "best month", "worst month")):
+            m_data, m_art, m_sum = self.get_monthly_conversion(matched_month)
+            ov_data, ov_art, ov_sum = self.get_dataset_overview()
+            record("get_monthly_conversion", m_art, m_sum, _format_monthly_answer(m_data))
+            record("get_dataset_overview", ov_art, ov_sum, None)
+
+        if _has_model_intent(q):
+            data, art, sum_txt = self.get_model_comparison()
+            record("get_model_comparison", art, sum_txt, _format_model_answer(data))
+
+        if _has_cluster_intent(q):
+            data, art, sum_txt = self.get_cluster_summary()
+            record("get_cluster_summary", art, sum_txt, _format_cluster_answer(data))
+
+        if _has_shap_intent(q):
+            f_data, f_art, f_sum = self.get_top_features()
+            ov_data, ov_art, ov_sum = self.get_dataset_overview()
+            record("get_top_features", f_art, f_sum, _format_features_answer(f_data, ov_data))
+            record("get_dataset_overview", ov_art, ov_sum, None)
+
+        if _has_any(q, ("visitor", "returning", "new visitor", "weekend", "weekday", "special day", "holiday")):
+            data, art, sum_txt = self.get_visitor_type_stats()
+            record("get_visitor_type_stats", art, sum_txt, _format_visitor_answer(data))
+
+        if _has_any(q, ("traffic", "region", "channel")):
+            data, art, sum_txt = self.get_traffic_and_region_stats()
+            record("get_traffic_and_region_stats", art, sum_txt, _format_traffic_region_answer(data))
+
+        if not sections and _has_overview_intent(q):
+            data, art, sum_txt = self.get_dataset_overview()
+            record("get_dataset_overview", art, sum_txt, _format_overview_answer(data))
+
+        if not sections and _is_greeting(q):
+            data, art, sum_txt = self.get_dataset_overview()
+            welcome = (
+                "Hi! I'm **ShopSense AI**, grounded in the UCI Online Shoppers dataset, "
+                "LightGBM model metrics, and K-Means personas.\n\n" + _format_overview_answer(data)
+            )
+            record("get_dataset_overview", art, sum_txt, welcome)
+
+        return sections, sources, tools_used, evidence
+
+
+def _extract_parts(data: dict[str, Any]) -> list[dict[str, Any]]:
+    candidates = data.get("candidates") or []
+    if not candidates:
+        raise ValueError("Empty Gemini candidates")
+    content = candidates[0].get("content") or {}
+    return content.get("parts") or []
+
+
+def _out_of_scope_response(
+    mode: Literal["gemini", "fallback"], model: str | None, fallback_reason: str | None
+) -> ChatResponse:
+    return ChatResponse(
+        answer=_format_out_of_scope_answer(),
+        mode=mode,
+        model=model,
+        sources=[],
+        tools_used=[],
+        evidence=[],
+        grounded=False,
+        fallback_reason=fallback_reason,
+    )
+
 
 def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
     return any(kw in text for kw in keywords)
+
+
+def _has_model_intent(q: str) -> bool:
+    return _has_any(
+        q,
+        (
+            "model",
+            "baseline",
+            "logistic",
+            "lightgbm",
+            "lgbm",
+            "xgboost",
+            "random forest",
+            "pr-auc",
+            "pr auc",
+            "roc",
+            "f1",
+            "precision",
+            "recall",
+            "accuracy",
+            "threshold",
+            "confusion",
+            "smote",
+            "cross-validation",
+            "cv ",
+        ),
+    )
+
+
+def _has_cluster_intent(q: str) -> bool:
+    return _has_any(
+        q,
+        (
+            "cluster",
+            "segment",
+            "persona",
+            "k-means",
+            "kmeans",
+            "silhouette",
+            "deep researcher",
+            "product explorer",
+            "quick bouncer",
+            "browsing behavior",
+        ),
+    )
+
+
+def _has_shap_intent(q: str) -> bool:
+    return _has_any(
+        q,
+        (
+            "shap",
+            "top feature",
+            "top predictive",
+            "important feature",
+            "feature importance",
+            "driver",
+            "ablation",
+            "pagevalues",
+            "page values",
+            "without pagevalues",
+            "most important",
+        ),
+    )
+
+
+def _has_overview_intent(q: str) -> bool:
+    return _has_any(
+        q,
+        (
+            "dataset",
+            "overview",
+            "summary",
+            "kpi",
+            "how many",
+            "total",
+            "duplicate",
+            "imbalance",
+            "split",
+            "conversion rate",
+            "average",
+            "project",
+            "data",
+            "explain",
+            "about",
+            "shopsense",
+            "features",
+            "columns",
+            "attributes",
+            "what may i ask",
+            "what can i ask",
+        ),
+    )
+
+
+def _has_in_scope_analytics(q: str) -> bool:
+    return bool(
+        _detect_month_in_text(q)
+        or _has_any(q, ("conversion", "convert", "season", "highest", "lowest", "best month", "worst month"))
+        or _has_model_intent(q)
+        or _has_cluster_intent(q)
+        or _has_shap_intent(q)
+        or _has_any(q, ("visitor", "returning", "new visitor", "weekend", "weekday", "special day", "traffic", "region"))
+    )
+
+
+def _mentions_scope_limit(text: str) -> bool:
+    return _has_any(text, ("does not include", "not include", "no monetary", "only records", "outside the"))
 
 
 def _is_greeting(text: str) -> bool:
@@ -569,33 +793,17 @@ def _is_greeting(text: str) -> bool:
 
 def _detect_month_in_text(text: str) -> str | None:
     tokens = re.findall(r"[a-z]+", text)
-    for tok in tokens:
+    has_context = _has_any(text, MONTH_CONTEXT_WORDS)
+    for idx, tok in enumerate(tokens):
         if tok in MONTH_ALIASES:
-            return MONTH_ALIASES[tok]
+            prev = tokens[idx - 1] if idx > 0 else ""
+            if has_context or prev in {"in", "for", "during", "of"}:
+                return MONTH_ALIASES[tok]
     return None
 
 
 def _is_out_of_scope(text: str) -> bool:
-    return _has_any(
-        text,
-        (
-            "usd",
-            "dollar",
-            "currency",
-            "price",
-            "order value",
-            "average order",
-            "age",
-            "gender",
-            "demographic",
-            "sku",
-            "product name",
-            "weather",
-            "bitcoin",
-            "stock",
-            "recipe",
-        ),
-    )
+    return bool(_OUT_OF_SCOPE_RE.search(text))
 
 
 def _format_monthly_answer(data: dict[str, Any]) -> str:
@@ -713,11 +921,13 @@ def _format_traffic_region_answer(data: dict[str, Any]) -> str:
 def _format_overview_answer(data: dict[str, Any]) -> str:
     k = data["dataset_kpis"]
     s = data["split_sizes"]
+    cols = ", ".join(f"`{c}`" for c in data["raw_input_columns"])
     return "\n".join(
         [
             f"The UCI Online Shoppers dataset has **{k['raw_rows']:,}** raw sessions (**{k['exact_duplicates_removed']}** exact duplicates removed → **{k['deduplicated_rows']:,}** deduplicated rows).",
             f"- **Buyers & conversion:** **{k['raw_buyers']:,}** buyers (**{k['raw_conversion_rate_pct']}%** raw conversion / **{k['deduplicated_conversion_rate_pct']}%** deduplicated).",
             f"- **Train/test split:** **{s['train_sessions']:,}** training sessions ({s['train_buyers']:,} buyers) and **{s['test_sessions']:,}** held-out test sessions ({s['test_buyers']:,} buyers).",
+            f"- **17 raw input features:** {cols}.",
             f"- **Averages:** PageValues **{k['avg_page_values']}**, BounceRates **{k['avg_bounce_rate']}**, ExitRates **{k['avg_exit_rate']}**, ProductRelated_Duration **{k['avg_product_duration_sec']}s**.",
         ]
     )
@@ -727,7 +937,7 @@ def _format_out_of_scope_answer() -> str:
     return "\n".join(
         [
             "That question is outside the ShopSense AI project dataset and exported artifacts.",
-            "The UCI Online Shoppers dataset only records **17 session behavioral and context attributes** plus a binary **Revenue (`True` / `False`)** label — it does **not** include monetary order amounts (USD), product names/SKUs, or customer demographics.",
+            OUT_OF_SCOPE_NOTE,
             "Try asking about monthly conversion rates, LightGBM vs Logistic Regression metrics, K-Means visitor personas, or top SHAP drivers.",
         ]
     )

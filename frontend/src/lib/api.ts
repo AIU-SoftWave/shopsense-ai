@@ -32,7 +32,7 @@ export class ApiError extends Error {
 }
 
 export const API_REQUEST_TIMEOUT_MS = 15_000;
-export const CHAT_REQUEST_TIMEOUT_MS = 30_000;
+export const CHAT_REQUEST_TIMEOUT_MS = 35_000;
 
 export class ApiTimeoutError extends ApiError {
   constructor(timeoutMs: number = API_REQUEST_TIMEOUT_MS) {

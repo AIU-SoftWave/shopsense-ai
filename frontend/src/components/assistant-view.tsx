@@ -24,11 +24,11 @@ import { InlineAlert } from "./ui/states";
 const MAX_MESSAGE_LENGTH = 2000;
 
 function renderInlineTokens(text: string) {
-  return parseInlineTokens(text).map((tok, idx) => {
+  return parseInlineTokens(text).map((tok) => {
     if (tok.kind === "code") {
       return (
         <code
-          key={`${idx}-code`}
+          key={tok.id}
           className="rounded bg-slate-200/70 px-1.5 py-0.5 font-mono text-xs text-slate-800"
         >
           {tok.text}
@@ -37,39 +37,39 @@ function renderInlineTokens(text: string) {
     }
     if (tok.kind === "bold") {
       return (
-        <strong key={`${idx}-bold`} className="font-semibold text-slate-900">
+        <strong key={tok.id} className="font-semibold text-slate-900">
           {tok.text}
         </strong>
       );
     }
     if (tok.kind === "italic") {
       return (
-        <em key={`${idx}-italic`} className="italic text-slate-800">
+        <em key={tok.id} className="italic text-slate-800">
           {tok.text}
         </em>
       );
     }
-    return <span key={`${idx}-text`}>{tok.text}</span>;
+    return <span key={tok.id}>{tok.text}</span>;
   });
 }
 
-function renderAnswerBlock(block: AnswerBlock, idx: number) {
+function renderAnswerBlock(block: AnswerBlock) {
   if (block.kind === "heading") {
     return (
-      <h4 key={`h-${idx}`} className="pt-1.5 text-sm font-semibold text-slate-900">
+      <h4 key={block.id} className="pt-1.5 text-sm font-semibold text-slate-900">
         {renderInlineTokens(block.text)}
       </h4>
     );
   }
   if (block.kind === "divider") {
-    return <hr key={`hr-${idx}`} className="my-2 border-slate-200" />;
+    return <hr key={block.id} className="my-2 border-slate-200" />;
   }
   if (block.kind === "list") {
     return (
-      <ul key={`list-${idx}`} className="list-disc space-y-1.5 pl-5">
-        {block.items.map((item, itemIdx) => (
+      <ul key={block.id} className="list-disc space-y-1.5 pl-5">
+        {block.items.map((item) => (
           <li
-            key={`item-${idx}-${itemIdx}`}
+            key={item.id}
             className={item.nested ? "ml-4 list-[circle]" : undefined}
           >
             {renderInlineTokens(item.text)}
@@ -80,21 +80,21 @@ function renderAnswerBlock(block: AnswerBlock, idx: number) {
   }
   if (block.kind === "ordered-list") {
     return (
-      <ol key={`olist-${idx}`} className="list-decimal space-y-1.5 pl-5">
-        {block.items.map((item, itemIdx) => (
-          <li key={`oitem-${idx}-${itemIdx}`}>{renderInlineTokens(item)}</li>
+      <ol key={block.id} className="list-decimal space-y-1.5 pl-5">
+        {block.items.map((item) => (
+          <li key={item.id}>{renderInlineTokens(item.text)}</li>
         ))}
       </ol>
     );
   }
-  return <p key={`p-${idx}`}>{renderInlineTokens(block.text)}</p>;
+  return <p key={block.id}>{renderInlineTokens(block.text)}</p>;
 }
 
 function FormattedAnswer({ text }: { readonly text: string }) {
   const blocks = parseAnswerBlocks(text);
   return (
     <div className="space-y-2.5 text-sm leading-6 text-slate-700">
-      {blocks.map((block, idx) => renderAnswerBlock(block, idx))}
+      {blocks.map((block) => renderAnswerBlock(block))}
     </div>
   );
 }
@@ -145,8 +145,8 @@ function MessageBubble({ turn }: { readonly turn: ChatTurn }) {
               {turn.evidence.length === 1 ? "tool call" : "tool calls"})
             </summary>
             <ul className="mt-2 space-y-1.5 border-t border-slate-100 pt-2">
-              {turn.evidence.map((item, idx) => (
-                <li key={`${item.tool}-${idx}`} className="leading-5">
+              {turn.evidence.map((item) => (
+                <li key={`${item.artifact}-${item.tool}-${item.summary}`} className="leading-5">
                   <span className="font-mono font-semibold text-slate-800">{item.tool}</span>
                   <span className="text-slate-400"> · {item.artifact} — </span>
                   <span>{item.summary}</span>

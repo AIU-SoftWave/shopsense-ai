@@ -39,15 +39,15 @@ describe("parseAnswerBlocks", () => {
       "**Nov** leads at 25.35%.\n\n- Overall: 15.47%\n- Runner-up: Oct (20.95%)\n\nDone.",
     );
     expect(blocks).toEqual([
-      { kind: "paragraph", text: "**Nov** leads at 25.35%." },
-      {
+      expect.objectContaining({ kind: "paragraph", text: "**Nov** leads at 25.35%." }),
+      expect.objectContaining({
         kind: "list",
         items: [
-          { text: "Overall: 15.47%", nested: false },
-          { text: "Runner-up: Oct (20.95%)", nested: false },
+          expect.objectContaining({ text: "Overall: 15.47%", nested: false }),
+          expect.objectContaining({ text: "Runner-up: Oct (20.95%)", nested: false }),
         ],
-      },
-      { kind: "paragraph", text: "Done." },
+      }),
+      expect.objectContaining({ kind: "paragraph", text: "Done." }),
     ]);
   });
 
@@ -56,16 +56,22 @@ describe("parseAnswerBlocks", () => {
       "### Project Overview\n\n* Top item\n  * Nested item\n\n---\n\n1. First question\n2. Second question",
     );
     expect(blocks).toEqual([
-      { kind: "heading", level: 3, text: "Project Overview" },
-      {
+      expect.objectContaining({ kind: "heading", level: 3, text: "Project Overview" }),
+      expect.objectContaining({
         kind: "list",
         items: [
-          { text: "Top item", nested: false },
-          { text: "Nested item", nested: true },
+          expect.objectContaining({ text: "Top item", nested: false }),
+          expect.objectContaining({ text: "Nested item", nested: true }),
         ],
-      },
-      { kind: "divider" },
-      { kind: "ordered-list", items: ["First question", "Second question"] },
+      }),
+      expect.objectContaining({ kind: "divider" }),
+      expect.objectContaining({
+        kind: "ordered-list",
+        items: [
+          expect.objectContaining({ text: "First question", nested: false }),
+          expect.objectContaining({ text: "Second question", nested: false }),
+        ],
+      }),
     ]);
   });
 });
@@ -73,13 +79,13 @@ describe("parseAnswerBlocks", () => {
 describe("parseInlineTokens", () => {
   it("tokenizes inline code, bold, and italics", () => {
     expect(parseInlineTokens("Target `Revenue` is **15.47%** (*binary*).")).toEqual([
-      { kind: "text", text: "Target " },
-      { kind: "code", text: "Revenue" },
-      { kind: "text", text: " is " },
-      { kind: "bold", text: "15.47%" },
-      { kind: "text", text: " (" },
-      { kind: "italic", text: "binary" },
-      { kind: "text", text: ")." },
+      expect.objectContaining({ kind: "text", text: "Target " }),
+      expect.objectContaining({ kind: "code", text: "Revenue" }),
+      expect.objectContaining({ kind: "text", text: " is " }),
+      expect.objectContaining({ kind: "bold", text: "15.47%" }),
+      expect.objectContaining({ kind: "text", text: " (" }),
+      expect.objectContaining({ kind: "italic", text: "binary" }),
+      expect.objectContaining({ kind: "text", text: ")." }),
     ]);
   });
 });

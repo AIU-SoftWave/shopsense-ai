@@ -22,22 +22,23 @@ export interface ChatTurn {
 }
 
 export interface ListItem {
+  id: string;
   text: string;
   nested: boolean;
 }
 
 export type AnswerBlock =
-  | { kind: "heading"; level: number; text: string }
-  | { kind: "divider" }
-  | { kind: "paragraph"; text: string }
-  | { kind: "list"; items: ListItem[] }
-  | { kind: "ordered-list"; items: string[] };
+  | { id: string; kind: "heading"; level: number; text: string }
+  | { id: string; kind: "divider" }
+  | { id: string; kind: "paragraph"; text: string }
+  | { id: string; kind: "list"; items: ListItem[] }
+  | { id: string; kind: "ordered-list"; items: ListItem[] };
 
 export type InlineToken =
-  | { kind: "text"; text: string }
-  | { kind: "bold"; text: string }
-  | { kind: "italic"; text: string }
-  | { kind: "code"; text: string };
+  | { id: string; kind: "text"; text: string }
+  | { id: string; kind: "bold"; text: string }
+  | { id: string; kind: "italic"; text: string }
+  | { id: string; kind: "code"; text: string };
 
 export const SUGGESTED_QUESTIONS: readonly SuggestedQuestion[] = [
   {
@@ -94,72 +95,131 @@ export function buildHistoryPayload(
     .map((t) => ({ role: t.role, content: t.content.trim() }));
 }
 
-const HR_RE = /^(?:-{3,}|\*{3,}|_{3,})$/;
-const HEADING_RE = /^(#{1,6})\s+(.+)$/;
-const BULLET_RE = /^(\s*)[-*•]\s+(.+)$/;
-const ORDERED_RE = /^\s*\d+[.)]\s+(.+)$/;
 const INLINE_RE = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g;
 
+function isDividerLine(trimmed: string): boolean {
+  if (trimmed.length < 3) {
+    return false;
+  }
+  const ch = trimmed[0];
+  if (ch !== "-" && ch !== "*" && ch !== "_") {
+    return false;
+  }
+  return [...trimmed].every((c) => c === ch);
+}
+
+function parseHeadingLine(trimmed: string): { level: number; text: string } | null {
+  let hashes = 0;
+  while (hashes < trimmed.length && trimmed[hashes] === "#") {
+    hashes++;
+  }
+  if (hashes === 0 || hashes > 6 || trimmed[hashes] !== " ") {
+    return null;
+  }
+  const text = trimmed.slice(hashes + 1).trim();
+  return text ? { level: hashes, text } : null;
+}
+
+function parseBulletLine(line: string): { text: string; nested: boolean } | null {
+  const indent = line.length - line.trimStart().length;
+  const trimmed = line.slice(indent);
+  const marker = trimmed[0];
+  if ((marker !== "-" && marker !== "*" && marker !== "•") || trimmed[1] !== " ") {
+    return null;
+  }
+  const text = trimmed.slice(2).trim();
+  return text ? { text, nested: indent >= 2 } : null;
+}
+
+function parseOrderedLine(trimmed: string): string | null {
+  let i = 0;
+  while (i < trimmed.length && trimmed[i] >= "0" && trimmed[i] <= "9") {
+    i++;
+  }
+  if (i === 0 || (trimmed[i] !== "." && trimmed[i] !== ")") || trimmed[i + 1] !== " ") {
+    return null;
+  }
+  const text = trimmed.slice(i + 2).trim();
+  return text || null;
+}
+
+class BlockAccumulator {
+  readonly blocks: AnswerBlock[] = [];
+  private bullets: ListItem[] = [];
+  private ordered: ListItem[] = [];
+
+  flush(): void {
+    if (this.bullets.length > 0) {
+      this.blocks.push({ id: `blk-${this.blocks.length}-list`, kind: "list", items: this.bullets });
+      this.bullets = [];
+    }
+    if (this.ordered.length > 0) {
+      this.blocks.push({
+        id: `blk-${this.blocks.length}-ordered`,
+        kind: "ordered-list",
+        items: this.ordered,
+      });
+      this.ordered = [];
+    }
+  }
+
+  addBullet(text: string, nested: boolean): void {
+    if (this.ordered.length > 0) {
+      this.flush();
+    }
+    this.bullets.push({ id: `li-${this.blocks.length}-${this.bullets.length}`, text, nested });
+  }
+
+  addOrdered(text: string): void {
+    if (this.bullets.length > 0) {
+      this.flush();
+    }
+    this.ordered.push({
+      id: `oli-${this.blocks.length}-${this.ordered.length}`,
+      text,
+      nested: false,
+    });
+  }
+
+  addBlock(block: AnswerBlock): void {
+    this.flush();
+    this.blocks.push(block);
+  }
+}
+
 export function parseAnswerBlocks(raw: string): AnswerBlock[] {
-  const lines = raw.split(/\r?\n/);
-  const blocks: AnswerBlock[] = [];
-  let listItems: ListItem[] = [];
-  let orderedItems: string[] = [];
+  const acc = new BlockAccumulator();
 
-  const flushLists = () => {
-    if (listItems.length > 0) {
-      blocks.push({ kind: "list", items: listItems });
-      listItems = [];
-    }
-    if (orderedItems.length > 0) {
-      blocks.push({ kind: "ordered-list", items: orderedItems });
-      orderedItems = [];
-    }
-  };
-
-  for (const line of lines) {
+  for (const line of raw.split(/\r?\n/)) {
     const trimmed = line.trim();
     if (!trimmed) {
-      flushLists();
+      acc.flush();
       continue;
     }
-
-    if (HR_RE.test(trimmed)) {
-      flushLists();
-      blocks.push({ kind: "divider" });
+    if (isDividerLine(trimmed)) {
+      acc.addBlock({ id: `blk-${acc.blocks.length}-divider`, kind: "divider" });
       continue;
     }
-
-    const headingMatch = HEADING_RE.exec(trimmed);
-    if (headingMatch) {
-      flushLists();
-      blocks.push({ kind: "heading", level: headingMatch[1].length, text: headingMatch[2].trim() });
+    const heading = parseHeadingLine(trimmed);
+    if (heading) {
+      acc.addBlock({ id: `blk-${acc.blocks.length}-heading`, kind: "heading", ...heading });
       continue;
     }
-
-    const bulletMatch = BULLET_RE.exec(line);
-    if (bulletMatch) {
-      if (orderedItems.length > 0) {
-        flushLists();
-      }
-      listItems.push({ text: bulletMatch[2].trim(), nested: bulletMatch[1].length >= 2 });
+    const bullet = parseBulletLine(line);
+    if (bullet) {
+      acc.addBullet(bullet.text, bullet.nested);
       continue;
     }
-
-    const orderedMatch = ORDERED_RE.exec(line);
-    if (orderedMatch) {
-      if (listItems.length > 0) {
-        flushLists();
-      }
-      orderedItems.push(orderedMatch[1].trim());
+    const ordered = parseOrderedLine(trimmed);
+    if (ordered) {
+      acc.addOrdered(ordered);
       continue;
     }
-
-    flushLists();
-    blocks.push({ kind: "paragraph", text: trimmed });
+    acc.addBlock({ id: `blk-${acc.blocks.length}-p`, kind: "paragraph", text: trimmed });
   }
-  flushLists();
-  return blocks;
+
+  acc.flush();
+  return acc.blocks;
 }
 
 export function parseInlineTokens(text: string): InlineToken[] {
@@ -169,23 +229,23 @@ export function parseInlineTokens(text: string): InlineToken[] {
   for (const match of text.matchAll(INLINE_RE)) {
     const idx = match.index ?? 0;
     if (idx > lastIndex) {
-      tokens.push({ kind: "text", text: text.slice(lastIndex, idx) });
+      tokens.push({ id: `tok-${tokens.length}-text`, kind: "text", text: text.slice(lastIndex, idx) });
     }
     const token = match[0];
     if (token.startsWith("`") && token.endsWith("`") && token.length > 2) {
-      tokens.push({ kind: "code", text: token.slice(1, -1) });
+      tokens.push({ id: `tok-${tokens.length}-code`, kind: "code", text: token.slice(1, -1) });
     } else if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
-      tokens.push({ kind: "bold", text: token.slice(2, -2) });
+      tokens.push({ id: `tok-${tokens.length}-bold`, kind: "bold", text: token.slice(2, -2) });
     } else if (token.startsWith("*") && token.endsWith("*") && token.length > 2) {
-      tokens.push({ kind: "italic", text: token.slice(1, -1) });
+      tokens.push({ id: `tok-${tokens.length}-italic`, kind: "italic", text: token.slice(1, -1) });
     } else {
-      tokens.push({ kind: "text", text: token });
+      tokens.push({ id: `tok-${tokens.length}-text`, kind: "text", text: token });
     }
     lastIndex = idx + token.length;
   }
 
   if (lastIndex < text.length) {
-    tokens.push({ kind: "text", text: text.slice(lastIndex) });
+    tokens.push({ id: `tok-${tokens.length}-text`, kind: "text", text: text.slice(lastIndex) });
   }
   return tokens;
 }
