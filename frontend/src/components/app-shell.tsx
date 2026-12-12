@@ -20,7 +20,7 @@ const navItems: NavItem[] = [
   { href: "/segments", label: "Segments" },
   { href: "/predict", label: "Predictor" },
   { href: "/batch", label: "Batch CSV" },
-  { href: "/what-if", label: "What-If", soon: true },
+  { href: "/what-if", label: "What-If" },
   { href: "/assistant", label: "Assistant", soon: true },
 ];
 

@@ -8,6 +8,7 @@ Run locally from ``backend/``::
 from __future__ import annotations
 
 import io
+import logging
 import os
 from collections import Counter
 from contextlib import asynccontextmanager
@@ -24,12 +25,17 @@ from app.schemas import (
     RAW_INPUT_COLUMNS,
     BatchResponse,
     BatchSummary,
+    ChangedFeature,
     HealthResponse,
     PredictionResponse,
     RowError,
     SessionInput,
+    WhatIfRequest,
+    WhatIfResponse,
 )
 from app.services.ml_service import ArtifactsNotReady, service
+
+logger = logging.getLogger(__name__)
 
 MAX_UPLOAD_BYTES = 5 * 1024 * 1024
 MAX_BATCH_ROWS = 5000
@@ -96,6 +102,30 @@ def segments() -> dict:
 @app.post("/api/predict", response_model=PredictionResponse)
 def predict(session: SessionInput) -> dict:
     return service.predict_one(session.model_dump())
+
+
+@app.post(
+    "/api/what-if",
+    response_model=WhatIfResponse,
+    responses={500: {"description": "Internal inference error"}},
+)
+def what_if(request: WhatIfRequest) -> dict:
+    """Score baseline and modified sessions with the real ML/K-Means/SHAP pipelines."""
+    baseline_row = request.baseline.model_dump()
+    modified_row = request.modified.model_dump()
+    try:
+        result = service.compare_what_if(baseline_row, modified_row)
+    except ArtifactsNotReady:
+        raise
+    except Exception as exc:  # noqa: BLE001 - never leak internals to clients
+        logger.exception("What-If inference failed")
+        raise HTTPException(status_code=500, detail="Model inference failed for this request.") from exc
+    changed = [
+        ChangedFeature(feature=col, baseline=baseline_row[col], modified=modified_row[col])
+        for col in RAW_INPUT_COLUMNS
+        if baseline_row[col] != modified_row[col]
+    ]
+    return {**result, "changed_features": changed}
 
 
 def _row_error_messages(exc: ValidationError) -> list[str]:

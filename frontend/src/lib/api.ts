@@ -6,6 +6,8 @@ import type {
   SegmentsResponse,
   SessionInput,
   ValidationIssue,
+  WhatIfRequest,
+  WhatIfResponse,
 } from "./types";
 
 const configuredBaseUrl = process.env.NEXT_PUBLIC_API_URL;
@@ -156,6 +158,10 @@ export function getSegments(): Promise<SegmentsResponse> {
 
 export function predictSession(session: SessionInput): Promise<PredictionResponse> {
   return jsonRequest<PredictionResponse>("/api/predict", session);
+}
+
+export function predictWhatIf(payload: WhatIfRequest): Promise<WhatIfResponse> {
+  return jsonRequest<WhatIfResponse>("/api/what-if", payload);
 }
 
 export function predictBatch(file: File): Promise<BatchResponse> {
