@@ -59,7 +59,7 @@ describe("createWarmup", () => {
 
     ping.mockResolvedValue({});
     await warmup.ensureAwake();
-    expect(ping.mock.calls.length).toBe(attempts + 1);
+    expect(ping.mock.calls).toHaveLength(attempts + 1);
     expect(warmup.getState()).toBe("ready");
   });
 });

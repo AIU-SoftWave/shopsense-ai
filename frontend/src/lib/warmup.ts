@@ -55,24 +55,27 @@ export function createWarmup({
     }
   };
 
-  const run = async () => {
-    setState("checking");
-    const deadline = now() + deadlineMs;
-    for (let attempt = 0; ; attempt += 1) {
-      try {
-        await ping();
-        setState("ready");
+  // Pings are intentionally sequential: each retry waits for the previous one.
+  const attemptFrom = async (attempt: number, deadline: number): Promise<void> => {
+    try {
+      await ping();
+      setState("ready");
+      return;
+    } catch {
+      if (now() >= deadline) {
+        setState("failed");
         return;
-      } catch {
-        if (now() >= deadline) {
-          setState("failed");
-          return;
-        }
-        setState("waking");
-        const delay = backoffMs[Math.min(attempt, backoffMs.length - 1)] ?? 0;
-        await sleep(Math.min(delay, Math.max(0, deadline - now())));
       }
     }
+    setState("waking");
+    const delay = backoffMs[Math.min(attempt, backoffMs.length - 1)] ?? 0;
+    await sleep(Math.min(delay, Math.max(0, deadline - now())));
+    return attemptFrom(attempt + 1, deadline);
+  };
+
+  const run = () => {
+    setState("checking");
+    return attemptFrom(0, now() + deadlineMs);
   };
 
   const ensureAwake = () => {
