@@ -30,3 +30,13 @@ jobs:
       - run: npm run build
         env:
           NEXT_PUBLIC_API_URL: http://localhost:8000
+
+  frontend-image:
+    name: frontend-image
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Vercel builds Next.js natively, so this is the only check that the
+      # self-host image in frontend/Dockerfile still builds.
+      - name: Build frontend Docker image
+        run: docker build --build-arg NEXT_PUBLIC_API_URL=http://localhost:8000 -t shopsense-web frontend

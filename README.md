@@ -65,7 +65,7 @@ The dashboard is at `http://localhost:3000` and the API at `http://localhost:800
 
 | Part | Host | URL | Config |
 | :--- | :--- | :--- | :--- |
-| Next.js dashboard | Vercel | `https://shopsense.asaleh.dev` | Root directory `frontend`, env `NEXT_PUBLIC_API_URL` |
+| Next.js dashboard | Vercel | `https://shopsense.asaleh.dev` | Root directory `frontend`, env `NEXT_PUBLIC_API_URL` (Vercel builds natively; [`frontend/Dockerfile`](./frontend/Dockerfile) is the self-host / Compose path, built in CI) |
 | FastAPI API | Render (Docker, free) | `https://api.shopsense.asaleh.dev` | [`render.yaml`](./render.yaml), [`backend/Dockerfile`](./backend/Dockerfile) |
 | DNS | Cloudflare | `asaleh.dev` zone | DNS-only CNAMEs to Vercel and Render, which issue the TLS certificates |
 
@@ -79,8 +79,8 @@ Browser ──HTTPS──▶ Vercel (Next.js static + client components)
 ```
 
 - **Secrets:** `GEMINI_API_KEY` exists only as a Render environment variable and is never sent to the browser or committed. The only frontend variable, `NEXT_PUBLIC_API_URL`, is public by design. CI runs Gitleaks on every PR.
-- **CORS:** the API only accepts browser requests from origins listed in `CORS_ORIGINS` (the production domain and the Vercel production URL).
-- **Cold starts:** every API call first awaits a shared `/health` warm-up ([`frontend/src/lib/warmup.ts`](./frontend/src/lib/warmup.ts)), and the [`Keep API Warm`](./.github/workflows/keep-alive.yml) workflow pings `/health` every 10 minutes. Before a live demo, open the site once to be safe.
+- **CORS:** the API only accepts browser requests from origins listed in `CORS_ORIGINS`: the production domain and the Vercel production alias. Vercel preview deployments are deliberately not allowed, so they cannot call the live API.
+- **Cold starts:** every API call first awaits a shared `/health` warm-up ([`frontend/src/lib/warmup.ts`](./frontend/src/lib/warmup.ts)), and the [`Keep API Warm`](./.github/workflows/keep-alive.yml) workflow pings `/health` every 10 minutes. GitHub's cron is best-effort and GitHub disables scheduled workflows after 60 days without repository activity, so if the demo has been quiet for a while, run **Keep API Warm** manually (Actions → Run workflow) or open the site a minute before presenting.
 - **Redeploys:** Render redeploys automatically when `backend/`, `src/` or `artifacts/` change on `main`. Vercel redeploys on pushes to `main` once the GitHub integration is connected, or manually with `vercel deploy --prod` from `frontend/`.
 
 ---

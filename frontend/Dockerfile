@@ -1,6 +1,8 @@
 # Build from the frontend directory:
 #   docker build -f frontend/Dockerfile --build-arg NEXT_PUBLIC_API_URL=http://localhost:8000 -t shopsense-web frontend
 # NEXT_PUBLIC_* values are inlined into the client bundle at build time.
+# Production runs on Vercel (native Next.js build); this image is the
+# self-hosting / `docker compose` path and is built in Frontend CI.
 
 FROM node:22-alpine AS deps
 WORKDIR /app
@@ -25,6 +27,7 @@ ENV NODE_ENV=production \
 
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
+COPY --from=builder --chown=node:node /app/public ./public
 
 USER node
 EXPOSE 3000

@@ -62,4 +62,42 @@ describe("createWarmup", () => {
     expect(ping.mock.calls).toHaveLength(attempts + 1);
     expect(warmup.getState()).toBe("ready");
   });
+
+  it("reports waking while a slow first ping is still pending", async () => {
+    vi.useFakeTimers();
+    try {
+      let answer: (value: unknown) => void = () => {};
+      const ping = vi.fn(() => new Promise((resolve) => (answer = resolve)));
+      const warmup = createWarmup({ ping, slowAfterMs: 2_000, ...fakeClock() });
+
+      const awake = warmup.ensureAwake();
+      expect(warmup.getState()).toBe("checking");
+
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(warmup.getState()).toBe("waking");
+
+      answer({ status: "ok" });
+      await awake;
+      expect(warmup.getState()).toBe("ready");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("stays quiet when the first ping answers quickly", async () => {
+    vi.useFakeTimers();
+    try {
+      const ping = vi.fn().mockResolvedValue({});
+      const warmup = createWarmup({ ping, slowAfterMs: 2_000, ...fakeClock() });
+      const states: string[] = [];
+      warmup.subscribe(() => states.push(warmup.getState()));
+
+      await warmup.ensureAwake();
+      await vi.advanceTimersByTimeAsync(5_000);
+
+      expect(states).toEqual(["checking", "ready"]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

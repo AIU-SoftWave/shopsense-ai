@@ -16,6 +16,13 @@ export interface WarmupOptions {
   deadlineMs?: number;
   /** Delays between consecutive pings; the last value repeats. */
   backoffMs?: readonly number[];
+  /**
+   * Report "waking" if the first ping is still pending after this long. A
+   * sleeping host usually holds the connection open rather than failing fast,
+   * so waiting for the first ping to fail would hide the banner for its whole
+   * timeout.
+   */
+  slowAfterMs?: number;
   now?: () => number;
   sleep?: (ms: number) => Promise<void>;
 }
@@ -27,6 +34,7 @@ export interface Warmup {
 }
 
 export const DEFAULT_WARMUP_DEADLINE_MS = 120_000;
+export const DEFAULT_WARMUP_SLOW_AFTER_MS = 2_000;
 const DEFAULT_BACKOFF_MS = [1_000, 2_000, 3_000, 5_000] as const;
 
 const defaultSleep = (ms: number) =>
@@ -38,6 +46,7 @@ export function createWarmup({
   ping,
   deadlineMs = DEFAULT_WARMUP_DEADLINE_MS,
   backoffMs = DEFAULT_BACKOFF_MS,
+  slowAfterMs = DEFAULT_WARMUP_SLOW_AFTER_MS,
   now = Date.now,
   sleep = defaultSleep,
 }: WarmupOptions): Warmup {
@@ -75,7 +84,12 @@ export function createWarmup({
 
   const run = () => {
     setState("checking");
-    return attemptFrom(0, now() + deadlineMs);
+    const slowTimer = setTimeout(() => {
+      if (state === "checking") {
+        setState("waking");
+      }
+    }, slowAfterMs);
+    return attemptFrom(0, now() + deadlineMs).finally(() => clearTimeout(slowTimer));
   };
 
   const ensureAwake = () => {
