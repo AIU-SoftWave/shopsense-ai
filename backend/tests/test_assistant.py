@@ -62,6 +62,7 @@ def test_grounding_tools_match_artifacts(client):
     cl_data, cl_art, _ = assistant.get_cluster_summary()
     assert cl_art == "cluster_profiles.json"
     assert cl_data["selected_k"] == clusters["selected_k"]
+    assert cl_data["selection_curve"] == clusters["selection_curve"]
     assert cl_data["highest_converting_train_cluster"] == "Deep Researchers (C1)"
 
     ft_data, ft_art, _ = assistant.get_top_features(top_n=5)
@@ -117,6 +118,39 @@ def test_chat_fallback_q3_kmeans_segments(client, monkeypatch):
     assert "Deep Researchers" in body["answer"]
     assert "23.8" in body["answer"]
     assert "PageValues" in body["answer"]
+
+
+def test_chat_fallback_cluster_selection_curve(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = client.post("/api/chat", json={"message": "How did you choose k = 3?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "fallback"
+    assert body["grounded"] is True
+    assert body["sources"] == ["cluster_profiles.json"]
+    assert body["tools_used"] == ["get_cluster_summary"]
+    assert "k from 2 to 8" in body["answer"]
+    assert "k = 4" in body["answer"]
+    assert "0.3565" in body["answer"]
+    assert "0.3951" in body["answer"]
+
+
+def test_chat_fallback_cluster_profile_and_silhouette_combined(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = client.post(
+        "/api/chat",
+        json={"message": "Which K-Means visitor segment converts the most, and what is the silhouette score?"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "fallback"
+    assert body["grounded"] is True
+    assert "cluster_profiles.json" in body["sources"]
+    assert body["tools_used"].count("get_cluster_summary") == 1
+    assert "Deep Researchers" in body["answer"]
+    assert "PageValues" in body["answer"]
+    assert "k from 2 to 8" in body["answer"]
+    assert "0.3565" in body["answer"]
 
 
 def test_chat_fallback_q4_shap_and_ablation(client, monkeypatch):
@@ -267,6 +301,34 @@ def _patch_fake_gemini(monkeypatch, responses: list[dict]) -> list[dict]:
     return captured
 
 
+def _patch_gemini_tool_answer(monkeypatch, tool_name: str, text: str) -> None:
+    _patch_fake_gemini(
+        monkeypatch,
+        [
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "role": "model",
+                            "parts": [{"functionCall": {"name": tool_name, "args": {}, "id": "c1"}}],
+                        }
+                    }
+                ]
+            },
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "role": "model",
+                            "parts": [{"text": text}],
+                        }
+                    }
+                ]
+            },
+        ],
+    )
+
+
 def test_chat_gemini_skips_tools_is_gated_to_out_of_scope(client, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
     _patch_fake_gemini(
@@ -376,6 +438,124 @@ def test_chat_gemini_small_integer_hallucinations_rejected(
     body = r.json()
     assert body["mode"] == "fallback"
     assert body["fallback_reason"] == "unverified_model_output"
+
+
+@pytest.mark.parametrize(
+    ("tool_name", "answer_text", "prompt", "expected_mode"),
+    [
+        (
+            "get_cluster_summary",
+            "Deep Researchers convert at 3x the rate of Quick Bouncers.",
+            "Compare cluster conversion rates",
+            "fallback",
+        ),
+        (
+            "get_monthly_conversion",
+            "November converts at 1.64x the overall rate.",
+            "Which month converts best?",
+            "gemini",
+        ),
+        (
+            "get_monthly_conversion",
+            "November converts at 1.64× the overall rate.",
+            "Which month converts best?",
+            "gemini",
+        ),
+        (
+            "get_model_comparison",
+            "We ran 5-fold cross-validation.",
+            "Compare the models",
+            "gemini",
+        ),
+        (
+            "get_model_comparison",
+            "We ran 8-fold cross-validation.",
+            "Compare the models",
+            "fallback",
+        ),
+        (
+            "get_dataset_overview",
+            "The dataset has 17features.",
+            "Give me a dataset overview",
+            "fallback",
+        ),
+        (
+            "get_cluster_summary",
+            "Deep Researchers average 2,628.45s on ProductRelated pages.",
+            "Describe the K-Means clusters",
+            "gemini",
+        ),
+        (
+            "get_cluster_summary",
+            "Average duration is 500s on ProductRelated pages.",
+            "Describe the K-Means clusters",
+            "fallback",
+        ),
+        (
+            "get_model_comparison",
+            "LightGBM achieved 0.7521 XGBoost comparison.",
+            "Compare the models",
+            "gemini",
+        ),
+        (
+            "get_model_comparison",
+            "The model achieved F1 of .99.",
+            "Compare the models",
+            "fallback",
+        ),
+    ],
+)
+def test_chat_gemini_suffixed_numbers_use_field_specific_grounding(
+    client, monkeypatch, tool_name, answer_text, prompt, expected_mode
+):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
+    _patch_gemini_tool_answer(monkeypatch, tool_name, answer_text)
+    r = client.post("/api/chat", json={"message": prompt})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == expected_mode
+    assert body["grounded"] is True
+    if expected_mode == "fallback":
+        assert body["fallback_reason"] == "unverified_model_output"
+        assert answer_text not in body["answer"]
+
+
+@pytest.mark.parametrize(
+    "answer_text",
+    [
+        "At k = 4, the silhouette was 0.3565.",
+        "We evaluated k from 2 to 8; k = 3 had the highest silhouette of 0.3951.",
+        "We evaluated k = 2-8 and selected k = 3.",
+        "We evaluated k = 2 to 8 and selected k = 3.",
+    ],
+)
+def test_chat_gemini_selection_curve_statements_accepted(client, monkeypatch, answer_text):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
+    _patch_gemini_tool_answer(monkeypatch, "get_cluster_summary", answer_text)
+    r = client.post("/api/chat", json={"message": "How was k selected?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "gemini"
+    assert body["grounded"] is True
+    assert body["answer"] == answer_text
+
+
+@pytest.mark.parametrize(
+    "answer_text",
+    [
+        "At k = 9, the silhouette was 0.3951.",
+        "At k = 4.5, the silhouette was 0.3565.",
+    ],
+)
+def test_chat_gemini_ungrounded_selection_k_rejected(client, monkeypatch, answer_text):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
+    _patch_gemini_tool_answer(monkeypatch, "get_cluster_summary", answer_text)
+    r = client.post("/api/chat", json={"message": "How was k selected?"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "fallback"
+    assert body["fallback_reason"] == "unverified_model_output"
+    assert answer_text not in body["answer"]
 
 
 def test_chat_gemini_structural_counts_accepted(client, monkeypatch):

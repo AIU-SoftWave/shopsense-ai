@@ -8,6 +8,7 @@ artifact-backed router when no key is set or the API is unavailable.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 import http.client
 import json
 import logging
@@ -203,24 +204,92 @@ def _collect_numbers(obj: Any, ints: set[int], floats: list[float]) -> None:
             floats.append(val * 100.0)
         return
     if isinstance(obj, dict):
-        for v in obj.values():
-            _collect_numbers(v, ints, floats)
+        for key, value in obj.items():
+            # Selection-curve k values are valid only in explicit k expressions,
+            # not as generic evidence for unrelated claims such as "4 personas".
+            if key != "k":
+                _collect_numbers(value, ints, floats)
         return
     if isinstance(obj, list):
         for item in obj:
             _collect_numbers(item, ints, floats)
 
 
-_NUMBER_RE = re.compile(r"\b\d+(?:,\d{3})*(?:\.\d+)?\b")
+def _is_numeric(value: Any) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def _collect_named_numbers(obj: Any, field_names: set[str], out: set[float]) -> None:
+    """Collect numeric values for specific fields without widening the general allowlist."""
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if key in field_names and _is_numeric(value):
+                out.add(abs(float(value)))
+            else:
+                _collect_named_numbers(value, field_names, out)
+    elif isinstance(obj, list):
+        for item in obj:
+            _collect_named_numbers(item, field_names, out)
+
+
+_NUMBER_RE = re.compile(r"(?<![\w.])(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)")
+_MULTIPLIER_SUFFIX_RE = re.compile(r"^\s*[x×](?![A-Za-z])", re.IGNORECASE)
+_FOLD_SUFFIX_RE = re.compile(r"^\s*-\s*fold(?![A-Za-z])", re.IGNORECASE)
+_ATTACHED_ALPHA_RE = re.compile(r"^[A-Za-z]+")
 _ORDERED_MARKER_RE = re.compile(r"(?m)^\s*\d+[.)]\s+")
+_K_FROM_RANGE_RE = re.compile(
+    r"\bk(?:\s+values?)?\s+(?:from|in)\s+(\d+)(?![\w.])\s*(?:to|through|[-–—])\s*(\d+)(?![\w.])",
+    re.IGNORECASE,
+)
+_K_EQ_RANGE_RE = re.compile(
+    r"\bk\s*[=:]\s*(\d+)(?![\w.])\s*(?:to|through|[-–—])\s*(\d+)(?![\w.])",
+    re.IGNORECASE,
+)
+_K_VALUE_RE = re.compile(r"\bk\s*[=:]?\s*(\d+)(?![\w.])", re.IGNORECASE)
+
+
+@dataclass(frozen=True)
+class _GroundingAllowlist:
+    ints: set[int]
+    floats: list[float]
+    ratios: set[float]
+    folds: set[float]
+
+
+def _is_float_token_grounded(raw: str, allowed_floats: list[float] | set[float]) -> bool:
+    val = float(raw)
+    tol = 0.06 if "." in raw and len(raw.split(".", 1)[1]) == 1 else 0.02
+    return any(abs(val - allowed) <= tol for allowed in allowed_floats)
 
 
 def _is_token_grounded(raw: str, allowed_ints: set[int], allowed_floats: list[float]) -> bool:
     if "." in raw:
-        val = float(raw)
-        tol = 0.06 if len(raw.split(".", 1)[1]) == 1 else 0.02
-        return any(abs(val - allowed) <= tol for allowed in allowed_floats)
+        return _is_float_token_grounded(raw, allowed_floats)
     return int(raw) in allowed_ints
+
+
+def _check_number_match(raw: str, tail: str, allowlist: _GroundingAllowlist) -> bool:
+    if _MULTIPLIER_SUFFIX_RE.match(tail):
+        return _is_float_token_grounded(raw, allowlist.ratios)
+    if _FOLD_SUFFIX_RE.match(tail):
+        return "." not in raw and float(raw) in allowlist.folds
+    alpha = _ATTACHED_ALPHA_RE.match(tail)
+    if alpha:
+        if alpha.group(0).lower() in {"s", "pp"}:
+            return _is_token_grounded(raw, allowlist.ints, allowlist.floats)
+        return False
+    return _is_token_grounded(raw, allowlist.ints, allowlist.floats)
+
+
+def _scrub_grounded_k_references(text: str, allowed_k_values: set[float]) -> str | None:
+    scrubbed = text
+    for pattern in (_K_FROM_RANGE_RE, _K_EQ_RANGE_RE, _K_VALUE_RE):
+        for match in pattern.finditer(scrubbed):
+            if any(float(value) not in allowed_k_values for value in match.groups()):
+                logger.warning("Gemini answer rejected on ungrounded k value: %s", match.group(0))
+                return None
+        scrubbed = pattern.sub(" ", scrubbed)
+    return scrubbed
 
 
 def _verify_grounded_answer(text: str, tool_results: list[dict[str, Any]]) -> bool:
@@ -232,12 +301,29 @@ def _verify_grounded_answer(text: str, tool_results: list[dict[str, Any]]) -> bo
     allowed_ints: set[int] = set()
     allowed_floats: list[float] = []
     _collect_numbers(tool_results, allowed_ints, allowed_floats)
+    allowed_ratios: set[float] = set()
+    allowed_folds: set[float] = set()
+    allowed_k_values: set[float] = set()
+    _collect_named_numbers(tool_results, {"ratio_vs_overall"}, allowed_ratios)
+    _collect_named_numbers(tool_results, {"cv_fold_count"}, allowed_folds)
+    _collect_named_numbers(tool_results, {"k"}, allowed_k_values)
+    allowlist = _GroundingAllowlist(
+        ints=allowed_ints,
+        floats=allowed_floats,
+        ratios=allowed_ratios,
+        folds=allowed_folds,
+    )
 
     scrubbed = _ORDERED_MARKER_RE.sub("", text)
+    scrubbed = _scrub_grounded_k_references(scrubbed, allowed_k_values)
+    if scrubbed is None:
+        return False
+
     for match in _NUMBER_RE.finditer(scrubbed):
         raw = match.group(0).replace(",", "")
-        if not _is_token_grounded(raw, allowed_ints, allowed_floats):
-            logger.warning("Gemini answer rejected on ungrounded number: %s", raw)
+        tail = scrubbed[match.end():]
+        if not _check_number_match(raw, tail, allowlist):
+            logger.warning("Gemini answer rejected on ungrounded number: %s", match.group(0))
             return False
     return True
 
@@ -394,6 +480,7 @@ class AIAssistantService:
             "selected_k": selected_k,
             "cluster_count": selected_k,
             "silhouette_at_selected_k": sil,
+            "selection_curve": seg["selection_curve"],
             "evaluated_k_range": "2-8",
             "train_clusters": train_clusters,
             "test_clusters": test_clusters,
@@ -570,7 +657,9 @@ class AIAssistantService:
                 sources.append(artifact)
             if name not in tools_used:
                 tools_used.append(name)
-            evidence.append(ChatEvidence(artifact=artifact, tool=name, summary=summary))
+            ev = ChatEvidence(artifact=artifact, tool=name, summary=summary)
+            if ev not in evidence:
+                evidence.append(ev)
             fr: dict[str, Any] = {"name": name, "response": {"result": result}}
             if call.get("id"):
                 fr["id"] = call["id"]
@@ -618,9 +707,7 @@ class AIAssistantService:
             data, art, sum_txt = self.get_model_comparison()
             rec.add("get_model_comparison", art, sum_txt, _format_model_answer(data))
 
-        if _has_cluster_intent(q):
-            data, art, sum_txt = self.get_cluster_summary()
-            rec.add("get_cluster_summary", art, sum_txt, _format_cluster_answer(data))
+        self._route_cluster_intent(q, rec)
 
         if _has_shap_intent(q):
             f_data, f_art, f_sum = self.get_top_features()
@@ -638,6 +725,19 @@ class AIAssistantService:
 
         self._route_overview_or_greeting(q, rec)
         return rec.sections, rec.sources, rec.tools_used, rec.evidence
+
+    def _route_cluster_intent(self, q: str, rec: _FallbackRecorder) -> None:
+        want_profiles = _has_cluster_intent(q)
+        want_selection = _has_cluster_selection_intent(q)
+        if not (want_profiles or want_selection):
+            return
+        data, art, sum_txt = self.get_cluster_summary()
+        parts: list[str] = []
+        if want_profiles:
+            parts.append(_format_cluster_answer(data))
+        if want_selection:
+            parts.append(_format_cluster_selection_answer(data))
+        rec.add("get_cluster_summary", art, sum_txt, "\n\n".join(parts))
 
     def _route_overview_or_greeting(self, q: str, rec: _FallbackRecorder) -> None:
         if rec.sections:
@@ -735,13 +835,26 @@ def _has_cluster_intent(q: str) -> bool:
             "persona",
             "k-means",
             "kmeans",
-            "silhouette",
             "deep researcher",
             "product explorer",
             "quick bouncer",
             "browsing behavior",
         ),
     )
+
+
+_K_SELECTION_PHRASE_RE = re.compile(
+    r"\b(?:k\s+selection|"
+    r"(?:choose|chose|select|selected|optimal|evaluate|evaluated|which|why|value\s+of|choice\s+of)\s+k|"
+    r"k\s+(?:chosen|selected))\b(?!-means)"
+)
+_K_EQ_QUERY_RE = re.compile(r"\bk\s*[=:]\s*\d+\b")
+
+
+def _has_cluster_selection_intent(q: str) -> bool:
+    if _has_any(q, ("silhouette", "inertia", "elbow")):
+        return True
+    return bool(_K_SELECTION_PHRASE_RE.search(q) or _K_EQ_QUERY_RE.search(q))
 
 
 def _has_shap_intent(q: str) -> bool:
@@ -798,6 +911,7 @@ def _has_in_scope_analytics(q: str) -> bool:
         or _has_any(q, ("conversion", "convert", "season", "highest", "lowest", "best month", "worst month"))
         or _has_model_intent(q)
         or _has_cluster_intent(q)
+        or _has_cluster_selection_intent(q)
         or _has_shap_intent(q)
         or _has_any(q, ("visitor", "returning", "new visitor", "weekend", "weekday", "special day", "traffic", "region"))
     )
@@ -889,6 +1003,24 @@ def _format_cluster_answer(data: dict[str, Any]) -> str:
             f"- **Methodological caveat:** {data['retrospective_disclosure']}",
         ]
     )
+
+
+def _format_cluster_selection_answer(data: dict[str, Any]) -> str:
+    curve = sorted(data["selection_curve"], key=lambda row: int(row["k"]))
+    selected_k = data["selected_k"]
+    selected = next(row for row in curve if int(row["k"]) == selected_k)
+    best = max(curve, key=lambda row: float(row["silhouette"]))
+    lines = [
+        f"The exported K-Means selection curve evaluates **k from {curve[0]['k']} to {curve[-1]['k']}**. "
+        f"The selected configuration is **k = {selected_k}**, with silhouette **{selected['silhouette']}** "
+        f"and inertia **{selected['inertia']}**.",
+        f"Among the evaluated candidates, **k = {best['k']}** has the highest silhouette (**{best['silhouette']}**).",
+    ]
+    lines.extend(
+        f"- **k = {row['k']}:** silhouette **{row['silhouette']}**, inertia **{row['inertia']}**."
+        for row in curve
+    )
+    return "\n".join(lines)
 
 
 def _format_features_answer(f_data: dict[str, Any], ov_data: dict[str, Any]) -> str:

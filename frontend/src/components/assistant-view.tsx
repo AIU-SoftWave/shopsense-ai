@@ -99,6 +99,13 @@ function FormattedAnswer({ text }: { readonly text: string }) {
   );
 }
 
+function formatFallbackReason(reason: string): string {
+  if (reason === "unverified_model_output") {
+    return "Fallback: unverified model output";
+  }
+  return "Fallback: Gemini unavailable";
+}
+
 function MessageBubble({ turn }: { readonly turn: ChatTurn }) {
   const isUser = turn.role === "user";
   if (isUser) {
@@ -124,7 +131,7 @@ function MessageBubble({ turn }: { readonly turn: ChatTurn }) {
             <Badge tone="warning">Out of dataset scope</Badge>
           ) : null}
           {turn.fallbackReason ? (
-            <Badge tone="warning">Fallback: Gemini unavailable</Badge>
+            <Badge tone="warning">{formatFallbackReason(turn.fallbackReason)}</Badge>
           ) : null}
           {(turn.sources ?? []).map((src) => {
             const meta = ARTIFACT_META[src];
