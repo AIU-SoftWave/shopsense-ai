@@ -149,7 +149,7 @@ export function InlineAlert({
     );
   }
   return (
-    <output aria-live="polite" className={cn("rounded-xl border px-4 py-3 text-sm", tones[tone])}>
+    <output aria-live="polite" className={cn("block rounded-xl border px-4 py-3 text-sm", tones[tone])}>
       {content}
     </output>
   );
