@@ -1,0 +1,25 @@
+# Render Blueprint for the ShopSense AI FastAPI backend.
+# Secrets (GEMINI_API_KEY) are entered in the Render dashboard, never committed.
+services:
+  - type: web
+    name: shopsense-api
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    autoDeploy: true
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    buildFilter:
+      paths:
+        - backend/**
+        - src/**
+        - artifacts/**
+    envVars:
+      - key: CORS_ORIGINS
+        value: https://shopsense.asaleh.dev
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_API_KEY
+        sync: false

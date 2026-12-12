@@ -62,11 +62,13 @@ describe("chatWithAssistant", () => {
       grounded: true,
       fallback_reason: null,
     };
-    const fetchMock = vi.fn().mockResolvedValue(
-      new Response(JSON.stringify(mockResponse), {
-        status: 200,
-        headers: { "Content-Type": "application/json" },
-      }),
+    const fetchMock = vi.fn((url: string) =>
+      Promise.resolve(
+        new Response(JSON.stringify(url.endsWith("/health") ? { status: "ok" } : mockResponse), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+      ),
     );
     vi.stubGlobal("fetch", fetchMock);
 
@@ -75,8 +77,10 @@ describe("chatWithAssistant", () => {
       history: [{ role: "user", content: "Hello" }],
     });
     expect(result.answer).toBe("November converts at 25.35%.");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    // First call is the one-time backend warm-up ping, then the chat request.
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]?.[0]).toBe("http://localhost:8000/health");
+    const [url, init] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
     expect(url).toBe("http://localhost:8000/api/chat");
     expect(init.method).toBe("POST");
   });

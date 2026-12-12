@@ -1,0 +1,21 @@
+name: Keep API Warm
+
+# Render's free plan sleeps after ~15 min idle; a light health ping keeps the
+# public demo responsive. Uses no secrets and needs no repository permissions.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    name: Ping /health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping backend health endpoint
+        run: |
+          curl -fsS --retry 3 --retry-delay 10 --max-time 90 \
+            https://api.shopsense.asaleh.dev/health

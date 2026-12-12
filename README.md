@@ -4,6 +4,10 @@
 **Organization:** [AIU-SoftWave](https://github.com/AIU-SoftWave)  
 **Guided Project:** Project 6 — E-Commerce Purchase Prediction & Behavior Mining (+ Bonus Tasks 1 & 2)
 
+**Live demo:** [shopsense.asaleh.dev](https://shopsense.asaleh.dev) · **API:** [api.shopsense.asaleh.dev/health](https://api.shopsense.asaleh.dev/health) · [API docs](https://api.shopsense.asaleh.dev/docs)
+
+> The API runs on Render's free tier. If it has been idle, the first load can take 30–60 s while it wakes up; the dashboard shows a banner and retries automatically.
+
 ---
 
 ## Overview
@@ -46,6 +50,39 @@ npm run dev
 
 The dashboard is at `http://localhost:3000` and the API is at `http://localhost:8000`. See [`frontend/README.md`](./frontend/README.md) for scripts, routes, and deployment notes. `NEXT_PUBLIC_API_URL` is inlined at build time, so set it in `frontend/.env.local` before building for production.
 
+### Run with Docker
+
+Both services build from the repository root with Docker Compose:
+
+```bash
+cp .env.example .env        # add your GEMINI_API_KEY (optional; the assistant falls back without it)
+docker compose --env-file .env up --build
+```
+
+The dashboard is at `http://localhost:3000` and the API at `http://localhost:8000`. The frontend waits for the backend health check before starting. `NEXT_PUBLIC_API_URL` is a build argument because Next.js inlines it into the browser bundle; it must be a URL the browser can reach.
+
+### Deployment
+
+| Part | Host | URL | Config |
+| :--- | :--- | :--- | :--- |
+| Next.js dashboard | Vercel | `https://shopsense.asaleh.dev` | Root directory `frontend`, env `NEXT_PUBLIC_API_URL` |
+| FastAPI API | Render (Docker, free) | `https://api.shopsense.asaleh.dev` | [`render.yaml`](./render.yaml), [`backend/Dockerfile`](./backend/Dockerfile) |
+| DNS | Cloudflare | `asaleh.dev` zone | DNS-only CNAMEs to Vercel and Render, which issue the TLS certificates |
+
+How the pieces talk:
+
+```text
+Browser ──HTTPS──▶ Vercel (Next.js static + client components)
+   │
+   └──HTTPS fetch──▶ Render (FastAPI) ──▶ joblib models + JSON artifacts
+                                      └──▶ Gemini API (server-side only)
+```
+
+- **Secrets:** `GEMINI_API_KEY` exists only as a Render environment variable and is never sent to the browser or committed. The only frontend variable, `NEXT_PUBLIC_API_URL`, is public by design. CI runs Gitleaks on every PR.
+- **CORS:** the API only accepts browser requests from origins listed in `CORS_ORIGINS` (the production domain and the Vercel production URL).
+- **Cold starts:** every API call first awaits a shared `/health` warm-up ([`frontend/src/lib/warmup.ts`](./frontend/src/lib/warmup.ts)), and the [`Keep API Warm`](./.github/workflows/keep-alive.yml) workflow pings `/health` every 10 minutes. Before a live demo, open the site once to be safe.
+- **Redeploys:** Render redeploys automatically when `backend/`, `src/` or `artifacts/` change on `main`. Vercel redeploys on pushes to `main` once the GitHub integration is connected, or manually with `vercel deploy --prod` from `frontend/`.
+
 ---
 
 ## Project Roadmap & Milestones
@@ -61,7 +98,7 @@ All work is tracked via **GitHub Issues**, **Milestones**, and the **Project V2 
 
 ---
 
-## Planned Repository Structure
+## Repository Structure
 
 ```text
 shopsense-ai/
@@ -71,7 +108,8 @@ shopsense-ai/
 ├── artifacts/        # Exported joblib pipelines & JSON summary stats
 ├── backend/          # FastAPI service + Dockerfile
 ├── frontend/         # Next.js + Tailwind dashboard + Dockerfile
-├── compose.yaml      # Optional local Docker Compose stack
+├── compose.yaml      # Local Docker Compose stack (backend + frontend)
+├── render.yaml       # Render Blueprint for the API
 └── docs/             # Final PDF report, presentation & demo links
 ```
 

@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from "react";
 
-import { getHealth } from "@/lib/api";
+import { backendWarmup, getHealth } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { useApi } from "@/lib/use-api";
 import { Badge } from "./ui/badge";
@@ -84,6 +84,26 @@ function ApiStatus() {
   );
 }
 
+function WakeUpBanner() {
+  const state = useSyncExternalStore(
+    backendWarmup.subscribe,
+    backendWarmup.getState,
+    () => "idle" as const,
+  );
+  if (state !== "waking") {
+    return null;
+  }
+  return (
+    <output
+      aria-live="polite"
+      className="block border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-sm text-amber-800"
+    >
+      Waking up the ML server. It sleeps when idle on free hosting, so the first load can take
+      30–60 seconds. Thanks for waiting!
+    </output>
+  );
+}
+
 function SpanDot({ className }: { readonly className: string }) {
   return (
     <span
@@ -159,6 +179,8 @@ export function AppShell({ children }: { readonly children: ReactNode }) {
           <ApiStatus />
         </div>
       </header>
+
+      <WakeUpBanner />
 
       <main
         id="main-content"
