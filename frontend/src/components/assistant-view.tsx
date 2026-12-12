@@ -72,7 +72,7 @@ function MessageBubble({ turn }: { readonly turn: ChatTurn }) {
         <div className="mb-2 flex flex-wrap items-center gap-1.5">
           <Badge tone={turn.mode === "gemini" ? "brand" : "neutral"}>
             {turn.mode === "gemini"
-              ? `Gemini (${turn.model ?? "2.5-flash"})`
+              ? `Gemini (${turn.model ?? "3.5-flash-lite"})`
               : "Artifact fallback"}
           </Badge>
           {turn.grounded === false ? (

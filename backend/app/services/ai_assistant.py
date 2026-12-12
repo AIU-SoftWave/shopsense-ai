@@ -18,7 +18,7 @@ from app.schemas import ArtifactSource, ChatEvidence, ChatMessage, ChatResponse
 from app.services.ml_service import MLService, service
 
 GEMINI_HOST = "generativelanguage.googleapis.com"
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_TIMEOUT_SEC = 20
 MAX_TOOL_ROUNDS = 3
 _MODEL_NAME_RE = re.compile(r"^[A-Za-z0-9._-]+$")
@@ -54,7 +54,8 @@ SYSTEM_INSTRUCTION = (
     "2. Cite ONLY exact numbers returned by the tool outputs; never invent, estimate, or extrapolate.\n"
     "3. Whenever discussing K-Means cluster conversion rates, include the retrospective caveat that "
     "PageValues is a clustering input so conversion differences are partly definitional.\n"
-    "4. If the user asks about anything outside the UCI dataset (such as USD/dollar order values, "
+    "4. If the user greets you or asks what this project/dataset is, call get_dataset_overview, give a concise friendly overview of ShopSense AI and the UCI dataset, and suggest 3 analytical questions they can ask.\n"
+    "5. If the user asks about anything outside the UCI dataset (such as USD/dollar order values, "
     "product names/SKUs, customer demographics, or unrelated general trivia), explicitly state that "
     "the project dataset does not contain that information and do not guess."
 )
@@ -63,7 +64,6 @@ TOOL_DECLARATIONS: list[dict[str, Any]] = [
     {
         "name": "get_dataset_overview",
         "description": "Get overall UCI dataset KPIs, PageValues zero vs positive split, and train/test split sizes.",
-        "parameters": {"type": "OBJECT", "properties": {}},
     },
     {
         "name": "get_monthly_conversion",
@@ -81,7 +81,6 @@ TOOL_DECLARATIONS: list[dict[str, Any]] = [
     {
         "name": "get_visitor_type_stats",
         "description": "Get conversion stats by VisitorType, Weekend vs weekday, and SpecialDay proximity.",
-        "parameters": {"type": "OBJECT", "properties": {}},
     },
     {
         "name": "get_traffic_and_region_stats",
@@ -99,7 +98,6 @@ TOOL_DECLARATIONS: list[dict[str, Any]] = [
     {
         "name": "get_model_comparison",
         "description": "Get tuned LightGBM vs Logistic Regression baseline metrics, 12-row CV table, confusion matrix, and PageValues ablation.",
-        "parameters": {"type": "OBJECT", "properties": {}},
     },
     {
         "name": "get_cluster_summary",
@@ -425,7 +423,10 @@ class AIAssistantService:
             if name not in tools_used:
                 tools_used.append(name)
             evidence.append(ChatEvidence(artifact=artifact, tool=name, summary=summary))
-            response_parts.append({"functionResponse": {"name": name, "response": {"result": result}}})
+            fr: dict[str, Any] = {"name": name, "response": {"result": result}}
+            if call.get("id"):
+                fr["id"] = call["id"]
+            response_parts.append({"functionResponse": fr})
         return response_parts
 
     # ---- deterministic fallback router -----------------------------------
@@ -498,11 +499,40 @@ class AIAssistantService:
             record("get_traffic_and_region_stats", art, sum_txt, _format_traffic_region_answer(data))
 
         if not has_domain_intent and not _is_out_of_scope(q) and _has_any(
-            q, ("dataset", "overview", "summary", "kpi", "how many", "total", "duplicate", "imbalance", "split", "conversion rate", "average")
+            q,
+            (
+                "dataset",
+                "overview",
+                "summary",
+                "kpi",
+                "how many",
+                "total",
+                "duplicate",
+                "imbalance",
+                "split",
+                "conversion rate",
+                "average",
+                "project",
+                "data",
+                "explain",
+                "about",
+                "shopsense",
+            ),
         ):
             has_domain_intent = True
             data, art, sum_txt = self.get_dataset_overview()
             record("get_dataset_overview", art, sum_txt, _format_overview_answer(data))
+
+        if not has_domain_intent and not _is_out_of_scope(q) and _is_greeting(q):
+            has_domain_intent = True
+            data, art, sum_txt = self.get_dataset_overview()
+            record(
+                "get_dataset_overview",
+                art,
+                sum_txt,
+                "Hi! I'm **ShopSense AI**, grounded in the UCI Online Shoppers dataset, LightGBM model metrics, and K-Means personas.\n\n"
+                + _format_overview_answer(data),
+            )
 
         if not has_domain_intent:
             return ChatResponse(
@@ -530,6 +560,11 @@ class AIAssistantService:
 
 def _has_any(text: str, keywords: tuple[str, ...]) -> bool:
     return any(kw in text for kw in keywords)
+
+
+def _is_greeting(text: str) -> bool:
+    tokens = set(re.findall(r"[a-z]+", text))
+    return bool(tokens & {"hi", "hello", "hey", "help"})
 
 
 def _detect_month_in_text(text: str) -> str | None:

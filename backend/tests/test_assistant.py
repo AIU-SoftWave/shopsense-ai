@@ -147,6 +147,19 @@ def test_chat_fallback_q5_visitor_types(client, monkeypatch):
     assert "13.93" in body["answer"]
 
 
+def test_chat_fallback_explain_data_and_project(client, monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    r = client.post(
+        "/api/chat",
+        json={"message": "explain to me this data and project"},
+    )
+    assert r.status_code == 200
+    body = r.json()
+    assert body["grounded"] is True
+    assert "eda_summary.json" in body["sources"]
+    assert "12,330" in body["answer"]
+
+
 def test_chat_out_of_scope_guardrail(client, monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     r = client.post(
@@ -163,7 +176,7 @@ def test_chat_out_of_scope_guardrail(client, monkeypatch):
 
 def test_chat_gemini_function_calling_mocked(client, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
-    monkeypatch.setenv("GEMINI_MODEL", "gemini-2.5-flash")
+    monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
     captured: list[dict] = []
     responses = [
@@ -172,7 +185,9 @@ def test_chat_gemini_function_calling_mocked(client, monkeypatch):
                 {
                     "content": {
                         "role": "model",
-                        "parts": [{"functionCall": {"name": "get_monthly_conversion", "args": {"month": "Nov"}}}],
+                        "parts": [
+                            {"functionCall": {"name": "get_monthly_conversion", "args": {"month": "Nov"}, "id": "call_1"}}
+                        ],
                     }
                 }
             ]
@@ -222,7 +237,7 @@ def test_chat_gemini_function_calling_mocked(client, monkeypatch):
     assert r.status_code == 200
     body = r.json()
     assert body["mode"] == "gemini"
-    assert body["model"] == "gemini-2.5-flash"
+    assert body["model"] == "gemini-3.5-flash-lite"
     assert body["grounded"] is True
     assert body["sources"] == ["eda_summary.json"]
     assert body["tools_used"] == ["get_monthly_conversion"]
@@ -230,6 +245,7 @@ def test_chat_gemini_function_calling_mocked(client, monkeypatch):
     assert len(captured) == 2
     assert captured[0]["headers"]["x-goog-api-key"] == "test-key-not-real"
     assert "test-key-not-real" not in captured[0]["path"]
+    assert captured[1]["body"]["contents"][-1]["parts"][0]["functionResponse"]["id"] == "call_1"
 
 
 def test_chat_gemini_http_error_falls_back_cleanly(client, monkeypatch):

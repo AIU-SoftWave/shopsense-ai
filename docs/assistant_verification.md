@@ -30,5 +30,5 @@ This document records the verified question-and-answer runs for the **ShopSense 
    ```bash
    cp .env.example .env
    ```
-2. Set `GEMINI_API_KEY` in `.env` (or export it in your shell) and optionally `GEMINI_MODEL=gemini-2.5-flash`.
+2. Set `GEMINI_API_KEY` in `.env` (or export it in your shell) and optionally `GEMINI_MODEL=gemini-3.5-flash-lite`.
 3. Confirm mode via `GET /health` → `"assistant_mode": "gemini"` (or `"fallback"` when unset).
