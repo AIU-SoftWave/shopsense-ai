@@ -77,14 +77,14 @@ function ApiStatus() {
         <SpanDot className={dot} />
         {label}
       </Badge>
-      <span role="status" aria-live="polite" className="sr-only">
+      <output aria-live="polite" className="sr-only">
         {label}
-      </span>
+      </output>
     </>
   );
 }
 
-function SpanDot({ className }: { className: string }) {
+function SpanDot({ className }: { readonly className: string }) {
   return (
     <span
       aria-hidden="true"
@@ -93,7 +93,7 @@ function SpanDot({ className }: { className: string }) {
   );
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children }: { readonly children: ReactNode }) {
   const pathname = usePathname();
 
   return (

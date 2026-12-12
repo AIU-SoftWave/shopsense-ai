@@ -4,7 +4,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "./button";
 import { Card } from "./card";
 
-export function Spinner({ className }: { className?: string }) {
+export function Spinner({ className }: { readonly className?: string }) {
   return (
     <span
       aria-hidden="true"
@@ -16,16 +16,15 @@ export function Spinner({ className }: { className?: string }) {
   );
 }
 
-export function LoadingState({ label = "Loading live data..." }: { label?: string }) {
+export function LoadingState({ label = "Loading live data..." }: { readonly label?: string }) {
   return (
-    <div
-      role="status"
+    <output
       aria-live="polite"
       className="flex items-center justify-center gap-3 rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-16 text-sm text-slate-600"
     >
       <Spinner />
       <span>{label}</span>
-    </div>
+    </output>
   );
 }
 
@@ -34,9 +33,9 @@ export function ErrorState({
   message,
   onRetry,
 }: {
-  title?: string;
-  message: string;
-  onRetry?: () => void;
+  readonly title?: string;
+  readonly message: string;
+  readonly onRetry?: () => void;
 }) {
   return (
     <div
@@ -75,10 +74,10 @@ export function EmptyState({
   icon,
   action,
 }: {
-  title: string;
-  message: ReactNode;
-  icon?: ReactNode;
-  action?: ReactNode;
+  readonly title: string;
+  readonly message: ReactNode;
+  readonly icon?: ReactNode;
+  readonly action?: ReactNode;
 }) {
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white/60 px-6 py-14 text-center">
@@ -100,9 +99,9 @@ export function EmptyState({
 export function PageSkeleton() {
   return (
     <div>
-      <p role="status" aria-live="polite" className="sr-only">
+      <output aria-live="polite" className="sr-only">
         Loading live data...
-      </p>
+      </output>
       <div className="space-y-6" aria-hidden="true">
         <div className="space-y-3">
           <div className="h-4 w-32 animate-pulse rounded bg-slate-200" />
@@ -111,7 +110,7 @@ export function PageSkeleton() {
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <Card key={index} className="h-32 animate-pulse bg-slate-100" />
+            <Card key={`session-skeleton-${index}`} className="h-32 animate-pulse bg-slate-100" />
           ))}
         </div>
         <Card className="h-80 animate-pulse bg-slate-100" />
@@ -125,9 +124,9 @@ export function InlineAlert({
   title,
   children,
 }: {
-  tone?: "danger" | "warning" | "success" | "info";
-  title?: string;
-  children: ReactNode;
+  readonly tone?: "danger" | "warning" | "success" | "info";
+  readonly title?: string;
+  readonly children: ReactNode;
 }) {
   const tones = {
     danger: "border-rose-200 bg-rose-50 text-rose-800",
@@ -136,13 +135,22 @@ export function InlineAlert({
     info: "border-sky-200 bg-sky-50 text-sky-800",
   } as const;
 
-  return (
-    <div
-      role={tone === "danger" ? "alert" : "status"}
-      className={cn("rounded-xl border px-4 py-3 text-sm", tones[tone])}
-    >
+  const content = (
+    <>
       {title ? <p className="font-semibold">{title}</p> : null}
       <div className={title ? "mt-1" : undefined}>{children}</div>
-    </div>
+    </>
+  );
+  if (tone === "danger") {
+    return (
+      <div role="alert" className={cn("rounded-xl border px-4 py-3 text-sm", tones[tone])}>
+        {content}
+      </div>
+    );
+  }
+  return (
+    <output aria-live="polite" className={cn("rounded-xl border px-4 py-3 text-sm", tones[tone])}>
+      {content}
+    </output>
   );
 }

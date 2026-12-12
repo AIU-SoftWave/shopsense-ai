@@ -24,9 +24,9 @@ export function Badge({
   tone = "neutral",
   className,
 }: {
-  children: ReactNode;
-  tone?: BadgeTone;
-  className?: string;
+  readonly children: ReactNode;
+  readonly tone?: BadgeTone;
+  readonly className?: string;
 }) {
   return (
     <span

@@ -22,7 +22,7 @@ function conversionTone(rate: number): BadgeTone {
   return "danger";
 }
 
-function PersonaCard({ profile }: { profile: ClusterProfile }) {
+function PersonaCard({ profile }: { readonly profile: ClusterProfile }) {
   const bounce = profile.feature_means.BounceRates ?? 0;
   const exit = profile.feature_means.ExitRates ?? 0;
   const duration = profile.feature_means.ProductRelated_Duration ?? 0;

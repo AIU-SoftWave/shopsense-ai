@@ -6,8 +6,8 @@ export function Card({
   children,
   className,
 }: {
-  children?: ReactNode;
-  className?: string;
+  readonly children?: ReactNode;
+  readonly className?: string;
 }) {
   return (
     <div
@@ -27,10 +27,10 @@ export function CardHeader({
   action,
   className,
 }: {
-  title: ReactNode;
-  description?: ReactNode;
-  action?: ReactNode;
-  className?: string;
+  readonly title: ReactNode;
+  readonly description?: ReactNode;
+  readonly action?: ReactNode;
+  readonly className?: string;
 }) {
   return (
     <div
@@ -54,8 +54,8 @@ export function CardBody({
   children,
   className,
 }: {
-  children: ReactNode;
-  className?: string;
+  readonly children: ReactNode;
+  readonly className?: string;
 }) {
   return <div className={cn("px-5 py-5", className)}>{children}</div>;
 }

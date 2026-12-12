@@ -6,10 +6,10 @@ export function PageHeader({
   description,
   actions,
 }: {
-  eyebrow?: string;
-  title: string;
-  description?: ReactNode;
-  actions?: ReactNode;
+  readonly eyebrow?: string;
+  readonly title: string;
+  readonly description?: ReactNode;
+  readonly actions?: ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

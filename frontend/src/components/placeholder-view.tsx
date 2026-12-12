@@ -11,11 +11,11 @@ export function PlaceholderView({
   issue,
   features,
 }: {
-  eyebrow: string;
-  title: string;
-  description: string;
-  issue: string;
-  features: string[];
+  readonly eyebrow: string;
+  readonly title: string;
+  readonly description: string;
+  readonly issue: string;
+  readonly features: readonly string[];
 }) {
   return (
     <div className="space-y-6">

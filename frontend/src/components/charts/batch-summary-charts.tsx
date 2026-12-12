@@ -15,12 +15,12 @@ import {
 } from "recharts";
 
 import { CHART_COLORS, RISK_COLORS, clusterColor } from "@/lib/colors";
-import { formatInt, formatPct } from "@/lib/format";
+import { formatInt, formatPct, stripParentheticalSuffix } from "@/lib/format";
 import type { BatchSummary } from "@/lib/types";
 
 import { ChartDataTable } from "./chart-data-table";
 
-export function BatchOutcomeChart({ summary }: { summary: BatchSummary }) {
+export function BatchOutcomeChart({ summary }: { readonly summary: BatchSummary }) {
   const notBuyers = Math.max(summary.rows_scored - summary.predicted_buyers, 0);
   const data = [
     { name: "Predicted buyers", value: summary.predicted_buyers, color: CHART_COLORS.emerald },
@@ -63,6 +63,7 @@ export function BatchOutcomeChart({ summary }: { summary: BatchSummary }) {
       <ChartDataTable
         caption="Predicted buyers versus non-buyers data"
         rows={data}
+        rowKey={(row) => row.name}
         columns={[
           { header: "Outcome", cell: (row) => row.name },
           { header: "Sessions", cell: (row) => formatInt(row.value) },
@@ -72,7 +73,7 @@ export function BatchOutcomeChart({ summary }: { summary: BatchSummary }) {
   );
 }
 
-export function BatchBreakdownCharts({ summary }: { summary: BatchSummary }) {
+export function BatchBreakdownCharts({ summary }: { readonly summary: BatchSummary }) {
   const personaData = Object.entries(summary.persona_counts).map(([name, value]) => ({
     name,
     value,
@@ -99,7 +100,7 @@ export function BatchBreakdownCharts({ summary }: { summary: BatchSummary }) {
                 dataKey="name"
                 tickLine={false}
                 axisLine={false}
-                tickFormatter={(value: string) => value.replace(/\s*\([^)]*\)/, "")}
+                tickFormatter={stripParentheticalSuffix}
               />
               <YAxis tickLine={false} axisLine={false} width={36} allowDecimals={false} />
               <Tooltip
@@ -117,6 +118,7 @@ export function BatchBreakdownCharts({ summary }: { summary: BatchSummary }) {
         <ChartDataTable
           caption="Predicted persona distribution data"
           rows={personaData}
+          rowKey={(row) => row.name}
           columns={[
             { header: "Persona", cell: (row) => row.name },
             { header: "Sessions", cell: (row) => formatInt(row.value) },
@@ -151,6 +153,7 @@ export function BatchBreakdownCharts({ summary }: { summary: BatchSummary }) {
         <ChartDataTable
           caption="Predicted likelihood band distribution data"
           rows={riskData}
+          rowKey={(row) => row.name}
           columns={[
             { header: "Likelihood band", cell: (row) => row.name },
             { header: "Sessions", cell: (row) => formatInt(row.value) },

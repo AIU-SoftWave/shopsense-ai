@@ -20,11 +20,11 @@ export function StatCard({
   tone = "brand",
   icon,
 }: {
-  label: string;
-  value: ReactNode;
-  hint?: ReactNode;
-  tone?: StatTone;
-  icon?: ReactNode;
+  readonly label: string;
+  readonly value: ReactNode;
+  readonly hint?: ReactNode;
+  readonly tone?: StatTone;
+  readonly icon?: ReactNode;
 }) {
   return (
     <Card className="relative overflow-hidden p-5">

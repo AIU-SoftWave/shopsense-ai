@@ -17,7 +17,7 @@ import type { ShapDriver } from "@/lib/types";
 
 import { ChartDataTable } from "./chart-data-table";
 
-export function ShapDriverChart({ drivers }: { drivers: ShapDriver[] }) {
+export function ShapDriverChart({ drivers }: { readonly drivers: readonly ShapDriver[] }) {
   const height = Math.max(220, drivers.length * 46 + 40);
 
   return (
@@ -70,6 +70,7 @@ export function ShapDriverChart({ drivers }: { drivers: ShapDriver[] }) {
       <ChartDataTable
         caption="SHAP feature contribution data"
         rows={drivers}
+        rowKey={(row) => row.feature}
         columns={[
           { header: "Feature", cell: (row) => formatFeatureName(row.feature) },
           { header: "SHAP value", cell: (row) => formatSigned(row.shap_value, 4) },

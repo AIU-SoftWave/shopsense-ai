@@ -1,60 +1,83 @@
 export const MAX_CSV_DATA_ROWS = 5_000;
 
+interface CsvScanState {
+  recordCount: number;
+  inQuotes: boolean;
+  atFieldStart: boolean;
+  recordHasContent: boolean;
+}
+
+function consumeQuotedCharacter(
+  state: CsvScanState,
+  character: string,
+  nextCharacter: string | undefined,
+): boolean {
+  state.recordHasContent = true;
+  if (character !== '"') {
+    return false;
+  }
+  if (nextCharacter === '"') {
+    return true;
+  }
+  state.inQuotes = false;
+  return false;
+}
+
+function consumeOutsideQuoteCharacter(
+  state: CsvScanState,
+  character: string,
+  nextCharacter: string | undefined,
+): boolean {
+  if (character === '"' && state.atFieldStart) {
+    state.inQuotes = true;
+    state.atFieldStart = false;
+    state.recordHasContent = true;
+    return false;
+  }
+  if (character === ",") {
+    state.atFieldStart = true;
+    state.recordHasContent = true;
+    return false;
+  }
+  if (character === "\r" || character === "\n") {
+    if (state.recordHasContent) {
+      state.recordCount += 1;
+    }
+    state.atFieldStart = true;
+    state.recordHasContent = false;
+    return character === "\r" && nextCharacter === "\n";
+  }
+  state.atFieldStart = false;
+  state.recordHasContent = true;
+  return false;
+}
+
 export function countCsvDataRows(csv: string): number | null {
-  let recordCount = 0;
-  let inQuotes = false;
-  let atFieldStart = true;
-  let recordHasContent = false;
+  const state: CsvScanState = {
+    recordCount: 0,
+    inQuotes: false,
+    atFieldStart: true,
+    recordHasContent: false,
+  };
 
   for (let index = 0; index < csv.length; index += 1) {
     const character = csv[index];
-
-    if (inQuotes) {
-      recordHasContent = true;
-      if (character === '"') {
-        if (csv[index + 1] === '"') {
-          index += 1;
-        } else {
-          inQuotes = false;
-        }
-      }
-      continue;
+    const nextCharacter = csv[index + 1];
+    const skipNext = state.inQuotes
+      ? consumeQuotedCharacter(state, character, nextCharacter)
+      : consumeOutsideQuoteCharacter(state, character, nextCharacter);
+    if (skipNext) {
+      index += 1;
     }
-
-    if (character === '"' && atFieldStart) {
-      inQuotes = true;
-      atFieldStart = false;
-      recordHasContent = true;
-      continue;
-    }
-    if (character === ",") {
-      atFieldStart = true;
-      recordHasContent = true;
-      continue;
-    }
-    if (character === "\r" || character === "\n") {
-      if (recordHasContent) {
-        recordCount += 1;
-      }
-      if (character === "\r" && csv[index + 1] === "\n") {
-        index += 1;
-      }
-      atFieldStart = true;
-      recordHasContent = false;
-      continue;
-    }
-
-    atFieldStart = false;
-    recordHasContent = true;
   }
 
-  if (inQuotes) {
+  if (state.inQuotes) {
     return null;
   }
-  if (recordHasContent) {
-    recordCount += 1;
+  if (state.recordHasContent) {
+    state.recordCount += 1;
   }
-  return Math.max(recordCount - 1, 0);
+  return Math.max(state.recordCount - 1, 0);
 }
 
 export function getCsvDataRowsError(csv: string): string | null {

@@ -24,6 +24,16 @@ describe("escapeCsvValue", () => {
       `"'=HYPERLINK(""https://example.com"")"`,
     );
   });
+
+  it("handles tabs and carriage returns as formula prefixes", () => {
+    expect(escapeCsvValue("\tSUM(A1)")).toBe("'\tSUM(A1)");
+    expect(escapeCsvValue("\rSUM(A1)")).toBe("\"'\rSUM(A1)\"");
+  });
+
+  it("does not regress on long formula-like input", () => {
+    const value = `=${"A".repeat(100_000)}`;
+    expect(escapeCsvValue(value)).toBe(`'${value}`);
+  });
 });
 
 describe("toCsv", () => {

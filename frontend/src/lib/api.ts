@@ -51,7 +51,15 @@ export function getApiBaseUrl(): string {
       "NEXT_PUBLIC_API_URL is not configured. Set it in your environment (for example frontend/.env.local) to the FastAPI backend URL, then rebuild.",
     );
   }
-  return raw.replace(/\/+$/, "");
+  return normalizeApiBaseUrl(raw);
+}
+
+export function normalizeApiBaseUrl(raw: string): string {
+  let normalized = raw;
+  while (normalized.endsWith("/")) {
+    normalized = normalized.slice(0, -1);
+  }
+  return normalized;
 }
 
 async function readBody(response: Response): Promise<unknown> {

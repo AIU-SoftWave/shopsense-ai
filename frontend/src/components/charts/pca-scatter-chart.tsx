@@ -17,7 +17,38 @@ import type { PcaInfo, PcaPoint } from "@/lib/types";
 
 import { ChartDataTable } from "./chart-data-table";
 
-export function PcaScatterChart({ pca }: { pca: PcaInfo }) {
+interface PcaTooltipPayload {
+  readonly payload: PcaPoint;
+}
+
+function PcaTooltip({
+  active,
+  payload,
+}: {
+  readonly active?: boolean;
+  readonly payload?: readonly PcaTooltipPayload[];
+}) {
+  if (!active || !payload?.length) {
+    return null;
+  }
+  const point = payload[0]?.payload;
+  if (!point) {
+    return null;
+  }
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-md">
+      <p className="font-semibold text-slate-900">{point.persona}</p>
+      <p className="mt-1 text-slate-600">
+        PC1 {point.pc1.toFixed(3)} · PC2 {point.pc2.toFixed(3)}
+      </p>
+      <p className="text-slate-600">
+        {point.revenue === 1 ? "Converted session" : "Non-converting session"}
+      </p>
+    </div>
+  );
+}
+
+export function PcaScatterChart({ pca }: { readonly pca: PcaInfo }) {
   const byCluster = new Map<number, { persona: string; points: PcaPoint[] }>();
   for (const point of pca.sample_points) {
     const entry = byCluster.get(point.cluster_id);
@@ -94,23 +125,11 @@ export function PcaScatterChart({ pca }: { pca: PcaInfo }) {
             <Tooltip
               cursor={{ strokeDasharray: "3 3" }}
               content={({ active, payload }) => {
-                if (!active || !payload?.length) {
-                  return null;
-                }
-                const point = payload[0]?.payload as PcaPoint | undefined;
-                if (!point) {
-                  return null;
-                }
                 return (
-                  <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs shadow-md">
-                    <p className="font-semibold text-slate-900">{point.persona}</p>
-                    <p className="mt-1 text-slate-600">
-                      PC1 {point.pc1.toFixed(3)} · PC2 {point.pc2.toFixed(3)}
-                    </p>
-                    <p className="text-slate-600">
-                      {point.revenue === 1 ? "Converted session" : "Non-converting session"}
-                    </p>
-                  </div>
+                  <PcaTooltip
+                    active={active}
+                    payload={payload as readonly PcaTooltipPayload[] | undefined}
+                  />
                 );
               }}
             />
@@ -131,6 +150,7 @@ export function PcaScatterChart({ pca }: { pca: PcaInfo }) {
       <ChartDataTable
         caption="PCA scatter plot summary by visitor segment"
         rows={clusterSummary}
+        rowKey={(row) => row.clusterId}
         columns={[
           { header: "Persona", cell: (row) => row.persona },
           { header: "Cluster", cell: (row) => row.clusterId },

@@ -10,7 +10,7 @@ function defaultValueFor(schema: FeatureSchema, column: string): CsvValue | unde
     return numeric.default;
   }
   const categorical = schema.categorical_features[column];
-  if (categorical) {
+  if (categorical?.dtype) {
     return categorical.default;
   }
   return undefined;

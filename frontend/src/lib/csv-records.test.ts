@@ -31,4 +31,9 @@ describe("countCsvDataRows", () => {
   it("rejects a header-only CSV before upload", () => {
     expect(getCsvDataRowsError("id,value\n")).toMatch(/at least one data row/);
   });
+
+  it("handles a malformed quoted field with a large payload without hanging", () => {
+    const malformed = `id,value\n1,"${"x".repeat(100_000)}\n`;
+    expect(countCsvDataRows(malformed)).toBeNull();
+  });
 });

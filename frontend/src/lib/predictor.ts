@@ -54,7 +54,10 @@ function validateCategoricalValue(
   if (!categorical.allowed_values.map(String).includes(raw)) {
     return { error: "Choose a valid option." };
   }
-  return { value: categorical.dtype === "int" ? Number(raw) : raw };
+  if (categorical.dtype === "int") {
+    return { value: Number(raw) };
+  }
+  return { value: raw };
 }
 
 export function buildPayload(
@@ -67,11 +70,14 @@ export function buildPayload(
   for (const column of schema.raw_input_columns) {
     const numeric = schema.numeric_features[column];
     const categorical = schema.categorical_features[column];
-    const validation = numeric
-      ? validateNumericValue(column, numeric, values[column])
-      : categorical
-        ? validateCategoricalValue(categorical, values[column])
-        : { error: "No validation schema is available for this field." };
+    let validation: FieldValidation;
+    if (numeric) {
+      validation = validateNumericValue(column, numeric, values[column]);
+    } else if (categorical) {
+      validation = validateCategoricalValue(categorical, values[column]);
+    } else {
+      validation = { error: "No validation schema is available for this field." };
+    }
 
     if ("error" in validation) {
       errors[column] = validation.error;

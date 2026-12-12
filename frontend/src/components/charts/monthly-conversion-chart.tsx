@@ -18,7 +18,7 @@ import type { GroupStat } from "@/lib/types";
 
 import { ChartDataTable } from "./chart-data-table";
 
-export function MonthlyConversionChart({ data }: { data: GroupStat[] }) {
+export function MonthlyConversionChart({ data }: { readonly data: readonly GroupStat[] }) {
   return (
     <>
       <div
@@ -82,6 +82,7 @@ export function MonthlyConversionChart({ data }: { data: GroupStat[] }) {
       <ChartDataTable
         caption="Monthly sessions and conversion rate data"
         rows={data}
+        rowKey={(row) => row.group}
         columns={[
           { header: "Month", cell: (row) => row.group },
           { header: "Sessions", cell: (row) => formatInt(row.sessions) },

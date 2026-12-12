@@ -19,7 +19,7 @@ import { ChartDataTable } from "./chart-data-table";
 
 const palette = [CHART_COLORS.indigo, CHART_COLORS.emerald, CHART_COLORS.amber, "#06b6d4"];
 
-export function VisitorTypeChart({ data }: { data: GroupStat[] }) {
+export function VisitorTypeChart({ data }: { readonly data: readonly GroupStat[] }) {
   return (
     <>
       <div
@@ -70,6 +70,7 @@ export function VisitorTypeChart({ data }: { data: GroupStat[] }) {
       <ChartDataTable
         caption="Conversion rate by visitor type data"
         rows={data}
+        rowKey={(row) => row.group}
         columns={[
           { header: "Visitor type", cell: (row) => row.group.replace(/_/g, " ") },
           { header: "Sessions", cell: (row) => formatInt(row.sessions) },

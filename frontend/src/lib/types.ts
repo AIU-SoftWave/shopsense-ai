@@ -126,7 +126,7 @@ export interface MetricsResponse {
 }
 
 export interface NumericFeatureSchema {
-  dtype: "int" | "float" | string;
+  dtype: "int" | "float";
   min: number;
   p5: number;
   median: number;
@@ -136,7 +136,7 @@ export interface NumericFeatureSchema {
 }
 
 export interface CategoricalFeatureSchema {
-  dtype: "str" | "int" | "bool" | string;
+  dtype: "str" | "int" | "bool";
   allowed_values: Array<string | number | boolean>;
   default: string | number | boolean;
 }

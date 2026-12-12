@@ -1,13 +1,13 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 
 import { getValidationIssues, predictSession, toErrorMessage } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { formatFeatureName, formatProbability, formatSigned } from "@/lib/format";
 import { buildPayload, type FormValues } from "@/lib/predictor";
 import { guidanceHint, numericLimitsFor } from "@/lib/validation";
-import type { FeatureSchema, PredictionResponse } from "@/lib/types";
+import type { FeatureSchema, PredictionResponse, ValidationIssue } from "@/lib/types";
 import { ShapDriverChart } from "./charts/shap-driver-chart";
 import { ProbabilityGauge } from "./charts/probability-gauge";
 import { Badge, riskTone } from "./ui/badge";
@@ -67,8 +67,11 @@ function buildInitialValues(schema: FeatureSchema): FormValues {
     if (!categorical) {
       continue;
     }
-    values[column] =
-      categorical.dtype === "bool" ? Boolean(categorical.default) : String(categorical.default);
+    if (categorical.dtype === "bool") {
+      values[column] = Boolean(categorical.default);
+    } else {
+      values[column] = String(categorical.default);
+    }
   }
   return values;
 }
@@ -77,7 +80,54 @@ function displayOptionLabel(value: string | number | boolean): string {
   return String(value).replace(/_/g, " ");
 }
 
-export function PredictorForm({ schema }: { schema: FeatureSchema }) {
+function numericStep(numeric: NonNullable<FeatureSchema["numeric_features"][string]>, max: number): number | "any" {
+  if (numeric.dtype === "int") {
+    return 1;
+  }
+  if (max <= 1) {
+    return 0.001;
+  }
+  return "any";
+}
+
+interface ValidationMapping {
+  readonly mapped: Record<string, string>;
+  readonly extras: readonly string[];
+}
+
+function mapPredictorValidationIssues(
+  schema: FeatureSchema,
+  issues: readonly ValidationIssue[],
+): ValidationMapping {
+  const known = new Set(schema.raw_input_columns);
+  const mapped: Record<string, string> = {};
+  const extras: string[] = [];
+  for (const issue of issues) {
+    const key = issue.loc.at(-1) ?? "";
+    if (key && known.has(key)) {
+      mapped[key] = issue.msg;
+    } else if (key) {
+      extras.push(`${key}: ${issue.msg}`);
+    } else {
+      extras.push(issue.msg);
+    }
+  }
+  return { mapped, extras };
+}
+
+function predictorSubmitAction(submitting: boolean): ReactNode {
+  if (!submitting) {
+    return "Run prediction";
+  }
+  return (
+    <>
+      <Spinner className="h-4 w-4 border-white/40 border-t-white" />
+      Scoring...
+    </>
+  );
+}
+
+export function PredictorForm({ schema }: { readonly schema: FeatureSchema }) {
   const [values, setValues] = useState<FormValues>(() => buildInitialValues(schema));
   const [result, setResult] = useState<PredictionResponse | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -121,7 +171,7 @@ export function PredictorForm({ schema }: { schema: FeatureSchema }) {
     const current = values[column];
     const value = typeof current === "string" ? current : "";
     const limits = numericLimitsFor(column, numeric);
-    const step = numeric.dtype === "int" ? 1 : limits.max <= 1 ? 0.001 : "any";
+    const step = numericStep(numeric, limits.max);
     const hint =
       [HINTS[column], guidanceHint(column, schema)].filter(Boolean).join(" ") || undefined;
     const describedBy = [hint ? `${id}-hint` : null, error ? `${id}-error` : null]
@@ -245,20 +295,10 @@ export function PredictorForm({ schema }: { schema: FeatureSchema }) {
     try {
       const prediction = await predictSession(payload);
       setResult(prediction);
-    } catch (error) {
-      const issues = getValidationIssues(error);
+    } catch (error_) {
+      const issues = getValidationIssues(error_);
       if (issues.length > 0) {
-        const known = new Set(schema.raw_input_columns);
-        const mapped: Record<string, string> = {};
-        const extras: string[] = [];
-        for (const issue of issues) {
-          const key = issue.loc[issue.loc.length - 1] ?? "";
-          if (key && known.has(key)) {
-            mapped[key] = issue.msg;
-          } else {
-            extras.push(key ? `${key}: ${issue.msg}` : issue.msg);
-          }
-        }
+        const { mapped, extras } = mapPredictorValidationIssues(schema, issues);
         setFieldErrors(mapped);
         setFormError(
           extras.length > 0
@@ -266,7 +306,7 @@ export function PredictorForm({ schema }: { schema: FeatureSchema }) {
             : "The backend rejected this session. Review the highlighted fields and try again.",
         );
       } else {
-        setFormError(toErrorMessage(error));
+        setFormError(toErrorMessage(error_));
       }
       setResult(null);
     } finally {
@@ -327,14 +367,7 @@ export function PredictorForm({ schema }: { schema: FeatureSchema }) {
 
               <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
                 <Button type="submit" disabled={submitting}>
-                  {submitting ? (
-                    <>
-                      <Spinner className="h-4 w-4 border-white/40 border-t-white" />
-                      Scoring...
-                    </>
-                  ) : (
-                    "Run prediction"
-                  )}
+                  {predictorSubmitAction(submitting)}
                 </Button>
                 <Button variant="secondary" onClick={clearResult} disabled={submitting}>
                   Clear result

@@ -1,18 +1,20 @@
-import type { ReactNode } from "react";
+import type { Key, ReactNode } from "react";
 
 export interface ChartTableColumn<T> {
-  header: string;
-  cell: (row: T) => ReactNode;
+  readonly header: string;
+  readonly cell: (row: T) => ReactNode;
 }
 
 export function ChartDataTable<T>({
   caption,
   columns,
   rows,
+  rowKey,
 }: {
-  caption: string;
-  columns: ChartTableColumn<T>[];
-  rows: T[];
+  readonly caption: string;
+  readonly columns: readonly ChartTableColumn<T>[];
+  readonly rows: readonly T[];
+  readonly rowKey: (row: T) => Key;
 }) {
   return (
     <div className="sr-only">
@@ -28,8 +30,8 @@ export function ChartDataTable<T>({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row, rowIndex) => (
-            <tr key={rowIndex}>
+          {rows.map((row) => (
+            <tr key={rowKey(row)}>
               {columns.map((column) => (
                 <td key={column.header}>{column.cell(row)}</td>
               ))}

@@ -21,9 +21,9 @@ export function ProbabilityGauge({
   threshold,
   riskBand,
 }: {
-  probability: number;
-  threshold: number;
-  riskBand: RiskBand;
+  readonly probability: number;
+  readonly threshold: number;
+  readonly riskBand: RiskBand;
 }) {
   const clamped = Math.min(1, Math.max(0, probability));
   const percent = clamped * 100;

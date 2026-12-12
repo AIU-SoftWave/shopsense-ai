@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     "Interactive analytics for e-commerce purchase prediction, visitor segments, live session scoring, and batch CSV scoring.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({ children }: { readonly children: React.ReactNode }) {
   return (
     <html
       lang="en"

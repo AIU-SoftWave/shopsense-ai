@@ -41,3 +41,24 @@ export function formatBytes(bytes: number): string {
   }
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
 }
+
+export function stripParentheticalSuffix(value: string): string {
+  const openingIndex = value.indexOf("(");
+  if (openingIndex < 0) {
+    return value;
+  }
+  const closingIndex = value.indexOf(")", openingIndex + 1);
+  if (closingIndex < 0) {
+    return value;
+  }
+
+  let suffixStart = openingIndex;
+  while (suffixStart > 0 && isWhitespace(value[suffixStart - 1])) {
+    suffixStart -= 1;
+  }
+  return `${value.slice(0, suffixStart)}${value.slice(closingIndex + 1)}`;
+}
+
+function isWhitespace(character: string): boolean {
+  return character === " " || character === "\t" || character === "\r" || character === "\n";
+}

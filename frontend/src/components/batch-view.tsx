@@ -35,6 +35,44 @@ function validateCsvFile(file: File): string | null {
   return null;
 }
 
+interface RequiredColumnsProps {
+  readonly schema: FeatureSchema | null;
+  readonly loading: boolean;
+  readonly error: string | null;
+}
+
+function RequiredColumns({ schema, loading, error }: RequiredColumnsProps) {
+  if (schema) {
+    return (
+      <div>
+        <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Required columns
+        </p>
+        <div className="flex flex-wrap gap-1.5">
+          {schema.raw_input_columns.map((column) => (
+            <Badge key={column} tone="neutral">
+              {column}
+            </Badge>
+          ))}
+        </div>
+      </div>
+    );
+  }
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2 text-xs text-slate-500">
+        <Spinner className="h-4 w-4" />
+        Loading feature schema...
+      </div>
+    );
+  }
+  return (
+    <InlineAlert tone="warning">
+      {error ?? "Feature schema unavailable; sample CSV download is disabled."}
+    </InlineAlert>
+  );
+}
+
 export function BatchView() {
   const schemaQuery = useApi<OverviewResponse>(getOverview);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -94,9 +132,9 @@ export function BatchView() {
         return;
       }
       setSelectedFile(file);
-    } catch (caught) {
+    } catch (error_) {
       if (validationId === fileValidationId.current) {
-        setFileError(`Could not read the selected CSV file: ${toErrorMessage(caught)}`);
+        setFileError(`Could not read the selected CSV file: ${toErrorMessage(error_)}`);
       }
     } finally {
       if (validationId === fileValidationId.current) {
@@ -120,8 +158,8 @@ export function BatchView() {
     try {
       const response = await predictBatch(selectedFile);
       setResult(response);
-    } catch (caught) {
-      setError(toErrorMessage(caught));
+    } catch (error_) {
+      setError(toErrorMessage(error_));
     } finally {
       setSubmitting(false);
     }
@@ -157,7 +195,10 @@ export function BatchView() {
     downloadText("shopsense-batch-scored.csv", toCsv(columns, rows), "text/csv");
   }
 
-  const previewRows = result ? result.rows.slice(0, PREVIEW_LIMIT) : [];
+  let previewRows: BatchResponse["rows"] = [];
+  if (result) {
+    previewRows = result.rows.slice(0, PREVIEW_LIMIT);
+  }
 
   return (
     <div className="space-y-6">
@@ -230,10 +271,10 @@ export function BatchView() {
             </div>
 
             {validatingFile ? (
-              <div role="status" className="flex items-center gap-2 text-sm text-slate-500">
+              <output aria-live="polite" className="flex items-center gap-2 text-sm text-slate-500">
                 <Spinner className="h-4 w-4" />
                 Checking CSV rows...
-              </div>
+              </output>
             ) : null}
 
             {selectedFile ? (
@@ -278,29 +319,11 @@ export function BatchView() {
               <li>Invalid rows are rejected individually</li>
               <li>At least one valid row is required</li>
             </ul>
-            {schema ? (
-              <div>
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  Required columns
-                </p>
-                <div className="flex flex-wrap gap-1.5">
-                  {schema.raw_input_columns.map((column) => (
-                    <Badge key={column} tone="neutral">
-                      {column}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            ) : schemaQuery.loading ? (
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Spinner className="h-4 w-4" />
-                Loading feature schema...
-              </div>
-            ) : (
-              <InlineAlert tone="warning">
-                {schemaQuery.error ?? "Feature schema unavailable; sample CSV download is disabled."}
-              </InlineAlert>
-            )}
+            <RequiredColumns
+              schema={schema}
+              loading={schemaQuery.loading}
+              error={schemaQuery.error}
+            />
           </CardBody>
         </Card>
       </div>

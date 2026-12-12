@@ -7,9 +7,9 @@ export function Table({
   minWidth = 640,
   className,
 }: {
-  children: ReactNode;
-  minWidth?: number;
-  className?: string;
+  readonly children: ReactNode;
+  readonly minWidth?: number;
+  readonly className?: string;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -23,7 +23,7 @@ export function Table({
   );
 }
 
-export function THead({ children }: { children: ReactNode }) {
+export function THead({ children }: { readonly children: ReactNode }) {
   return (
     <thead className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
       {children}
@@ -31,7 +31,7 @@ export function THead({ children }: { children: ReactNode }) {
   );
 }
 
-export function TBody({ children }: { children: ReactNode }) {
+export function TBody({ children }: { readonly children: ReactNode }) {
   return <tbody className="divide-y divide-slate-100">{children}</tbody>;
 }
 
@@ -39,8 +39,8 @@ export function Tr({
   children,
   className,
 }: {
-  children: ReactNode;
-  className?: string;
+  readonly children: ReactNode;
+  readonly className?: string;
 }) {
   return <tr className={className}>{children}</tr>;
 }
@@ -50,7 +50,7 @@ export function Th({
   className,
   scope = "col",
   ...props
-}: ThHTMLAttributes<HTMLTableCellElement> & { children: ReactNode }) {
+}: ThHTMLAttributes<HTMLTableCellElement> & { readonly children: ReactNode }) {
   return (
     <th scope={scope} className={cn("whitespace-nowrap px-4 py-3 font-semibold", className)} {...props}>
       {children}
@@ -62,8 +62,8 @@ export function Td({
   children,
   className,
 }: {
-  children: ReactNode;
-  className?: string;
+  readonly children: ReactNode;
+  readonly className?: string;
 }) {
   return <td className={cn("px-4 py-3 text-slate-700", className)}>{children}</td>;
 }
