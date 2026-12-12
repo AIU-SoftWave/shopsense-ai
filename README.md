@@ -22,6 +22,30 @@ Next.js + Tailwind + Recharts/Plotly (Vercel)
         └── Grounded Smart AI Assistant via Gemini API + Fallback (Bonus Task 1)
 ```
 
+### Quickstart
+
+Run the backend from the repository root:
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r backend/requirements.txt
+
+cd backend
+uvicorn app.main:app --reload
+```
+
+Run the dashboard in a second terminal:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+The dashboard is at `http://localhost:3000` and the API is at `http://localhost:8000`. See [`frontend/README.md`](./frontend/README.md) for scripts, routes, and deployment notes. `NEXT_PUBLIC_API_URL` is inlined at build time, so set it in `frontend/.env.local` before building for production.
+
 ---
 
 ## Project Roadmap & Milestones
