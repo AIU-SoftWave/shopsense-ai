@@ -180,22 +180,24 @@ export function WhatIfSimulator({ schema }: { readonly schema: FeatureSchema }) 
     setFieldErrors({});
   }
 
-  const changesSummary = currentPayload.payload ? (
-    currentChanges.length > 0 ? (
-      currentChanges
-        .map(
-          (change) =>
-            `${formatFeatureName(change.feature)} ${formatInputValue(change.baseline)} → ${formatInputValue(change.modified)}`,
-        )
-        .join("; ")
-    ) : (
-      "none — the modified session currently matches the baseline."
-    )
-  ) : (
-    <span className="font-medium text-amber-700">
-      Invalid input — correct the highlighted value before running analysis.
-    </span>
-  );
+  function renderChangesSummary(): ReactNode {
+    if (!currentPayload.payload) {
+      return (
+        <span className="font-medium text-amber-700">
+          Invalid input — correct the highlighted value before running analysis.
+        </span>
+      );
+    }
+    if (currentChanges.length === 0) {
+      return "none — the modified session currently matches the baseline.";
+    }
+    return currentChanges
+      .map(
+        (change) =>
+          `${formatFeatureName(change.feature)} ${formatInputValue(change.baseline)} → ${formatInputValue(change.modified)}`,
+      )
+      .join("; ");
+  }
 
   return (
     <div className="space-y-6">
@@ -238,7 +240,7 @@ export function WhatIfSimulator({ schema }: { readonly schema: FeatureSchema }) 
 
             <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">
               <span className="font-medium">Changed inputs: </span>
-              {changesSummary}
+              {renderChangesSummary()}
             </div>
 
             <div className="flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
