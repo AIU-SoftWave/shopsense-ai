@@ -4,7 +4,7 @@
 **Organization:** [AIU-SoftWave](https://github.com/AIU-SoftWave)  
 **Guided Project:** Project 6 — E-Commerce Purchase Prediction & Behavior Mining (+ Bonus Tasks 1 & 2)
 
-**Live demo:** [shopsense.asaleh.dev](https://shopsense.asaleh.dev) · **API:** [api.shopsense.asaleh.dev/health](https://api.shopsense.asaleh.dev/health) · [API docs](https://api.shopsense.asaleh.dev/docs)
+**Live demo:** [shopsense.asaleh.dev](https://shopsense.asaleh.dev) · **API:** [api.shopsense.asaleh.dev/health](https://api.shopsense.asaleh.dev/health) · [API docs](https://api.shopsense.asaleh.dev/docs) · **Report:** [ShopSense_AI_Report.pdf](./docs/ShopSense_AI_Report.pdf) ([paper version](./docs/ShopSense_AI_Paper.pdf))
 
 > The API runs on Render's free tier. If it has been idle, the first load can take 30–60 s while it wakes up; the dashboard shows a banner and retries automatically.
 
@@ -110,7 +110,7 @@ shopsense-ai/
 ├── frontend/         # Next.js + Tailwind dashboard + Dockerfile
 ├── compose.yaml      # Local Docker Compose stack (backend + frontend)
 ├── render.yaml       # Render Blueprint for the API
-└── docs/             # Final PDF report, presentation & demo links
+└── docs/             # Final report + paper PDFs; source in docs/report/ (make_figures.py, build_report.py, latex/build_latex.py)
 ```
 
 ---

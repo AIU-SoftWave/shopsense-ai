@@ -1,0 +1,603 @@
+% ShopSense AI -- conference-style paper version of the final report.
+% Build: python docs/report/latex/build_latex.py   (never edit numbers here:
+% every metric is \V{key}, generated from artifacts/*.json into build/generated.tex)
+\documentclass[10pt,a4paper,twocolumn]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{mathptmx}
+\usepackage[scaled=0.92]{helvet}
+\usepackage{courier}
+\usepackage[a4paper,top=19mm,bottom=22mm,left=16mm,right=16mm,columnsep=6mm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[table]{xcolor}
+\usepackage{enumitem}
+\usepackage[font=footnotesize,labelfont=bf,labelsep=period,skip=4pt]{caption}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\usepackage{stfloats}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage{balance}
+\usepackage[hidelinks]{hyperref}
+\usepackage[capitalise,nameinlink]{cleveref}
+
+\graphicspath{{../figures/paper/}}
+
+% ---------- artifact values: \V{key} errors if the key was not generated ----------
+\makeatletter
+\newcommand{\V}[1]{%
+  \ifcsname v@#1\endcsname\csname v@#1\endcsname
+  \else\PackageError{paper}{No generated value for key `#1'}{Rebuild with build_latex.py}\fi}
+\makeatother
+\newcommand{\authorbox}[2]{\begin{tabular}[t]{@{}c@{}}\normalsize #1\\[-1pt]\footnotesize\color{black!60} ID #2\end{tabular}}
+\input{build/generated.tex}
+
+\newcommand{\PV}{\texttt{PageValues}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+% ---------- IEEE-like section style ----------
+\renewcommand{\thesection}{\Roman{section}}
+\renewcommand{\thesubsection}{\Alph{subsection}}
+\titleformat{\section}{\centering\normalsize\scshape}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{9pt plus 2pt}{4pt}
+\titleformat{\subsection}{\normalsize\itshape}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{6pt plus 2pt}{2pt}
+\titleformat{\paragraph}[runin]{\normalsize\itshape}{}{0pt}{}[:]
+\titlespacing*{\paragraph}{0pt}{3pt}{0.5em}
+\crefname{section}{Section}{Sections}
+
+\setlist{leftmargin=1.2em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.08}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily ShopSense AI: Purchase Prediction \& Behavior Mining}
+\fancyhead[R]{\footnotesize\sffamily AIE323 Data Mining $\cdot$ AIU}
+\fancyfoot[C]{\footnotesize\sffamily \thepage\ / \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.3pt}
+\fancypagestyle{firstpage}{\fancyhf{}\renewcommand{\headrulewidth}{0pt}%
+  \fancyfoot[C]{\footnotesize\sffamily \thepage\ / \pageref{LastPage}}}
+
+\begin{document}
+
+% =================================== TITLE ===================================
+\twocolumn[{%
+\begin{center}
+{\LARGE\bfseries ShopSense AI: Leakage-Free Purchase Prediction,\\[2pt]
+Visitor Segmentation and Grounded Decision Support\\[2pt] for E-Commerce Sessions\par}
+\vspace{10pt}
+\begin{tabular}{ccc}\TeamGrid\end{tabular}\par
+\vspace{6pt}
+{\small\itshape Faculty of Computer Science \& Engineering, Alamein International University (AIU), Egypt\\
+AIE323 Data Mining $\cdot$ Guided Project 6\par}
+\vspace{3pt}
+{\small Live system: \href{https://shopsense.asaleh.dev}{\texttt{shopsense.asaleh.dev}} $\cdot$
+Code: \href{https://github.com/AIU-SoftWave/shopsense-ai}{\texttt{github.com/AIU-SoftWave/shopsense-ai}}\par}
+\vspace{10pt}
+\end{center}
+\begin{minipage}{\textwidth}
+\small
+\textbf{\textit{Abstract}---We mine the UCI Online Shoppers Purchasing Intention dataset
+(\V{raw_rows} sessions, \V{raw_cr} purchase rate) to predict whether a browsing session ends
+in a purchase, to segment visitors, and to explain both. After removing \V{dupes} exact
+duplicates and engineering \V{n_engineered} behavioral features inside a leakage-free
+scikit-learn pipeline, we compare four classifiers under three imbalance strategies
+(\V{n_cv_configs} configurations, 5-fold cross-validation). A tuned LightGBM reaches a held-out
+PR-AUC of \V{win_ap} (logistic-regression baseline: \V{base_ap}; no skill: \V{no_skill}) and, at an out-of-fold-tuned
+threshold, recalls \V{win_rec} of buyers at precision \V{win_prec}. An ablation shows that
+most of this signal is a near-checkout proxy: without \PV{} the PR-AUC falls to \V{abl_ap}
+(\V{abl_d_ap}). K-Means identifies \V{k} behavioral personas whose conversion ranges from
+\V{bounce_cr} to \V{deep_cr}, and SHAP confirms the drivers. The models are deployed as a
+FastAPI service with a Next.js dashboard, a tool-grounded Gemini assistant, and a What-If
+simulator. We derive seven evidence-based actions, state five limitations, and give a
+prioritized, measurable improvement plan.}
+
+\vspace{4pt}
+\textbf{\textit{Index Terms}---purchase prediction, imbalanced classification, LightGBM,
+K-Means, SHAP, feature ablation, data leakage, clickstream analytics.}
+\end{minipage}
+\vspace{12pt}
+}]
+\thispagestyle{firstpage}
+
+% ================================ INTRODUCTION ================================
+\section{Introduction}
+Only a small share of e-commerce sessions end in a purchase, so the commercial value of
+analytics lies in recognizing which sessions will convert, why, and what can be changed.
+We study this on the public UCI \emph{Online Shoppers Purchasing Intention} data~\cite{sakar2019,uci}
+and build an end-to-end system around it. Our contributions are:
+\begin{enumerate}
+  \item a leakage-free preprocessing and feature-engineering pipeline, with the split made
+        before any fitting and every transformer fitted inside cross-validation;
+  \item a controlled comparison of 4~model families $\times$ 3~imbalance strategies under
+        PR-AUC, the appropriate metric for this class ratio~\cite{saito2015};
+  \item a \PV{} ablation and error analysis that quantify how much of the predictive power is
+        a near-outcome proxy, and what that means for real-time use;
+  \item behavioral segmentation (K-Means) and global and local explanations (SHAP); and
+  \item a deployed application with two bonus features, a grounded LLM assistant and a
+        What-If simulator.
+\end{enumerate}
+Every number and figure in this paper is generated by \code{docs/report/latex/build\_latex.py}
+from \code{artifacts/*.json}, the raw CSV and the saved model, so rebuilding after retraining
+updates it, except for \V{n_notebook_facts} results that exist only in executed notebook output
+and are quoted by hand.
+
+% ============================ DATASET & EDA ============================
+\section{Dataset and Exploratory Analysis}\label{sec:eda}
+The dataset holds \V{raw_rows} sessions from one retailer over one year. Each session has
+17~attributes and the binary target \code{Revenue}. The ten numeric attributes are the page
+counts and durations for administrative, informational and product pages; the Google
+Analytics metrics \code{BounceRates}, \code{ExitRates} and \PV; and \code{SpecialDay},
+the proximity to a holiday. The seven categorical attributes are \code{Month},
+\code{OperatingSystems}, \code{Browser}, \code{Region}, \code{TrafficType},
+\code{VisitorType} and \code{Weekend}. There are no missing values. \V{raw_buyers} sessions
+(\V{raw_cr}) convert, a ratio of about 1\,:\,5.5, so accuracy is uninformative. We report
+PR-AUC (average precision) as the primary metric,
+\begin{equation}
+  \mathrm{AP} = \textstyle\sum_n (R_n - R_{n-1})\,P_n ,
+\end{equation}
+where $P_n$ and $R_n$ are precision and recall at the $n$-th threshold. A no-skill classifier
+scores the positive rate, \V{no_skill} on our test split. ROC-AUC, precision, recall and
+$F_1$ are secondary metrics. The rates in this section use all \V{raw_rows} raw rows.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{monthly_conversion.pdf}
+  \caption{Conversion rate by month, with session counts under each bar. Only \V{n_months}
+  months are present. May has the most traffic (\V{may_sessions} sessions) but converts at
+  \V{may_cr}; November converts best (\V{nov_cr}).}
+  \label{fig:month}
+\end{figure}
+
+\paragraph{PageValues} The feature is zero-heavy and nearly separates the classes
+(\cref{fig:pv}): sessions with $\PV=0$ convert at \V{pv0_cr}, and sessions with $\PV>0$ at
+\V{pvpos_cr}.
+
+\paragraph{Seasonality} Conversion does not track volume (\cref{fig:month}): November reaches
+\V{nov_cr}, October \V{oct_cr}, and February only \V{feb_cr}.
+
+\paragraph{Visitors and timing} New visitors convert at \V{new_cr} against \V{ret_cr} for
+returning visitors, who make up \V{ret_share} of traffic. Weekend sessions convert slightly
+better (\V{weekend_cr} vs.\ \V{weekday_cr}). Sessions close to a special day convert
+\emph{worse} (\V{sd_near_cr} over \V{sd_near_sessions} sessions, vs.\ \V{sd0_cr}), which is
+consistent with browsing ahead of a holiday rather than buying. Although \V{near_in_may} of the
+\V{near_total} near-holiday sessions fall in May, this is not just May's low rate: within May
+they convert at \V{may_near_cr} vs.\ \V{may_zero_cr}, and among returning visitors in May at
+\V{may_ret_near_cr} vs.\ \V{may_ret_zero_cr}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{pagevalues_split.pdf}
+  \caption{Share of sessions and of buyers with zero vs.\ positive \PV{}: \V{pvpos_session_share}
+  of sessions reach a valued page, but they hold \V{pvpos_buyer_share} of buyers.}
+  \label{fig:pv}
+\end{figure}
+
+% ============================ METHODOLOGY ============================
+\section{Methodology}\label{sec:method}
+
+\subsection{Cleaning, Splitting and Leakage Control}
+We removed \V{dupes} exact duplicate rows, leaving \V{dedup_rows} sessions (\V{dedup_cr}
+positive). Outliers were analyzed but kept on purpose. Long sessions and high \PV{} are
+genuine high-intent behavior, and because \PV{} has $Q_1=Q_3=0$, an IQR rule would delete every
+positive value. A stratified 80/20 split (\code{random\_state=42}) produced \V{train_rows}
+training and \V{test_rows} test sessions (\V{train_pos} and \V{test_pos} positive). The test
+set was used once, for the final evaluation.
+
+A single \code{ColumnTransformer} applies \code{RobustScaler} to the \V{n_numeric} numeric
+features and \code{OneHotEncoder(handle\_unknown="ignore")} to the seven categorical ones,
+giving \V{n_features} model columns (\V{n_numeric} numeric + \V{n_onehot} one-hot). It is
+fitted inside every cross-validation fold and only on the training split. Fitting the scaler on
+all the data would move 6 of the 16 centers. \code{TrafficType}\,=\,12 appears only in the test
+set, which a strict encoder would reject at inference time.
+
+\subsection{Feature Engineering}
+We add six row-local features (\cref{tab:fe}). Because each depends only on its own row, none
+of them can leak information across the split.
+
+\begin{table}[t]
+\caption{Engineered behavioral features.}
+\label{tab:fe}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\ttfamily}l X@{}}
+\toprule
+\normalfont\bfseries Feature & \bfseries Definition and meaning \\
+\midrule
+Total\_Pages & Admin + Info + Product pages; breadth of exploration \\
+Total\_Duration & Sum of the three durations; time invested \\
+Avg\_Product\_Time & ProductRelated\_Duration / (ProductRelated + 1); deep vs.\ shallow browsing \\
+Product\_Page\_Ratio & ProductRelated / (Total\_Pages + 1); shopping focus \\
+Bounce\_to\_Exit\_Ratio & BounceRates / (ExitRates + $10^{-5}$); left at once vs.\ considered, then left \\
+Is\_Peak\_Month & 1 if Month $\in$ \{Nov, May, Dec\}; seasonal peak flag \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Models, Imbalance Handling and Threshold Selection}
+We compare logistic regression, Random Forest~\cite{breiman2001}, XGBoost~\cite{chen2016} and
+LightGBM~\cite{ke2017}. Each is trained on the raw class distribution, with inverse-frequency
+class weights, and with SMOTE~\cite{chawla2002}. SMOTE runs inside an \code{imblearn} pipeline,
+so synthetic samples never reach a validation fold. The two strongest families were tuned with
+randomized search under 5-fold stratified cross-validation, and the winner was fixed
+\emph{before} the test set was opened. The decision threshold is the one that maximizes $F_1$
+on \emph{out-of-fold} training predictions, never on the test set.
+
+\subsection{Segmentation and Explainability}
+K-Means (k-means++ initialization~\cite{arthur2007}) is fitted on the training sessions using
+\V{n_cluster_features} behavioral features, after \code{log1p} compression and
+standardization. Labels are never used, $k$ is chosen by the silhouette score~\cite{rousseeuw1987}
+and the elbow curve, and conversion is computed only after assignment. Global and local
+explanations use TreeSHAP~\cite{lundberg2017} on the deployed LightGBM pipeline.
+
+% ============================ RESULTS ============================
+\section{Results}\label{sec:results}
+
+\subsection{Model and Imbalance Comparison}
+\Cref{tab:cv} reports mean cross-validated PR-AUC. LightGBM leads under every strategy. For
+LightGBM and Random Forest, neither weighting nor SMOTE beats the raw distribution; only
+XGBoost gains from weighting. Most gaps are within about one fold standard deviation:
+rebalancing mainly moves the operating point, which we tune explicitly. After tuning, raw
+LightGBM (\code{\V{win_params}}; CV PR-AUC \V{win_cv_ap}) beat raw Random Forest
+(\V{rf_tuned_cv_ap}).
+
+\begin{table}[t]
+\caption{Mean 5-fold CV PR-AUC $\pm$ standard deviation (training partition).}
+\label{tab:cv}
+\centering\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Model & Raw & Class-weighted & SMOTE \\
+\midrule
+\CVRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Held-Out Performance and Operating Point}
+On the \V{test_rows} held-out sessions (\V{test_buyers} buyers), the tuned LightGBM reaches
+PR-AUC \V{win_ap} and ROC-AUC \V{win_roc} (\cref{fig:roc}). The logistic-regression baseline
+scores \V{base_ap} and \V{base_roc} (no-skill PR-AUC: \V{no_skill}), so the winner gains
+\V{ap_gain} PR-AUC, a threshold-free comparison. The $F_1$ gain depends on the operating point:
+\V{f1_gain} against the baseline at its default 0.5, but \V{f1_gain_tuned} against
+class-weighted logistic regression tuned the same way ($F_1$ \V{lr_w_f1}). Lowering the threshold to \V{thr} (\cref{tab:thr}) raises recall from \V{dflt_rec} to
+\V{win_rec} at a cost of about 8 precision points. This is the right trade-off when a missed
+buyer costs more than a false alarm. At this threshold the confusion matrix is
+TN\,=\,\V{cm_tn}, FP\,=\,\V{cm_fp}, FN\,=\,\V{cm_fn}, TP\,=\,\V{cm_tp}.
+
+\begin{table}[t]
+\caption{Held-out results by operating point. OOF thresholds maximize $F_1$ on out-of-fold
+training predictions. The weighted-LR row is quoted from notebook~03, whose own fit of the
+raw baseline prints PR-AUC \V{nb_base_ap} and $F_1$ \V{nb_base_f1}; the exported artifact used
+elsewhere gives \V{base_ap} and \V{base_f1}.}
+\label{tab:thr}
+\centering\footnotesize
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Model, operating point & Thr. & Prec. & Rec. & $F_1$ \\
+\midrule
+\ThresholdRows
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{pr_roc.pdf}
+  \caption{Held-out precision--recall (left) and ROC (right) curves for the deployed LightGBM.
+  The dashed PR line is the no-skill floor (\V{no_skill}).}
+  \label{fig:roc}
+\end{figure}
+
+\subsection{Feature Selection and the PageValues Ablation}
+Permutation importance and mutual information (MI), both computed on the training partition
+only, put \PV{} far ahead of every other feature: MI \V{pv_mi} vs.\ \V{exit_mi} for the
+runner-up, \code{ExitRates}, and a permutation PR-AUC drop of \V{pv_perm_drop}. Keeping the top
+20 of the 80 columns by MI or by RFE slightly \emph{reduced} held-out PR-AUC (\V{mi20_ap} and
+\V{rfe20_ap} vs.\ \V{win_ap}), so we keep the full set. Because \PV{} is assigned to pages seen
+\emph{before a transaction}, it partly encodes the outcome. We therefore retrained the winning
+configuration without it (\cref{fig:abl}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ablation_slope.pdf}
+  \caption{\PV{} ablation on the held-out set, each model at its own OOF threshold. PR-AUC
+  falls from \V{win_ap} to \V{abl_ap} (\V{abl_d_ap}); ROC-AUC to \V{abl_roc}, $F_1$ to \V{abl_f1}.}
+  \label{fig:abl}
+\end{figure}
+
+Removing a single feature roughly halves PR-AUC (only \V{abl_ap_retained} is retained), and
+re-tuning on the reduced set recovers nothing (\V{ablation_retuned_ap}). The gap is therefore
+missing signal, not a hyperparameter mismatch. The full model is a \emph{completed-session}
+scorer. Mid-session, \PV{} is not yet known, and the behavior-only model
+(ROC-AUC \V{abl_roc}) is the honest early-warning score.
+
+\subsection{Error Analysis}
+Errors follow \PV. \V{fn_zero_pv} of the \V{cm_fn} false negatives (\V{fn_zero_pv_pct}) are
+buyers with $\PV=0$, and the model misses \V{zero_pv_buyers_missed_pct} of the
+\V{zero_pv_buyers} such buyers in the test set. \V{fp_pos_pv} of the \V{cm_fp} false positives
+(\V{fp_pos_pv_pct}) have $\PV>0$, which is the profile of cart abandonment. November alone
+accounts for \V{nov_fn} false negatives (\V{nov_fn_pct}).
+
+\subsection{Visitor Segmentation}
+Over $k=\V{sil_k_min}$--$\V{sil_k_max}$, the silhouette score peaks at $k=\V{k}$ (\V{sil}), and
+the elbow curve agrees (\cref{fig:k}). \Cref{fig:persona} shows the three personas: Deep Researchers (mean \V{deep_pages} product
+pages, \V{deep_secs}\,s on product pages) convert at \V{deep_cr}, Quick Bouncers
+(\V{bounce_pages} pages, bounce rate \V{bounce_br}) at \V{bounce_cr}, and Product Explorers
+(\V{expl_share} of sessions) at \V{expl_cr}. The
+held-out sessions are assigned with the same fitted pipeline and reproduce the training
+conversion pattern. Because \PV{} is a clustering input, the personas are
+\emph{retrospective}, and part of their conversion gap is definitional
+(\cref{sec:limits}, L5).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{persona_dots.pdf}
+  \caption{Conversion rate by persona on train (filled, area $\propto$ sessions) and test
+  (open).}
+  \label{fig:persona}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{k_selection.pdf}
+  \caption{Silhouette (left) and inertia (right) for $k=\V{sil_k_min}$--$\V{sil_k_max}$.}
+  \label{fig:k}
+\end{figure}
+
+\subsection{Explainability}
+Globally, \PV{} dominates the mean absolute SHAP value (\V{shap_pv}, \V{shap_ratio}$\times$
+the next feature), followed by month indicators and \code{ExitRates} (\cref{fig:shap}). This agrees with the ablation and with the EDA. Three engineered features
+(\code{Total\_Duration}, \code{Product\_Page\_Ratio}, \code{Total\_Pages}) enter the top 12.
+The dashboard shows the top five \emph{local} SHAP drivers for every prediction.
+
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{shap_global.pdf}
+  \caption{Mean $|$SHAP$|$ for the deployed model.}
+  \label{fig:shap}
+\end{figure}
+
+% ============================ INSIGHTS ============================
+\section{Actionable Insights}\label{sec:insights}
+Each insight below pairs evidence with an action. All are observational associations; their
+causal test is given in \cref{sec:limits}.
+\begin{enumerate}[label=\textbf{\arabic*)}]
+  \item \textbf{Optimize the path to valued pages.} Sessions that reach a page with assigned
+  value convert at \V{pvpos_cr} vs.\ \V{pv0_cr} ($\times$\V{pv_lift}) and contain
+  \V{pvpos_buyer_share} of all buyers. \emph{Action:} surface high-value and checkout-adjacent
+  pages earlier, and track the share of sessions that reach one as a leading KPI.
+  \item \textbf{Shift spend into Q4 and fix spring conversion.} November converts at
+  \V{nov_cr} and October at \V{oct_cr}, but May, the busiest month (\V{may_sessions}
+  sessions), converts at only \V{may_cr}. \emph{Action:} concentrate acquisition and inventory
+  in October--November, and in May test conversion levers such as bundles and shipping
+  thresholds rather than buying more traffic.
+  \item \textbf{Treat new visitors as high-intent.} New visitors convert at \V{new_cr} vs.\
+  \V{ret_cr} for returning visitors. \emph{Action:} offer a streamlined first-purchase flow
+  (guest checkout, welcome incentive), and use saved-cart reminders for returning browsers.
+  \item \textbf{Intervene early on Quick Bouncers.} This persona (mean bounce rate
+  \V{bounce_br}) converts at \V{bounce_cr}, while Deep Researchers convert at \V{deep_cr}.
+  \emph{Action:} fix landing-page relevance for bounce-prone traffic, and give researchers
+  comparison tools, reviews and live chat.
+  \item \textbf{Avoid eve-of-holiday promotions.} Sessions near a special day convert at
+  \V{sd_near_cr} vs.\ \V{sd0_cr}. \emph{Action:} time campaigns for the day itself, and use
+  pre-holiday traffic for wish-list capture.
+  \item \textbf{Reallocate channel spend.} Traffic type~2 combines volume and quality
+  (\V{tt2_sessions} sessions at \V{tt2_cr}), while types~13 (\V{tt13_cr}) and~3 (\V{tt3_cr})
+  under-convert. \emph{Action:} move budget towards type-2-like sources and audit the
+  targeting of types 13 and 3.
+  \item \textbf{Score in two stages.} The full model depends on \PV, which exists only late in
+  a session. \emph{Action:} use a behavior-only model (ROC-AUC \V{abl_roc}) for real-time
+  nudges, and the full model to retarget completed sessions.
+\end{enumerate}
+
+% ============================ SYSTEM ============================
+\section{Deployed System and Bonus Features}\label{sec:system}
+\Cref{fig:arch} shows the deployment. The Next.js dashboard is hosted on Vercel and the
+Dockerized FastAPI service on Render; both auto-deploy from \code{main}. Secret scanning and
+Hadolint run on every pull request; the backend and frontend test jobs and the Docker image
+build run when their paths change; SonarCloud analyzes every pull request. The Gemini key exists only as a server-side environment variable, and a CORS
+allow-list restricts which browser origins may call the API. A 1,000-row request to the live
+\code{/api/predict-batch} takes about 0.6--1.1\,s end to end.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[
+  font=\sffamily\footnotesize,
+  box/.style={draw, rounded corners=3pt, align=center, inner sep=5pt, minimum height=13mm},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, draw=black!75}]
+  \node[box, fill=black!4, minimum width=24mm] (b) {\textbf{Browser}\\ analyst / marketer};
+  \node[box, fill=blue!7, draw=blue!60!black, right=8mm of b, minimum width=40mm] (n)
+    {\textbf{Next.js dashboard}\\ Vercel $\cdot$ shopsense.asaleh.dev\\ Overview, Segments, Predictor\\ Batch CSV, What-If, Assistant};
+  \node[box, fill=green!7, draw=green!45!black, right=8mm of n, minimum width=46mm] (a)
+    {\textbf{FastAPI ML API}\\ Render $\cdot$ Docker container\\ \texttt{/api/predict}, \texttt{/api/predict-batch}\\ \texttt{/api/what-if}, \texttt{/api/chat}\\ \texttt{/api/overview}, \texttt{/api/segments}\\ \texttt{/health}\\ CORS allow-list $\cdot$ Pydantic validation};
+  \node[box, fill=orange!8, draw=orange!70!black, right=8mm of a, yshift=9mm, minimum width=27mm, minimum height=10mm] (m)
+    {\textbf{Artifacts}\\ LightGBM + K-Means\\ pipelines, JSON stats};
+  \node[box, fill=violet!7, draw=violet!70!black, right=8mm of a, yshift=-9mm, minimum width=27mm, minimum height=10mm] (g)
+    {\textbf{Gemini API}\\ function calling\\ server-side key};
+  \draw[arr] (b) -- node[above]{HTTPS} (n);
+  \draw[arr] (n) -- node[above]{JSON} (a);
+  \draw[arr] (a.east) ++(0,2mm) -- (m.west);
+  \draw[arr] (a.east) ++(0,-2mm) -- (g.west);
+  \node[anchor=north, text=black!65] at ([yshift=-2mm]current bounding box.south) {DNS: Cloudflare $\cdot$ CI: GitHub Actions + SonarCloud $\cdot$ Local: docker compose};
+\end{tikzpicture}
+\caption{Deployment architecture. The browser calls the API directly. The Gemini key never
+leaves the backend; the frontend holds only the public API URL.}
+\label{fig:arch}
+\end{figure*}
+
+\subsection{Bonus 1: Grounded Data-Mining Assistant}
+The assistant uses Gemini function calling, restricted to seven deterministic tools that read
+the exported artifacts. A post-generation gate rejects any answer that cites a number no tool
+returned, and the assistant falls back to deterministic rule-based answers when Gemini is
+unavailable. \Cref{tab:qa} summarizes three verified exchanges; it is not a transcript, and
+re-asking returns different wording. Month figures use all \V{raw_rows} raw sessions, model
+figures the test split at threshold \V{thr}, and the segment answer the test-split cluster
+means (the tool returns both splits). Answers are model output at the time of verification. An out-of-scope question
+(``average order value in USD?'') and a prompt-override attempt are both refused, with
+\code{grounded:\,false}.
+
+\begin{table}[t]
+\caption{Verified grounded assistant answers.}
+\label{tab:qa}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}p{0.32\columnwidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Question & Grounded answer \\
+\midrule
+Which month converts best, vs.\ the average? & Nov, \V{nov_cr} (\V{nov_buyers}/\V{nov_sessions}) vs.\ \V{raw_cr} overall (\V{nov_pp}\,pp, \V{nov_x}$\times$); lowest is Feb, \V{feb_cr}. \\
+\addlinespace
+Best model vs.\ the LR baseline? & LightGBM at \V{thr}: PR-AUC \V{win_ap}, $F_1$ \V{win_f1}; baseline at 0.5: \V{base_ap} and \V{base_f1} (\V{ap_gain} PR-AUC). \\
+\addlinespace
+Which segment converts most? & Deep Researchers: \V{deep_cr} train, \V{deep_test_cr} test; test means of \V{deep_test_pages} product pages and \V{deep_test_secs}\,s, low bounce, with the \PV{} disclosure. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Bonus 2: What-If Simulator}
+\code{POST /api/what-if} scores a baseline and a modified session with the production
+pipelines. It returns the change in probability, the change in persona and the shift in SHAP
+drivers (\cref{tab:whatif}). In scenario~3 the score \emph{falls}, which matches the EDA
+finding that returning visitors convert less than new ones. The simulator reports these model
+associations as they are and makes no causal claim.
+
+\begin{table}[t]
+\caption{Verified What-If scenarios ($P$ = purchase probability).}
+\label{tab:whatif}
+\centering\footnotesize
+\begin{tabularx}{\columnwidth}{@{}>{\raggedright\arraybackslash}X ccc@{}}
+\toprule
+Scenario (changes) & $P_{\text{base}}$ & $P_{\text{mod}}$ & $\Delta$ \\
+\midrule
+1. Bounce 0.15$\to$0.01, Exit 0.18$\to$0.02 (Quick Bouncer $\to$ Explorer) & 0.117 & 0.572 & +0.455 \\
+2. \PV{} 0$\to$25, product time 120\,s$\to$1500\,s & 0.007 & 0.430 & +0.423 \\
+3. New$\to$Returning, Mar$\to$Nov, weekday$\to$weekend & 0.560 & 0.497 & $-$0.063 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================ LIMITATIONS & FUTURE WORK ============================
+\section{Limitations and Future Work}\label{sec:limits}
+
+\subsection{Limitations}
+\begin{enumerate}[label=\textbf{L\arabic*.},leftmargin=2em]
+  \item \textbf{\PV{} is a near-checkout proxy.} The ablation cuts PR-AUC from \V{win_ap} to
+  \V{abl_ap} (\V{abl_d_ap}), re-tuning does not recover it, and \PV{} has the largest mean SHAP
+  value. Headline metrics therefore hold only for \emph{completed} sessions; mid-session, the
+  model reads ``not yet known'' as zero and under-scores real buyers.
+  \item \textbf{No cross-session identity.} Every row is an independent session, and
+  \code{VisitorType} is the only history signal. There are no recency, frequency or lifetime
+  features, and the same user may appear in both the training and test splits.
+  \item \textbf{No monetary or product data.} There is no cart value, price, category or
+  margin, so the model ranks \emph{probability}, not \emph{value}, and offers cannot be priced
+  against expected profit.
+  \item \textbf{Static one-year snapshot.} The data covers \V{n_months} months, with no January,
+  no April and no year field. Seasonality (Nov \V{nov_cr} vs.\ Feb \V{feb_cr}) is learned from
+  a single cycle and cannot be validated out of time, and performance will drift.
+  \item \textbf{Retrospective personas and observational insights.} Clustering uses \PV, so the
+  persona gap (\V{bounce_cr} vs.\ \V{deep_cr}) is partly definitional, and none of the insights
+  in \cref{sec:insights} is causal until it is tested.
+\end{enumerate}
+
+\subsection{Prioritized Improvement Plan}
+\Cref{tab:plan} rates five improvements by impact and feasibility. For each it gives the
+technical approach and the metric or experiment that would prove it.
+
+\begin{table*}[t]
+\caption{Impact $\times$ feasibility improvement plan (H = high, M = medium, L = low).}
+\label{tab:plan}
+\centering\footnotesize
+\begin{tabularx}{\textwidth}{@{}c >{\raggedright\arraybackslash}p{30mm} cc >{\raggedright\arraybackslash}p{33mm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{44mm}@{}}
+\toprule
+\# & Improvement & Imp. & Feas. & Why it is needed & How (technical) & Metric / experiment \\
+\midrule
+1 & \textbf{Two-stage scoring}: early-session model without \PV{} (L1) & H & H &
+The deployed model is valid only at the end of a session, but interventions must happen mid-session. &
+Promote the ablation pipeline (notebook 03b) to a second endpoint. Add early-observable features (landing page, traffic type, first-page dwell). Apply isotonic calibration on OOF predictions, and route by \PV{} availability. &
+Offline: PR-AUC $>$ \V{abl_ap} and a lower Brier score. Online: an A/B test of nudges, with a conversion-uplift 95\% CI that excludes 0. \\
+\addlinespace
+2 & \textbf{Cost-sensitive threshold} on calibrated probabilities & M & H &
+The $F_1$-optimal threshold (\V{thr}) treats a missed buyer and a false alarm as equally costly. &
+Calibrate (Platt or isotonic), then choose the threshold that maximizes TP$\cdot$margin $-$ FP$\cdot$offer cost, and sweep the cost ratio. &
+Expected profit per 1,000 sessions vs.\ the $F_1$ threshold; reliability diagram; Brier score. \\
+\addlinespace
+3 & \textbf{Drift monitoring} and retraining (L4) & M & H &
+A one-year snapshot will drift, and silent decay misleads users of the dashboard. &
+Log scored inputs. Compute PSI weekly on the top-5 SHAP features, and retrain when PSI $>0.2$ or rolling PR-AUC drops by more than 0.05. &
+Time-ordered back-test (train on early months, test on later ones): PR-AUC with vs.\ without retraining. \\
+\addlinespace
+4 & \textbf{Value-aware model} with cart and product data (L3) & H & M &
+Ranking by probability alone ignores order value and margin. &
+Join cart value and category. Fit a hurdle model: the purchase classifier $\times$ a LightGBM regressor of basket value. &
+Revenue captured in the top-10\% of sessions vs.\ ranking by probability; NDCG@$k$ by revenue. \\
+\addlinespace
+5 & \textbf{User-level sequence model} (L2) & H & L &
+Intent builds across visits, but sessions are treated as independent. &
+Add a consented first-party user ID. Build RFM features and a GRU over page-event sequences, validated with \code{GroupKFold} by user. &
+PR-AUC uplift under user-grouped CV, with a paired-bootstrap 95\% CI. \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\paragraph{Decision rules} Improvement~2 picks the threshold that maximizes expected profit,
+with margin $m$ per converted buyer and offer cost $c$ per targeted session; improvement~3
+measures drift with the population stability index over $B$ bins, with expected (training)
+shares $e_i$ and live shares $a_i$; improvement~4 ranks sessions by expected revenue:
+\begin{gather}
+  t^{*} = \arg\max_t \bigl[\mathrm{TP}(t)\,m - \mathrm{FP}(t)\,c\bigr], \\
+  \mathrm{PSI} = \textstyle\sum_{i=1}^{B} (a_i - e_i)\ln(a_i/e_i), \\
+  \mathrm{E}[\text{revenue}\mid x] = P(\text{buy}\mid x)\times \mathrm{E}[\text{basket}\mid x,\text{buy}].
+\end{gather}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{plan_matrix.pdf}
+  \caption{The five improvements by impact and feasibility. Only improvement~1 is both
+  high-impact and buildable with existing data and code.}
+  \label{fig:plan}
+\end{figure}
+
+\paragraph{Highest impact-to-effort} Improvement~1 offers the best ratio. It fixes the most
+serious limitation (L1) with code and data that already exist: the ablated pipeline is already
+trained and evaluated in notebook 03b, so it needs only an endpoint and calibration. It is
+proven in two steps. Offline, the calibrated early model must beat the \V{abl_ap} PR-AUC
+ablation baseline with a lower Brier score. Online, a session-randomized two-arm A/B test
+(nudges driven by the early score vs.\ no nudge) must show a significant conversion uplift.
+That uplift would also be the first causal test of the insights in \cref{sec:insights} (L5).
+
+% ============================ CONCLUSION ============================
+\section{Conclusion}
+A leakage-free LightGBM pipeline predicts session purchases with a held-out PR-AUC of
+\V{win_ap}, well above a linear baseline, and the deployed system makes its predictions,
+segments and explanations usable by non-specialists. The ablation is the central finding:
+most of the predictive signal is a near-outcome proxy. That finding defines both the honest
+scope of the current model and the highest-value next step, a calibrated two-stage model
+validated by controlled experiment.
+
+\begin{thebibliography}{10}
+\footnotesize
+\setlength{\itemsep}{1pt}
+\bibitem{sakar2019} C.~O. Sakar, S.~O. Polat, M.~Katircioglu, and Y.~Kastro, ``Real-time prediction of online shoppers' purchasing intention using multilayer perceptron and LSTM recurrent neural networks,'' \emph{Neural Computing and Applications}, vol.~31, pp.~6893--6908, 2019.
+\bibitem{uci} UCI Machine Learning Repository, ``Online Shoppers Purchasing Intention Dataset,'' 2018.
+\bibitem{saito2015} T.~Saito and M.~Rehmsmeier, ``The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets,'' \emph{PLoS ONE}, vol.~10, no.~3, e0118432, 2015.
+\bibitem{breiman2001} L.~Breiman, ``Random forests,'' \emph{Machine Learning}, vol.~45, no.~1, pp.~5--32, 2001.
+\bibitem{chen2016} T.~Chen and C.~Guestrin, ``XGBoost: A scalable tree boosting system,'' in \emph{Proc. ACM SIGKDD}, 2016, pp.~785--794.
+\bibitem{ke2017} G.~Ke \emph{et al.}, ``LightGBM: A highly efficient gradient boosting decision tree,'' in \emph{Advances in Neural Information Processing Systems}, 2017.
+\bibitem{chawla2002} N.~V. Chawla, K.~W. Bowyer, L.~O. Hall, and W.~P. Kegelmeyer, ``SMOTE: Synthetic minority over-sampling technique,'' \emph{J. Artificial Intelligence Research}, vol.~16, pp.~321--357, 2002.
+\bibitem{arthur2007} D.~Arthur and S.~Vassilvitskii, ``k-means++: The advantages of careful seeding,'' in \emph{Proc. ACM-SIAM SODA}, 2007, pp.~1027--1035.
+\bibitem{rousseeuw1987} P.~J. Rousseeuw, ``Silhouettes: A graphical aid to the interpretation and validation of cluster analysis,'' \emph{J. Computational and Applied Mathematics}, vol.~20, pp.~53--65, 1987.
+\bibitem{lundberg2017} S.~M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in \emph{Advances in Neural Information Processing Systems}, 2017.
+\end{thebibliography}
+
+\end{document}
