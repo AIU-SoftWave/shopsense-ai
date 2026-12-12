@@ -332,6 +332,89 @@ def test_chat_gemini_hallucinated_currency_falls_back(client, monkeypatch):
     assert "$18,900" not in body["answer"]
 
 
+@pytest.mark.parametrize(
+    ("tool_name", "hallucinated_text", "prompt"),
+    [
+        ("get_dataset_overview", "The dataset has 12 raw input features.", "Give me a dataset overview"),
+        ("get_dataset_overview", "Only 5 buyers converted.", "Give me a dataset overview"),
+        ("get_monthly_conversion", "The data covers 7 months of the year.", "Which month converts best?"),
+        ("get_cluster_summary", "The data splits into 4 personas.", "Describe the K-Means clusters"),
+        ("get_model_comparison", "We ran 8 cross-validation folds.", "Compare the models"),
+    ],
+)
+def test_chat_gemini_small_integer_hallucinations_rejected(
+    client, monkeypatch, tool_name, hallucinated_text, prompt
+):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
+    _patch_fake_gemini(
+        monkeypatch,
+        [
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "role": "model",
+                            "parts": [{"functionCall": {"name": tool_name, "args": {}, "id": "c1"}}],
+                        }
+                    }
+                ]
+            },
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "role": "model",
+                            "parts": [{"text": hallucinated_text}],
+                        }
+                    }
+                ]
+            },
+        ],
+    )
+    r = client.post("/api/chat", json={"message": prompt})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "fallback"
+    assert body["fallback_reason"] == "unverified_model_output"
+
+
+def test_chat_gemini_structural_counts_accepted(client, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
+    _patch_fake_gemini(
+        monkeypatch,
+        [
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "role": "model",
+                            "parts": [{"functionCall": {"name": "get_dataset_overview", "args": {}, "id": "c1"}}],
+                        }
+                    }
+                ]
+            },
+            {
+                "candidates": [
+                    {
+                        "content": {
+                            "role": "model",
+                            "parts": [
+                                {"text": "The dataset has 17 features across 10 months and 3 clusters."}
+                            ],
+                        }
+                    }
+                ]
+            },
+        ],
+    )
+    r = client.post("/api/chat", json={"message": "Give me a dataset overview"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["mode"] == "gemini"
+    assert body["grounded"] is True
+    assert "17 features" in body["answer"]
+
+
 def test_chat_gemini_function_calling_mocked(client, monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "test-key-not-real")
     monkeypatch.setenv("GEMINI_MODEL", "gemini-3.5-flash-lite")

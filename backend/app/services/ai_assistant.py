@@ -99,7 +99,7 @@ SYSTEM_INSTRUCTION = (
     "3. Whenever discussing K-Means cluster conversion rates, include the retrospective caveat that "
     "PageValues is a clustering input so conversion differences are partly definitional.\n"
     "4. If the user greets you or asks what this project/dataset is, call get_dataset_overview, "
-    "give a concise friendly overview of ShopSense AI and the UCI dataset, and suggest 3 analytical questions they can ask.\n"
+    "give a concise friendly overview of ShopSense AI and the UCI dataset, and suggest a few analytical questions as bullet points.\n"
     "5. If the user asks about anything outside the UCI dataset (such as USD/dollar order values, "
     "product names/SKUs, customer demographics, or unrelated general trivia), explicitly state that "
     "the project dataset does not contain that information and do not guess."
@@ -197,7 +197,8 @@ def _collect_numbers(obj: Any, ints: set[int], floats: list[float]) -> None:
     if isinstance(obj, float):
         val = abs(obj)
         floats.append(val)
-        ints.add(round(val))
+        if val.is_integer():
+            ints.add(int(val))
         if 0.0 < val <= 1.0:
             floats.append(val * 100.0)
         return
@@ -210,7 +211,16 @@ def _collect_numbers(obj: Any, ints: set[int], floats: list[float]) -> None:
             _collect_numbers(item, ints, floats)
 
 
-_NUMBER_RE = re.compile(r"(?<![A-Za-z_])\d{1,3}(?:,\d{3})*(?:\.\d+)?(?![A-Za-z_])|\b\d+(?:\.\d+)?\b")
+_NUMBER_RE = re.compile(r"\b\d+(?:,\d{3})*(?:\.\d+)?\b")
+_ORDERED_MARKER_RE = re.compile(r"(?m)^\s*\d+[.)]\s+")
+
+
+def _is_token_grounded(raw: str, allowed_ints: set[int], allowed_floats: list[float]) -> bool:
+    if "." in raw:
+        val = float(raw)
+        tol = 0.06 if len(raw.split(".", 1)[1]) == 1 else 0.02
+        return any(abs(val - allowed) <= tol for allowed in allowed_floats)
+    return int(raw) in allowed_ints
 
 
 def _verify_grounded_answer(text: str, tool_results: list[dict[str, Any]]) -> bool:
@@ -223,21 +233,12 @@ def _verify_grounded_answer(text: str, tool_results: list[dict[str, Any]]) -> bo
     allowed_floats: list[float] = []
     _collect_numbers(tool_results, allowed_ints, allowed_floats)
 
-    for match in _NUMBER_RE.finditer(text):
+    scrubbed = _ORDERED_MARKER_RE.sub("", text)
+    for match in _NUMBER_RE.finditer(scrubbed):
         raw = match.group(0).replace(",", "")
-        if "." in raw:
-            val = float(raw)
-            tol = 0.06 if len(raw.split(".", 1)[1]) == 1 else 0.02
-            if not any(abs(val - allowed) <= tol for allowed in allowed_floats):
-                logger.warning("Gemini answer rejected on ungrounded float: %s", raw)
-                return False
-        else:
-            ival = int(raw)
-            if ival <= 20:
-                continue
-            if ival not in allowed_ints:
-                logger.warning("Gemini answer rejected on ungrounded int: %s", raw)
-                return False
+        if not _is_token_grounded(raw, allowed_ints, allowed_floats):
+            logger.warning("Gemini answer rejected on ungrounded number: %s", raw)
+            return False
     return True
 
 
@@ -267,11 +268,16 @@ class AIAssistantService:
         pv_split = eda["pagevalues_split"]
         splits = ov["metrics"]["split_sizes"]
         columns = ov["feature_schema"]["raw_input_columns"]
+        cluster_count = int(self._ml.segments()["selected_k"])
         data = {
             "dataset_kpis": kpis,
             "pagevalues_split": pv_split,
             "split_sizes": splits,
             "raw_input_columns": columns,
+            "feature_count": len(columns),
+            "month_count": len(eda["by_month"]),
+            "cluster_count": cluster_count,
+            "zero_threshold": 0,
         }
         summary = (
             f"Raw={kpis['raw_rows']} ({kpis['raw_buyers']} buyers, {kpis['raw_conversion_rate_pct']}%), "
@@ -289,6 +295,7 @@ class AIAssistantService:
         lowest = ranked[-1]
         data: dict[str, Any] = {
             "by_month_ranked": ranked,
+            "month_count": len(ranked),
             "highest_month": highest,
             "lowest_month": lowest,
             "overall_raw_conversion_rate_pct": overall,
@@ -361,6 +368,8 @@ class AIAssistantService:
             "baseline": baseline,
             "gains_at_oof_vs_baseline": gains,
             "cv_comparison": metrics["cv_comparison"],
+            "cv_fold_count": 5,
+            "cv_comparison_count": len(metrics["cv_comparison"]),
             "pagevalues_ablation": metrics["pagevalues_ablation"],
         }
         summary = (
@@ -383,8 +392,9 @@ class AIAssistantService:
 
         data = {
             "selected_k": selected_k,
+            "cluster_count": selected_k,
             "silhouette_at_selected_k": sil,
-            "selection_curve": seg["selection_curve"],
+            "evaluated_k_range": "2-8",
             "train_clusters": train_clusters,
             "test_clusters": test_clusters,
             "highest_converting_train_cluster": highest_train["persona"],
@@ -403,6 +413,8 @@ class AIAssistantService:
         ablation = metrics["pagevalues_ablation"]
         data = {
             "top_global_shap_features": features,
+            "returned_feature_count": len(features),
+            "total_ranked_shap_features": len(metrics["top_global_shap_features"]),
             "pagevalues_ablation": ablation,
         }
         top1 = features[0]
@@ -593,62 +605,71 @@ class AIAssistantService:
     def _route_fallback_intents(
         self, q: str
     ) -> tuple[list[str], list[ArtifactSource], list[str], list[ChatEvidence]]:
-        sections: list[str] = []
-        sources: list[ArtifactSource] = []
-        tools_used: list[str] = []
-        evidence: list[ChatEvidence] = []
-
-        def record(tool: str, artifact: ArtifactSource, summary: str, text: str | None) -> None:
-            if artifact not in sources:
-                sources.append(artifact)
-            if tool not in tools_used:
-                tools_used.append(tool)
-            evidence.append(ChatEvidence(artifact=artifact, tool=tool, summary=summary))
-            if text is not None:
-                sections.append(text)
+        rec = _FallbackRecorder()
 
         matched_month = _detect_month_in_text(q)
         if matched_month or _has_any(q, ("month", "season", "highest conversion", "lowest conversion", "best month", "worst month")):
             m_data, m_art, m_sum = self.get_monthly_conversion(matched_month)
             ov_data, ov_art, ov_sum = self.get_dataset_overview()
-            record("get_monthly_conversion", m_art, m_sum, _format_monthly_answer(m_data))
-            record("get_dataset_overview", ov_art, ov_sum, None)
+            rec.add("get_monthly_conversion", m_art, m_sum, _format_monthly_answer(m_data))
+            rec.add("get_dataset_overview", ov_art, ov_sum, None)
 
         if _has_model_intent(q):
             data, art, sum_txt = self.get_model_comparison()
-            record("get_model_comparison", art, sum_txt, _format_model_answer(data))
+            rec.add("get_model_comparison", art, sum_txt, _format_model_answer(data))
 
         if _has_cluster_intent(q):
             data, art, sum_txt = self.get_cluster_summary()
-            record("get_cluster_summary", art, sum_txt, _format_cluster_answer(data))
+            rec.add("get_cluster_summary", art, sum_txt, _format_cluster_answer(data))
 
         if _has_shap_intent(q):
             f_data, f_art, f_sum = self.get_top_features()
             ov_data, ov_art, ov_sum = self.get_dataset_overview()
-            record("get_top_features", f_art, f_sum, _format_features_answer(f_data, ov_data))
-            record("get_dataset_overview", ov_art, ov_sum, None)
+            rec.add("get_top_features", f_art, f_sum, _format_features_answer(f_data, ov_data))
+            rec.add("get_dataset_overview", ov_art, ov_sum, None)
 
         if _has_any(q, ("visitor", "returning", "new visitor", "weekend", "weekday", "special day", "holiday")):
             data, art, sum_txt = self.get_visitor_type_stats()
-            record("get_visitor_type_stats", art, sum_txt, _format_visitor_answer(data))
+            rec.add("get_visitor_type_stats", art, sum_txt, _format_visitor_answer(data))
 
         if _has_any(q, ("traffic", "region", "channel")):
             data, art, sum_txt = self.get_traffic_and_region_stats()
-            record("get_traffic_and_region_stats", art, sum_txt, _format_traffic_region_answer(data))
+            rec.add("get_traffic_and_region_stats", art, sum_txt, _format_traffic_region_answer(data))
 
-        if not sections and _has_overview_intent(q):
+        self._route_overview_or_greeting(q, rec)
+        return rec.sections, rec.sources, rec.tools_used, rec.evidence
+
+    def _route_overview_or_greeting(self, q: str, rec: _FallbackRecorder) -> None:
+        if rec.sections:
+            return
+        if _has_overview_intent(q):
             data, art, sum_txt = self.get_dataset_overview()
-            record("get_dataset_overview", art, sum_txt, _format_overview_answer(data))
-
-        if not sections and _is_greeting(q):
+            rec.add("get_dataset_overview", art, sum_txt, _format_overview_answer(data))
+            return
+        if _is_greeting(q):
             data, art, sum_txt = self.get_dataset_overview()
             welcome = (
                 "Hi! I'm **ShopSense AI**, grounded in the UCI Online Shoppers dataset, "
                 "LightGBM model metrics, and K-Means personas.\n\n" + _format_overview_answer(data)
             )
-            record("get_dataset_overview", art, sum_txt, welcome)
+            rec.add("get_dataset_overview", art, sum_txt, welcome)
 
-        return sections, sources, tools_used, evidence
+
+class _FallbackRecorder:
+    def __init__(self) -> None:
+        self.sections: list[str] = []
+        self.sources: list[ArtifactSource] = []
+        self.tools_used: list[str] = []
+        self.evidence: list[ChatEvidence] = []
+
+    def add(self, tool: str, artifact: ArtifactSource, summary: str, text: str | None) -> None:
+        if artifact not in self.sources:
+            self.sources.append(artifact)
+        if tool not in self.tools_used:
+            self.tools_used.append(tool)
+        self.evidence.append(ChatEvidence(artifact=artifact, tool=tool, summary=summary))
+        if text is not None:
+            self.sections.append(text)
 
 
 def _extract_parts(data: dict[str, Any]) -> list[dict[str, Any]]:
