@@ -15,13 +15,14 @@ is the authoritative artifact. Install the four families from
 docs/report/fonts/ locally for pixel-accurate PPTX rendering.
 """
 import json
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.text import PP_ALIGN
-from pptx.util import Inches, Pt
+from pptx.util import Emu, Inches, Pt
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -44,7 +45,7 @@ SANS = "Archivo"
 MONO = "IBM Plex Mono"
 
 prs = Presentation()
-prs.slide_width = Inches(13.333)
+prs.slide_width = Emu(12192000)  # 13.333 in, PowerPoint widescreen
 prs.slide_height = Inches(7.5)
 cp = prs.core_properties
 _now = datetime.now(timezone.utc).replace(tzinfo=None)
@@ -153,16 +154,16 @@ notes(s, note_text(0))
 
 # 2 · PROBLEM
 s = slide()
-header(s, 2, "Problem & motivation", "Most sessions never buy — and nobody can tell which will")
-tx(s, 0.7, 2.28, 7.6, "Most sessions never buy. ShopSense AI scores intent, segments behaviour, and explains every prediction — so attention goes to likely buyers. PageValues accrues near checkout; early scores under-read (L1).", 18, SERIF, h=1.3)
-s.shapes.add_picture(str(SHOTS / "overview_crop.png"), Inches(1.2), Inches(3.42), Inches(10.9), Inches(3.06))
-tx(s, 0.7, 6.62, 11.9, "Live app · / (overview) · shopsense.asaleh.dev", 18, MONO, MUT)
+header(s, 2, "Problem & motivation", "Most sessions never buy — and nobody can tell which will.")
+tx(s, 0.7, 2.28, 7.6, "ShopSense AI scores intent, segments behaviour, and explains every prediction — so attention goes to likely buyers. PageValues accrues near checkout; early scores under-read (L1).", 18, SERIF, h=1.3)
+s.shapes.add_picture(str(SHOTS / "overview_crop.png"), Inches(0.7), Inches(3.5), width=Inches(11.93))
+tx(s, 0.7, 5.05, 11.9, "Live app · / (overview) · shopsense.asaleh.dev", 18, MONO, MUT)
 footer(s, 2)
 notes(s, note_text(1))
 
 # 3 · DATASET & EDA chart
 s = slide()
-header(s, 3, "Dataset & EDA", "Conversion is concentrated, not uniform")
+header(s, 3, "Dataset & EDA", "Conversion is concentrated, not uniform.")
 tx(s, 0.7, 2.1, 7.6, "Conversion concentrates in November, and in sessions reaching valuable pages.", 18, SERIF, h=0.6)
 months = [("Feb", 1.63), ("Mar", 10.07), ("May", 10.85), ("June", 10.07), ("Jul", 15.28),
           ("Aug", 17.55), ("Sep", 19.20), ("Oct", 20.95), ("Nov", 25.35), ("Dec", 12.51)]
@@ -174,15 +175,15 @@ for i, (m, v) in enumerate(months):
     tx(s, x - 0.2, base_y - h - 0.42, 1.15, f"{v:.2f}", 18, MONO, INK, align=PP_ALIGN.CENTER)
     tx(s, x - 0.2, base_y + 0.12, 1.15, m, 18, SANS, MUT, align=PP_ALIGN.CENTER)
 hline(s, 0.7, base_y, 11.93, INK, 1.5)
-tx(s, 0.7, 6.45, 7.6, "Conversion rate (%) by month — brick bar = November peak. Overall conversion: 15.47% raw. PageValues > 0: 56.34% convert; = 0: 3.85%.", 18, SANS, MUT, h=0.9)
+tx(s, 0.7, 6.45, 7.0, "Monthly conversion (%); November in brick; overall 15.47%. PageValues\u00a0>\u00a00 converts at 56.34%, PageValues\u00a0=\u00a00 at\u00a03.85%.", 18, SANS, MUT, h=0.9)
 footer(s, 3)
 notes(s, note_text(2))
 
 # 4 · PREPARATION
 s = slide()
-header(s, 4, "Preparation & leakage prevention", "The pipeline is split first, and every preprocessing statistic is fitted on training folds only.")
+header(s, 4, "Preparation & leakage prevention", "The data is split first, and preprocessing is fitted on training folds only.")
 tx(s, 0.7, 2.35, 7.6, "The test set is scored once, at the end. Zero missing values; outliers retained via RobustScaler.", 18, SERIF, h=1.0)
-steps = [("1 · Deduplicate", "125 duplicates removed\n12,330 to 12,205"),
+steps = [("1 · Dedupe", "125 duplicates removed\n12,330 to 12,205"),
          ("2 · Split", "Stratified 80/20, seed 42\n9,764 / 2,441 sessions"),
          ("3 · Engineer", "6 features from raw counts, durations, month"),
          ("4 · Fit prep", "RobustScaler + one-hot, fitted on train folds"),
@@ -198,8 +199,8 @@ notes(s, note_text(3))
 
 # 5 · ABLATION
 s = slide()
-header(s, 5, "Features & PageValues ablation", "PageValues carries the model")
-tx(s, 0.7, 2.1, 7.6, "Removing PageValues drops held-out PR-AUC from 0.7521 to 0.3739 — measured, not assumed. It is a near-checkout proxy — disclosed as limitation L1.", 18, SERIF, h=1.0)
+header(s, 5, "Features & PageValues ablation", "PageValues carries the model.")
+tx(s, 0.7, 2.1, 7.6, "Without PageValues, held-out PR-AUC falls from 0.7521 to 0.3739. It is a near-checkout proxy, disclosed as limitation L1.", 18, SERIF, h=1.0)
 tx(s, 0.7, 3.0, 7.6, "Pine = full model · brick = without PageValues", 18, MONO, MUT)
 groups = [("PR-AUC", 0.7521, 0.3739), ("ROC-AUC", 0.9368, 0.7941), ("F1", 0.6920, 0.4565)]
 base_y = 5.9
@@ -248,14 +249,14 @@ notes(s, note_text(5))
 s = slide()
 header(s, 7, "K-Means segmentation", "K-Means finds three behavioural personas that describe completed sessions.")
 tx(s, 0.7, 2.35, 7.6, "k = 3 at the silhouette peak (0.3951). PageValues is an input — gaps are partly definitional.", 18, SERIF, h=0.6)
-rows = [("Persona (train)", "Sessions", "Conversion train / test", "Mean PageValues", "Mean prod. pages", "Mean BounceRates"),
+rows = [("Persona", "Sessions", "Conv. train / test", "PageValues", "Prod. pages", "Bounce rate"),
         ("Product Explorers (C0)", "7,226", "14.99% / 14.13%", "5.96", "26.06", "0.0096"),
         ("Deep Researchers (C1)", "1,849", "23.80% / 27.65%", "8.10", "66.76", "0.0074"),
         ("Quick Bouncers (C2)", "689", "0.44% / 0.53%", "0.00", "2.47", "0.1667")]
 tbl_shape = s.shapes.add_table(len(rows), 6, Inches(0.7), Inches(3.0), Inches(11.93), Inches(2.5))
 tbl = tbl_shape.table
 style_table(tbl)
-for ci, w in enumerate([2.9, 1.5, 1.8, 1.9, 1.85, 1.98]):
+for ci, w in enumerate([3.28, 1.43, 2.62, 1.74, 1.43, 1.43]):
     tbl.columns[ci].width = Inches(w)
 for ri, row in enumerate(rows):
     for ci, val in enumerate(row):
@@ -267,15 +268,15 @@ for ri, row in enumerate(rows):
         run.font.name = MONO if (ri == 0 or ci > 0) else SANS
         run.font.color.rgb = PINE if ri == 0 else INK
         run.font.bold = (ri == 0)
-tx(s, 0.7, 5.9, 7.6, "Source: cluster_profiles.json (train means)", 18, MONO, MUT)
+tx(s, 0.7, 5.9, 7.6, "Means are train-split · cluster_profiles.json", 18, MONO, MUT)
 footer(s, 7)
 notes(s, note_text(6))
 
 # 8 · SHAP (screenshot)
 s = slide()
-header(s, 8, "SHAP explainability", "Every score comes with its reasons")
+header(s, 8, "SHAP explainability", "Every score comes with its reasons.")
 tx(s, 0.7, 2.1, 7.6, "Global drivers rank the model; local SHAP explains each score in the app.", 18, SERIF, h=0.6)
-s.shapes.add_picture(str(SHOTS / "predict_shap_crop.png"), Inches(0.7), Inches(2.85), Inches(11.93), Inches(2.8))
+s.shapes.add_picture(str(SHOTS / "predict_shap_crop.png"), Inches(0.7), Inches(2.75), width=Inches(11.93))
 tx(s, 0.7, 6.0, 7.6, "Live app · /predict — local TreeExplainer top-5 drivers", 18, MONO, MUT)
 tx(s, 0.7, 6.5, 7.6, "metrics.json · Global |SHAP|: 1.50, 0.71", 18, MONO, MUT)
 footer(s, 8)
@@ -284,10 +285,10 @@ notes(s, note_text(7))
 # 9 · BONUS (complete-sentence title)
 s = slide()
 header(s, 9, "Bonus features", "Both bonus features run on the same saved pipelines, and neither invents a number.")
-tx(s, 0.7, 2.6, 5.6, "Smart AI Assistant (/assistant)\n7 deterministic artifact tools\nNo-tool turns refused; deterministic fallback", 18, h=2.2)
-tx(s, 7.0, 2.6, 5.6, "What-If Simulator (/what-if)\nBounce Reduction: 0.117 to 0.572 (+45.5 pp)\nHigh-Value Discovery: 0.007 to 0.430 (+42.3 pp)\nPeak-Season Returning: 0.560 to 0.497 (-6.3 pp)", 18, h=2.2)
-hline(s, 0.7, 5.3, 11.93, BRICK, 1.5)
-tx(s, 0.7, 5.5, 11.9, "What-If measures model sensitivity — learned associations, not causation.", 18, SANS, BRICK, bold=True)
+tx(s, 0.7, 2.6, 4.32, "AI Assistant (/assistant)\n7 deterministic artifact tools\nNo-tool turns refused; deterministic fallback", 18, h=2.2)
+tx(s, 5.72, 2.6, 6.91, "What-If Simulator (/what-if)\nBounce Reduction: 0.117 to 0.572 (+45.5 pp)\nHigh-Value Discovery: 0.007 to 0.430 (+42.3 pp)\nPeak-Season Returning: 0.560 to 0.497 (-6.3 pp)", 18, h=2.2)
+hline(s, 0.7, 5.3, 7.6, BRICK, 1.5)
+tx(s, 0.7, 5.5, 7.6, "What-If measures model sensitivity — learned associations, not causation.", 18, SANS, BRICK, bold=True)
 tx(s, 0.7, 6.2, 7.6, "Source: bonus + assistant verification docs", 18, MONO, MUT)
 footer(s, 9)
 notes(s, note_text(8))
@@ -345,7 +346,7 @@ for ri, row in enumerate(rows):
         run.font.size = Pt(18); run.font.name = MONO
         run.font.color.rgb = PINE if ri == 0 else INK
         run.font.bold = (ri == 0)
-tx(s, 0.7, 5.95, 7.6, "Every number traces to an artifact; every limitation is stated plainly.", 18, SERIF)
+tx(s, 0.7, 5.95, 7.6, "Every number traces to an artifact; every caveat is stated.", 18, SERIF)
 tx(s, 0.7, 6.55, 7.6, "Source: artifacts/*.json · verification docs", 18, MONO, MUT)
 footer(s, 11)
 notes(s, note_text(10))
@@ -361,5 +362,15 @@ tx(s, 0.7, 7.02, 9.0, "Data Mining (AIE323) · Alamein International University"
 tx(s, 11.2, 7.02, 1.43, "12 / 12", 18, MONO, GREY_LT, align=PP_ALIGN.RIGHT)
 notes(s, note_text(11))
 
+# python-pptx's default template labels the deck 4:3; mark it as a custom 16:9 size.
+del prs.part._element.sldSz.attrib["type"]
 prs.save(str(OUT))
+_tmp = OUT.with_suffix(".tmp")
+with zipfile.ZipFile(OUT) as zin, zipfile.ZipFile(_tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+    for item in zin.infolist():
+        data = zin.read(item.filename)
+        if item.filename == "docProps/app.xml":
+            data = data.replace(b"On-screen Show (4:3)", b"Widescreen")
+        zout.writestr(item, data)
+_tmp.replace(OUT)
 print(f"Wrote {OUT} ({OUT.stat().st_size} bytes), slides={len(prs.slides._sldIdLst)}")

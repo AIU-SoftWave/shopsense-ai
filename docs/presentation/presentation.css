@@ -29,7 +29,7 @@ body {
   position: relative;
   width: 13.333in;
   height: 7.5in;
-  padding: 0.55in 0.7in 0.85in 0.7in;
+  padding: 0.45in 0.7in 0.85in 0.7in;
   page-break-after: always;
   overflow: hidden;
 }
@@ -48,13 +48,11 @@ h1.title, h2.title {
   font-size: 40pt;
   font-weight: 600;
   line-height: 1.12;
-  margin: 0 0 0.22in 0;
+  margin: 0 0 0.16in 0;
 }
 
-.body { font-family: "Source Serif 4", serif; font-size: 18pt; line-height: 1.42; margin: 0 0 0.28in 0; max-width: 7.6in; }
+.body { font-family: "Source Serif 4", serif; font-size: 18pt; line-height: 1.42; margin: 0 0 0.2in 0; max-width: 7.6in; }
 .body .brick { color: #B5482B; font-weight: 600; }
-
-.rule { border-top: 1.5pt solid #D8D3C8; margin: 0.25in 0; }
 
 .footer {
   position: absolute;
@@ -68,11 +66,12 @@ h1.title, h2.title {
   justify-content: space-between;
 }
 
-.source { font-size: 18pt; color: #5C6169; font-family: "IBM Plex Mono", monospace; margin-top: 0.22in; max-width: 7.6in; }
+.source { font-size: 18pt; color: #5C6169; font-family: "IBM Plex Mono", monospace; margin-top: 0.16in; max-width: 7.6in; }
 
 /* Cover */
 .cover { background: #16181D; color: #FBFAF7; }
 .cover .kicker { color: #8FC1B4; }
+.cover .footer, .closing .footer { color: #B9BEC6; }
 .cover h1.title { font-size: 72pt; margin-bottom: 0.15in; }
 .cover .subtitle { font-family: "Source Serif 4", serif; font-style: italic; font-size: 26pt; margin: 0 0 0.45in 0; }
 .cover .names { font-size: 18pt; line-height: 1.6; margin: 0 0 0.4in 0; }
@@ -81,36 +80,18 @@ h1.title, h2.title {
 .cover .metric .v { font-family: "Newsreader", serif; font-size: 40pt; font-weight: 600; display: block; }
 .cover .metric .k { font-size: 18pt; color: #B9BEC6; display: block; margin-top: 0.08in; }
 
-/* Charts (CSS bars — one dominant visual per slide) */
-.chart { margin-top: 0.1in; }
-.chart .bars { display: flex; align-items: flex-end; gap: 0.32in; height: 2.55in; border-bottom: 1.5pt solid #16181D; padding: 0 0.1in; }
-.chart .col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-.chart .bar { width: 100%; background: #0F5B4E; }
-.chart .bar.peak { background: #B5482B; }
-.chart .val { font-family: "IBM Plex Mono", monospace; font-size: 18pt; margin-bottom: 0.08in; }
-.chart .labs { display: flex; gap: 0.32in; padding: 0.1in 0.1in 0; }
-.chart .labs span { flex: 1; text-align: center; font-size: 18pt; color: #5C6169; }
-.chart .cap { font-size: 18pt; color: #5C6169; margin-top: 0.18in; max-width: 7.6in; }
-
-/* Grouped ablation bars */
-.ablation { display: flex; gap: 1.1in; align-items: flex-end; height: 2.45in; border-bottom: 1.5pt solid #16181D; padding: 0 0.3in; margin-top: 0.2in; }
-.ablation .grp { display: flex; align-items: flex-end; gap: 0.18in; flex: 1; justify-content: center; height: 100%; }
-.ablation .pair { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
-.ablation .b { width: 0.85in; }
-.ablation .full { background: #0F5B4E; }
-.ablation .wo { background: #B5482B; }
-.ablation .v { font-family: "IBM Plex Mono", monospace; font-size: 18pt; margin-bottom: 0.08in; }
-.ablation-labs { display: flex; gap: 1.1in; padding: 0.12in 0.3in 0; }
-.ablation-labs span { flex: 1; text-align: center; font-size: 18pt; color: #5C6169; font-family: "IBM Plex Mono", monospace; }
+/* Captions */
+.cap { font-size: 18pt; color: #5C6169; max-width: 7in; }
 
 /* Tables */
 table { border-collapse: collapse; width: 100%; margin-top: 0.15in; }
 th, td { font-size: 18pt; text-align: left; padding: 0.11in 0.18in; border-bottom: 1pt solid #D8D3C8; }
-th { font-family: "IBM Plex Mono", monospace; font-weight: 500; color: #0F5B4E; border-bottom: 1.5pt solid #16181D; }
+th { vertical-align: bottom; font-family: "IBM Plex Mono", monospace; font-weight: 500; color: #0F5B4E; border-bottom: 1.5pt solid #16181D; }
 td.num { font-family: "IBM Plex Mono", monospace; }
 tr.total td { border-top: 1.5pt solid #16181D; font-weight: 600; }
 table.compact { table-layout: fixed; }
 table.compact th, table.compact td { padding: 0.04in 0.18in; }
+table.personas th, table.personas td { padding-left: 0.1in; padding-right: 0.1in; }
 
 /* Pipeline flow (hairline boxes with arrows) */
 .flow { display: flex; align-items: stretch; gap: 0.22in; margin-top: 0.2in; }
@@ -120,31 +101,30 @@ table.compact th, table.compact td { padding: 0.04in 0.18in; }
 .flow .arrow { align-self: center; width: 0; height: 0; border-top: 6pt solid transparent; border-bottom: 6pt solid transparent; border-left: 10pt solid #5C6169; }
 
 /* Screenshots */
-.shot { border: 1pt solid #D8D3C8; width: 100%; display: block; }
-.shot-wrap { height: 1.85in; overflow: hidden; border: 1pt solid #D8D3C8; margin-top: 0.22in; }
-.shot-wrap img { width: 100%; display: block; }
+.shot { border: 1pt solid #D8D3C8; width: 100%; display: block; margin-top: 0.22in; }
 .shot-cap { font-size: 18pt; color: #5C6169; margin-top: 0.12in; font-family: "IBM Plex Mono", monospace; }
 
 /* Two-column hairline split */
 .split { display: flex; gap: 0.7in; margin-top: 0.2in; }
 .split > div { flex: 1; }
+.split.bonus > div:last-child { flex: 1.6; }
 .col-head { font-family: "IBM Plex Mono", monospace; font-size: 18pt; color: #0F5B4E; border-top: 3pt solid #0F5B4E; padding-top: 0.15in; margin: 0 0 0.18in 0; }
 .col-head.brick { color: #B5482B; border-top-color: #B5482B; }
 ul.tight { margin: 0; padding-left: 0.35in; }
 ul.tight li { margin-bottom: 0.14in; }
 
-.disclaimer { border-top: 1.5pt solid #B5482B; color: #B5482B; font-weight: 600; padding-top: 0.18in; margin-top: 0.3in; }
+.disclaimer { border-top: 1.5pt solid #B5482B; color: #B5482B; font-weight: 600; padding-top: 0.18in; margin-top: 0.3in; max-width: 7.6in; }
 
 /* Limits list */
 .limits { border-top: 1pt solid #D8D3C8; }
-.limits .row { display: flex; gap: 0.4in; padding: 0.04in 0; border-bottom: 1pt solid #D8D3C8; align-items: baseline; }
+.limits .row { display: flex; gap: 0.4in; padding: 0.02in 0; border-bottom: 1pt solid #D8D3C8; align-items: baseline; }
 .limits .tag { font-family: "IBM Plex Mono", monospace; font-size: 18pt; color: #B5482B; width: 0.8in; }
 .limits .tag.pine { color: #0F5B4E; }
 
 /* Future work (slide 10, below limitations) */
 .future { margin-top: 0.08in; }
 .future .fh { font-family: "IBM Plex Mono", monospace; font-size: 18pt; color: #0F5B4E; margin: 0 0 0.04in 0; }
-.future .row { display: flex; gap: 0.4in; padding: 0.05in 0; border-bottom: 1pt solid #D8D3C8; align-items: baseline; }
+.future .row { display: flex; gap: 0.4in; padding: 0.02in 0; border-bottom: 1pt solid #D8D3C8; align-items: baseline; }
 .future .tag { font-family: "IBM Plex Mono", monospace; font-size: 18pt; color: #0F5B4E; width: 0.8in; }
 
 /* Closing */
