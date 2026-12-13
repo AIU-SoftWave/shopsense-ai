@@ -2,6 +2,8 @@
 
 Shot-by-shot companion to `docs/DEMO_SCRIPT.md`. Total target **≈4:00** (acceptable range 3:00–5:00). Record the **deployed public application** (https://shopsense.asaleh.dev) — never localhost.
 
+**Recording requirements (mandatory):** 1920×1080 capture · browser zoom ≥110% · cursor 150% · burned-in captions ≥24 pt for all six sections (`1 · Analytics Overview & Segments`, `2 · Segments Explorer`, `3 · Single Prediction & SHAP`, `4 · Batch CSV Prediction`, `5 · What-If Simulator (Bonus 2)`, `6 · Smart AI Assistant (Bonus 1)`) · Part 3 states row count + elapsed runtime aloud · Part 4 (What-If) is the largest segment. Persona figures in Shot 4 are **training-split means** (test-split equivalents: C0 14.13%, C1 27.65%, C2 0.53%).
+
 | Shot | Time | Screen / framing | Action (mouse) | Narration cue | Expected result on screen | Fallback |
 |---|---|---|---|---|---|---|
 | 1 | 0:00–0:08 | Full browser, Overview page | None (hold) | “…running live.” | KPI cards + charts from `/api/overview`; API status chip OK | If warm-up banner shows, wait silently — it auto-retries |
@@ -13,7 +15,7 @@ Shot-by-shot companion to `docs/DEMO_SCRIPT.md`. Total target **≈4:00** (accep
 | 7 | 1:18–1:35 | SHAP bars close-up (zoom browser to 110% if needed) | Trace bar order top→bottom | “PageValues is usually the strongest voice” | Signed drivers: green increases, red decreases | Narrate from slide 8 of the deck |
 | 8 | 1:35–1:45 | Batch CSV page | Click **Batch CSV** | “a thousand is a business” | Dropzone + column spec | — |
 | 9 | 1:45–2:00 | Batch page, file selected | Upload `demo_batch.csv`; click predict | “…reported individually” | Progress → results table | Re-upload; check header has no `Revenue` column |
-| 10 | 2:00–2:10 | Batch results + charts | Scroll results | “…ready to prioritise outreach” | Per-row probabilities + aggregates | — |
+| 10 | 2:00–2:10 | Batch results + charts | Scroll results; state row count (8 scored, 4 buyers) and elapsed seconds from the Score click aloud | “…ready to prioritise outreach” | Summary cards: Rows scored 8 · Predicted buyers 4 · 50.00% · 4 High / 4 Low | If cold start stalls >30 s, cut and restart the batch from a warm page |
 | 11 | 2:10–2:20 | What-If page, disclaimer visible | Click **What-If**; pause on disclaimer | “Read the warning with me” | `/what-if` with sliders + non-causation note | — |
 | 12 | 2:20–2:40 | What-If results | Click preset **Bounce Reduction** | “11.7% to 57.2% — plus 45.5 points” | Gauges 0.1167→0.5719; persona Quick Bouncers (C2) → Product Explorers (C0); delta +45.5 pp | Values are deterministic — if different, stop and re-check (see evidence file) |
 | 13 | 2:40–2:58 | What-If results | Click preset **High-Value Discovery** | “0.7% to 43%” | 0.0070→0.4295; delta +42.3 pp; persona unchanged (C0→C0) | — |
@@ -40,5 +42,5 @@ Sources: `docs/bonus_verification.md`, `docs/assistant_verification.md`; live re
 1. `curl https://api.shopsense.asaleh.dev/health` → expect `"status":"ok"`, `"models_loaded":true`.
 2. Open `/what-if` and `/assistant` once so any cold start happens off-camera.
 3. `docs/demo_batch.csv` copied to the desktop (prepared and committed: 17 raw columns, 8 rows from the dataset, valid values within schema bounds — do not edit).
-4. Close unrelated tabs/apps; disable OS notifications; set browser to 100% (110% only for Shot 7).
+4. Close unrelated tabs/apps; disable OS notifications; set browser zoom ≥110% for the whole take; cursor 150%; burned-in captions on (≥24 pt, six section labels); capture at 1920×1080.
 5. One dry run with a timer — if over 4:30, trim Shot 2 scroll and Shot 10 scroll first. **Never trim the Shot 11 disclaimer.**

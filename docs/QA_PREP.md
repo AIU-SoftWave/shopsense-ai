@@ -44,7 +44,7 @@
 
 ### Q5 — SMOTE: used or not?
 - **Question:** “Did you use SMOTE for the imbalance?”
-- **Correct answer:** SMOTE was **evaluated, not shipped**. All 12 runs (LightGBM, XGBoost, Random Forest, Logistic Regression × raw/weighted/SMOTE) were compared by CV PR-AUC; the winner is **LightGBM raw (tuned), CV PR-AUC 0.7495**. SMOTE variants scored lower (e.g. LightGBM-SMOTE 0.7347) and class weighting likewise (LightGBM-weighted 0.7411). The imbalance (~15.6% positives) is instead handled by PR-AUC selection and an F1-tuned threshold (0.298329).
+- **Correct answer:** SMOTE was **evaluated, not shipped**. All 12 runs (LightGBM, XGBoost, Random Forest, Logistic Regression × raw/weighted/SMOTE) were compared by CV PR-AUC with **default parameters** — untuned LightGBM raw scored **0.7434**. Only after that strategy comparison were the two best families tuned: **tuned** LightGBM raw reached CV PR-AUC **0.7495** (the randomised-search best score), which is a different number from the untuned 0.7434 because tuning came after strategy selection. SMOTE variants scored lower (e.g. LightGBM-SMOTE 0.7347) and class weighting likewise (LightGBM-weighted 0.7411). The imbalance (~15.6% positives) is instead handled by PR-AUC selection and an F1-tuned threshold (0.298329).
 - **Simple:** “We tried SMOTE — it made things slightly worse, so the final model doesn’t use it.”
 - **Technical:** `imblearn.SMOTE(random_state=42)` inside CV folds only (never on test); `class_weight='balanced'` / `scale_pos_weight` for weighted variants (`src/export_artifacts.py`).
 - **Source:** `artifacts/metrics.json` (`cv_comparison`); `src/export_artifacts.py:152-161`.
@@ -60,6 +60,30 @@
 - **Likely follow-up:** “Why not tune the threshold on the test set?” → That would leak; OOF thresholding is the honest version, and we report both thresholds.
 - **Avoid:** Quoting accuracy (0.8939) as the headline — a majority-class dummy already gets ~84%.
 
+#### Q6a — Why was LightGBM selected over the other three models? (standalone)
+- **Question:** “Why LightGBM over Logistic Regression, Random Forest, and XGBoost?”
+- **Correct answer:** LightGBM led under **every** imbalance strategy in the 12-run CV comparison (raw CV PR-AUC: LightGBM **0.7434** > Random Forest 0.7363 > XGBoost 0.7135 > Logistic Regression 0.6347; weighted and SMOTE rankings agree). The two best families (raw LightGBM, raw Random Forest) were then tuned; tuned LightGBM's CV PR-AUC **0.7495** beat tuned Random Forest's **0.7435**, so tuned raw LightGBM was selected **before the test set was opened** — selection used training CV only, never test performance.
+- **Simple:** “LightGBM won every round of the tournament; we picked it on training data before ever looking at the test score.”
+- **Technical:** `metrics.json:cv_comparison` (default-parameter strategy runs); `winner.cv_pr_auc = search.best_score_` (0.7495) vs notebook 03 tuned-RF best CV AP 0.7435 (`docs/report/build_report.py:NOTEBOOK_FACTS`).
+- **Source:** `artifacts/metrics.json`; `notebooks/03_modeling_and_tuning.ipynb` ("Verified results and handoff").
+- **Avoid:** “LightGBM won because its test score was best” — selection preceded test evaluation; that ordering is the point.
+
+#### Q6b — Why is the F1 comparison now like-for-like? (standalone)
+- **Question:** “Your headline F1 gain compares a tuned threshold against a 0.5 baseline — isn't that unfair?”
+- **Correct answer:** Agreed — so the report also compares **like-for-like**: class-weighted Logistic Regression evaluated at **its own OOF-tuned threshold (0.6315)** scores **F1 0.6489** (precision 0.6290, recall 0.6702), against tuned LightGBM at its own OOF threshold **F1 0.6920** — a like-for-like improvement of **+0.0431** at the operating point. The widely quoted +0.1564 (0.6920 − 0.5356) compares tuned LightGBM against the raw Logistic Regression baseline at the default 0.5 and mixes threshold choice with model choice; we report both, labelled.
+- **Simple:** “Give the baseline its best threshold too — it reaches 0.6489, and we still beat it by about four points.”
+- **Technical:** Notebook 03 chooses each model's threshold by maximising pooled F1 on out-of-fold *training* predictions, then evaluates once on the held-out set (report table, p.6: "Logistic regression, weighted, OOF-tuned*"); `f1_gain_tuned = 0.6920 − 0.6489 = +0.0431` (`docs/report/build_report.py`).
+- **Source:** `docs/ShopSense_AI_Report.pdf` p.6 threshold table; `notebooks/03_modeling_and_tuning.ipynb`; `docs/report/build_report.py:NOTEBOOK_FACTS` (`lr_w_f1`).
+- **Avoid:** Presenting +0.1564 as a pure model improvement — it includes the threshold change. Quote +0.0431 for the like-for-like claim.
+
+#### Q6c — Why is the +0.1564 F1 improvement not merely a lower-threshold artifact? (standalone)
+- **Question:** “Isn't the F1 gain just because you lowered the threshold to 0.298?”
+- **Correct answer:** No — three checks. (1) The gain exists at the **same** 0.5 threshold: LightGBM F1 **0.6667** @0.5 vs raw Logistic Regression **0.5356** @0.5 (+0.1311) and vs the like-for-like OOF-tuned baseline 0.6489. (2) PR-AUC is threshold-free and still improves: **0.7521 vs 0.6534** (+0.0987; vs LR-weighted AP 0.6643, +0.0878). (3) Lowering the threshold is a disclosed operating-point choice applying to any model (precision 0.7169→0.6340 bought recall 0.6230→0.7618); the baseline was given the identical OOF-threshold treatment in Q6b and still trails by +0.0431 F1.
+- **Simple:** “Even at the same threshold we win, and the ranking metric that ignores thresholds entirely also improves — so it isn't just threshold tuning.”
+- **Technical:** `metrics.json:winner.heldout_at_default_threshold` (F1 0.6667 @0.5) vs `baseline.heldout_at_default_threshold` (0.5356); AP is threshold-independent by construction.
+- **Source:** `artifacts/metrics.json` (`winner`, `baseline`); report p.6 threshold table.
+- **Avoid:** “The threshold doesn't matter” — it does, which is why both operating points are reported.
+
 ### Q7 — PageValues ablation study
 - **Question:** “How important is PageValues, really?”
 - **Correct answer:** Identical winner retrained without PageValues: PR-AUC **0.7521 → 0.3739 (Δ −0.3782)**, ROC-AUC 0.9368 → 0.7941, F1 0.6920 → 0.4565. PageValues is the dominant signal — and a near-checkout proxy, so headline metrics apply to completed sessions (L1).
@@ -73,7 +97,7 @@
 - **Question:** “Why cluster, why k=3, and what are the personas?”
 - **Correct answer:** K-Means on the 9 behavioural features (counts, durations, Bounce/ExitRates, PageValues), scaled; k=2…8 evaluated, silhouette peaks at **k=3 (0.3951)**. Personas (train conversion): **Product Explorers C0 — 14.99%** (7,226 sessions), **Deep Researchers C1 — 23.8%** (1,849; 66.8 product pages, 2,628 s), **Quick Bouncers C2 — 0.44%** (689; BounceRates 0.167, PageValues 0).
 - **Simple:** “Three kinds of shoppers: browsers, deep readers, and bounce-and-go.”
-- **Technical:** Personas are retrospective because PageValues is a clustering input — conversion gaps are partly definitional (artifact `retrospective_disclosure`); month/visitor/weekend are *not* clustering inputs, which is why What-If scenario 3 cannot move personas.
+- **Technical:** Personas are retrospective because PageValues is a clustering input — conversion gaps are partly definitional (artifact `retrospective_disclosure`); month/visitor/weekend are *not* clustering inputs, which is why What-If scenario 3 cannot move personas. **Train vs test means:** the slide-7 table and the demo report **train-split** means (C1 conversion 23.8%); the held-out test split gives C1 27.65% (128/463), C0 14.13%, C2 0.53% (`cluster_profiles.json:test_clusters`) — always say which split a persona figure comes from.
 - **Source:** `artifacts/cluster_profiles.json` (`selected_k`, `selection_curve`, `train/test_clusters`).
 - **Likely follow-up:** “Why not k=4?” → Silhouette 0.3565 < 0.3951 at k=3; inertia keeps falling (elbow is not the criterion used).
 - **Avoid:** Presenting personas as predictions available at session start.

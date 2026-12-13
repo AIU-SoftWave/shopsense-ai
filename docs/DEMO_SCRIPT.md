@@ -6,6 +6,14 @@
 
 > Narration is written to be spoken, not read off a document. Pause briefly at each **[beat]** so the click/result can land. All numbers below were verified against the artifacts and re-checked live on 2026-12-13 (see `docs/presentation_evidence.md`).
 
+## Recording requirements (mandatory, PR #32 review S5)
+
+- **Resolution:** 1920×1080 capture. **Browser zoom:** at least 110%. **Cursor:** 150% size, high contrast.
+- **Burned-in captions:** every section carries its caption for its whole segment, caption font **≥24 pt**, with this exact text:
+  1. `1 · Analytics Overview & Segments`  2. `2 · Segments Explorer`  3. `3 · Single Prediction & SHAP`  4. `4 · Batch CSV Prediction`  5. `5 · What-If Simulator (Bonus 2)`  6. `6 · Smart AI Assistant (Bonus 1)`
+- **Part 3 must state aloud:** the row count from the summary cards (**8 rows scored**) and the **elapsed seconds** from clicking *Score CSV* until results appear (read live — warm API ≈ a few seconds; after a cold start it can take 30–60 s, in which case cut the wait, do not narrate through it).
+- **Part 4 (What-If) is the largest segment** — do not trim it to fix overruns; trim Part 1 scrolling instead. Total must stay **3–5 minutes**. Never record localhost.
+
 ---
 
 ## Part 1 — Analytics Overview & Segments (0:00–0:50)
@@ -15,7 +23,7 @@
 | 0:00–0:08 | Landing page `/` (Overview), full screen | “This is ShopSense AI — purchase prediction and behavioural analytics for e-commerce sessions, running live.” |
 | 0:08–0:24 | Slow scroll over KPI cards + monthly conversion chart | “The public dashboard opens on the dataset itself: 12,330 sessions, about 15.5% converting, and a clear November peak at 25.35% against February’s 1.6%.” |
 | 0:24–0:35 | Click **Segments** in the left nav | “Next, behaviour — not just totals. We clustered sessions into three personas.” **[beat]** |
-| 0:35–0:50 | Click through **Product Explorers → Deep Researchers → Quick Bouncers** cards | “Product Explorers browse a lot and buy sometimes… Deep Researchers read deeply and convert most, at 23.8%… and Quick Bouncers leave almost immediately — under half a percent convert.” |
+| 0:35–0:50 | Click through **Product Explorers → Deep Researchers → Quick Bouncers** cards | “Product Explorers browse a lot and buy sometimes… Deep Researchers read deeply and convert most… and Quick Bouncers leave almost immediately. These persona figures are **training-split means** — Deep Researchers convert at 23.8% on the training split, 27.65% on the held-out test split.” |
 
 **Expected screen:** Overview KPIs/charts load from `/api/overview`; Segments page shows the three personas from `/api/segments`.
 
@@ -39,9 +47,9 @@
 |---|---|---|
 | 1:35–1:45 | Click **Batch CSV** | “One session is a demo; a thousand is a business. Batch prediction takes a CSV with the same 17 columns.” |
 | 1:45–2:00 | Upload the prepared demo CSV; click predict | “Each row is scored by the same saved pipeline — invalid rows are reported individually instead of failing the whole file.” **[beat]** |
-| 2:00–2:10 | Scroll results: per-row probabilities + aggregate charts | “And instantly you get the distribution — who is likely to buy, in bulk, ready to prioritise outreach.” |
+| 2:00–2:10 | Scroll results: per-row probabilities + aggregate charts | “Eight rows scored — four predicted buyers, a 50% predicted conversion — in about **[state the seconds you just saw]** seconds. Who is likely to buy, in bulk, ready to prioritise outreach.” |
 
-**Expected screen:** per-row results + summary charts from `POST /api/predict-batch`. Use the prepared sample **`docs/demo_batch.csv`** (committed with this package): header = the 17 raw input columns from `artifacts/feature_schema.json`, 8 rows taken from `data/online_shoppers_intention.csv` **without** the `Revenue` column. Copy it to the recording desktop before the take; do not edit its values.
+**Expected screen:** per-row results + summary charts from `POST /api/predict-batch`. Use the prepared sample **`docs/demo_batch.csv`** (verified mixed sample: 8 rows, 17 raw columns, no `Revenue`; live-tested — 8 scored, 0 rejected, 4 predicted buyers = 50.00%, 4 High / 4 Low, personas C0×4, C1×1, C2×3). Copy it to the recording desktop before the take; do not edit its values.
 
 ---
 
@@ -89,7 +97,8 @@
 
 - [ ] Open https://shopsense.asaleh.dev ≥1 minute before recording (API warm-up).
 - [ ] `docs/demo_batch.csv` copied to the desktop (prepared, 17 raw columns, no `Revenue` — do not edit).
-- [ ] Browser zoom ~100–110%, notifications off, 1280×720+ capture area.
+- [ ] Capture **1920×1080**, browser zoom **≥110%**, cursor **150%**, notifications off.
+- [ ] Burned-in captions enabled (six section labels above, ≥24 pt) and timed to each Part.
 - [ ] Rehearse Part 4 clicks once — sliders/presets fire only on click, nothing animates mid-drag.
 - [ ] If anything errors live, fall back to the pre-recorded `docs/ShopSense_AI_Presentation.pdf` slide for that number and continue.
 - [ ] Total cuts ≤ 5:00 — if Part 4 runs long, trim Part 1 scroll, not the non-causation disclaimer.

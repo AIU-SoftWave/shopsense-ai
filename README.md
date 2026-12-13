@@ -4,9 +4,11 @@
 **Organization:** [AIU-SoftWave](https://github.com/AIU-SoftWave)  
 **Guided Project:** Project 6 — E-Commerce Purchase Prediction & Behavior Mining (+ Bonus Tasks 1 & 2)
 
-**Live demo:** [shopsense.asaleh.dev](https://shopsense.asaleh.dev) · **API:** [api.shopsense.asaleh.dev/health](https://api.shopsense.asaleh.dev/health) · [API docs](https://api.shopsense.asaleh.dev/docs) · **Report:** [ShopSense_AI_Report.pdf](./docs/ShopSense_AI_Report.pdf) ([paper version](./docs/ShopSense_AI_Paper.pdf)) · **Presentation:** [ShopSense_AI_persentation.pptx](./docs/ShopSense_AI_persentation.pptx) ([PDF](./docs/ShopSense_AI_persentation.pdf)) · **Demo video:** [NEEDS VERIFICATION — add the recorded demo URL here after recording; see docs/DEMO_SCRIPT.md]
+**Live demo:** [shopsense.asaleh.dev](https://shopsense.asaleh.dev) · **API:** [api.shopsense.asaleh.dev/health](https://api.shopsense.asaleh.dev/health) · [API docs](https://api.shopsense.asaleh.dev/docs) · **Report:** [ShopSense_AI_Report.pdf](./docs/ShopSense_AI_Report.pdf) ([paper version](./docs/ShopSense_AI_Paper.pdf)) · **Presentation:** [ShopSense_AI_Presentation.pptx](./docs/ShopSense_AI_Presentation.pptx) ([PDF](./docs/ShopSense_AI_Presentation.pdf))
 
 > The API runs on Render's free tier. If it has been idle, the first load can take 30–60 s while it wakes up; the dashboard shows a banner and retries automatically.
+>
+> **Demo video:** recording pending — the script/storyboard are ready (`docs/DEMO_SCRIPT.md`); the recorded URL will be linked here once the team uploads it.
 
 ---
 
