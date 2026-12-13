@@ -8,7 +8,7 @@
 
 > The API runs on Render's free tier. If it has been idle, the first load can take 30–60 s while it wakes up; the dashboard shows a banner and retries automatically.
 >
-> **Demo video:** recording pending — the script/storyboard are ready (`docs/DEMO_SCRIPT.md`); the recorded URL will be linked here once the team uploads it.
+> **Demo video:** [`docs/presentation/demo_video.mp4`](docs/presentation/demo_video.mp4) (4:34, recorded on the live site, silent; narration in `docs/DEMO_SCRIPT.md`). How it was recorded: [`DEMO_RECORDING.md`](docs/presentation/DEMO_RECORDING.md).
 
 ---
 
