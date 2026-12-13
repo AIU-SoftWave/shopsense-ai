@@ -143,7 +143,7 @@ s = slide(INK)
 tx(s, 0.7, 0.6, 11.9, "DATA MINING · AIE323 · ALAMEIN INTERNATIONAL UNIVERSITY", 18, MONO, TEAL_LT)
 tx(s, 0.7, 1.15, 11.9, "ShopSense AI", 72, SERIF_D, PAPER, bold=True, h=1.6)
 tx(s, 0.7, 2.7, 11.9, "Intelligent e-commerce purchase prediction & behavioural analytics", 26, SERIF, PAPER, italic=True)
-tx(s, 0.7, 3.7, 11.9, "TEAM\nMohamed Hosny · Mostafa Abozead · Mohamed Hani\nAhmed Saleh · Mohamed Soliman", 18, SANS, PAPER, h=1.4)
+tx(s, 0.7, 3.7, 11.9, "TEAM\nMohamed Hosny · Mostafa Abozead · Muhammed Hany\nAhmed Saleh · Mohamed Soliman · Mostafa Elbhary", 18, SANS, PAPER, h=1.4)
 hline(s, 0.7, 5.5, 11.93, RGBColor(0x3A, 0x3F, 0x47), 1.0)
 for i, (v, k) in enumerate([("12,330", "sessions (UCI)"), ("0.7521", "held-out PR-AUC"), ("3", "K-Means personas"), ("0.1565", "no-skill PR-AUC floor")]):
     x = 0.7 + i * 2.95

@@ -1,6 +1,6 @@
 # ShopSense AI — Six-Member Q&A Preparation (Issue #14)
 
-**Rule for every answer:** name the artifact. If a number cannot be traced to `artifacts/*.json`, a notebook, or a verification doc, say so — never improvise a figure. **Verified team members (supplied by the team lead):** Mohamed Hosny · Mostafa Abozead · Mohamed Hani · Ahmed Saleh · Mohamed Soliman. Issue #14 refers to six members; only these five names were supplied — the sixth slot is left unassigned below rather than invented.
+**Rule for every answer:** name the artifact. If a number cannot be traced to `artifacts/*.json`, a notebook, or a verification doc, say so — never improvise a figure. **Team members (as on the report title page):** Mohamed Hosny · Mostafa Abozead · Muhammed Hany · Ahmed Saleh · Mohamed Soliman · Mostafa Elbhary. Mostafa Elbhary's rehearsal group is still to be assigned by the team.
 
 ---
 
@@ -148,10 +148,10 @@ Every member must be able to answer **all 12** questions. Primary groups below a
 |---|---|---|---|
 | Mohamed Hosny | Q1–Q2 (problem, EDA) | Q6, Q12 | Overview |
 | Mostafa Abozead | Q3–Q4 (prep, leakage) | Q5, Q7 | Segments |
-| Mohamed Hani | Q5–Q7 (SMOTE, PR-AUC, ablation) | Q4, Q9 | Single prediction + SHAP |
+| Muhammed Hany | Q5–Q7 (SMOTE, PR-AUC, ablation) | Q4, Q9 | Single prediction + SHAP |
 | Ahmed Saleh | Q8–Q9 (K-Means, SHAP) | Q6, Q11 | Batch CSV |
 | Mohamed Soliman | Q10–Q12 (architecture, assistant, What-If/limitations) | Q7, Q9 | Assistant + What-If |
-| *Sixth member — name not supplied* | *Unassigned — to be distributed by the team (do not invent)* | *Universal floor (below)* | *To be assigned* |
+| Mostafa Elbhary | *To be assigned by the team* | *Universal floor (below)* | *To be assigned* |
 
 **Universal floor (all members, no exceptions):** the ML pipeline end-to-end (Q3→Q6), the request path (Q10), both bonuses (Q11 grounding, Q12 non-causation), the headline metrics (PR-AUC 0.7521/F1 0.6920/threshold 0.298329), the ablation delta (−0.3782), the three personas, and the five limitations by name.
 
