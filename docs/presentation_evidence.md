@@ -1,0 +1,102 @@
+# Presentation Evidence — Issue #14 (Final Presentation, Demo & Q&A)
+
+Every number in `ShopSense_AI_Presentation.pptx/.pdf`, `DEMO_SCRIPT.md`, `DEMO_STORYBOARD.md`, and `QA_PREP.md` traces to a source below. Anything not traceable is marked **[NEEDS VERIFICATION]**.
+
+## Sources inspected
+
+| Source | Used for |
+|---|---|
+| `ppt-master-main/ppt-master-main/AGENTS.md`, `skills/ppt-master/SKILL.md`, `workflows/routing.md`, `workflows/generate-pptx.md`, `references/shared-standards-core.md`, `references/strategist.md`, `templates/design_spec_reference.md`, `templates/spec_lock_reference.md` | Mandatory presentation design/production workflow (route: Generate PPTX, Default; attribution guard passed, exit 0) |
+| `README.md` (on `main` @ `5e28f43`) | Course AIE323, AIU, live URLs, deployment topology, cold-start behaviour |
+| `artifacts/eda_summary.json` | Dataset KPIs, monthly/visitor/PageValues conversion rates |
+| `artifacts/preprocessing_summary.json` | Dedup, split, shapes, engineered features, pipeline, leakage notes |
+| `artifacts/metrics.json` | Winner/baseline metrics, CV comparison (12 runs), ablation, global SHAP, split sizes |
+| `artifacts/cluster_profiles.json` | k=3, silhouette curve, persona profiles (train/test), retrospective disclosure |
+| `artifacts/feature_schema.json` | 17 raw input columns, bounds/defaults, stored What-If presets |
+| `docs/bonus_verification.md` (PR #29) | What-If API semantics, 3 verified preset outputs, SHAP shifts |
+| `docs/assistant_verification.md` (PR #28) | Grounded Q&A table Q1–Q6, grounding architecture, verifier limitations |
+| `docs/ShopSense_AI_Report.pdf` source (`docs/report/report.html` §6) | Limitations L1–L5, prioritised future-work plan |
+| `src/preprocessing.py`, `src/export_artifacts.py` | Feature formulas, pipeline, SMOTE/weighted strategy implementation |
+| `backend/app/main.py`, `backend/app/services/ml_service.py` | Routes: `/health`, `/api/overview`, `/api/segments`, `/api/predict`, `/api/predict-batch`, `/api/what-if`, `/api/chat` |
+| `frontend/src/app/*/page.tsx` | Routes: `/`, `/segments`, `/predict`, `/batch`, `/what-if`, `/assistant` |
+| Live site `https://shopsense.asaleh.dev` + API `https://api.shopsense.asaleh.dev/health` | Deployment check (below) |
+| GitHub API: PR #28 (Assistant, merged), PR #29 (What-If, merged) | Integration prerequisite: both merged into `main` before this branch was created |
+
+## Metrics used and their sources
+
+| Metric / fact | Value | Source location |
+|---|---|---|
+| Raw / dedup rows; duplicates removed | 12,330 / 12,205; 125 | `eda_summary.json:dataset_kpis`; `preprocessing_summary.json:dataset` |
+| Raw conversion; buyers | 15.47%; 1,908 | `eda_summary.json:dataset_kpis` |
+| Missing values | 0 | `preprocessing_summary.json:dataset.missing_values` |
+| Split | 80/20, stratified, seed 42; 9,764 / 2,441 | `preprocessing_summary.json:split` |
+| Model matrix | 80 cols (16 numeric + 64 one-hot); 6 engineered features | `preprocessing_summary.json:shapes,features` |
+| Preprocessing | RobustScaler + OneHotEncoder(`ignore`), pipeline-fitted | `preprocessing_summary.json:pipeline` |
+| PageValues split conversion | 3.85% (370/9,600) vs 56.34% (1,538/2,730) | `eda_summary.json:pagevalues_split` |
+| Monthly conversion (Nov peak, Feb low) | 25.35% (760/2,998); 1.63% (3/184) | `eda_summary.json:by_month` |
+| Visitor-type conversion | New 24.91%; Returning 13.93% | `eda_summary.json:by_visitor_type` |
+| Winner | LightGBM (raw, tuned), CV PR-AUC 0.7495 | `metrics.json:winner` |
+| Held-out winner @0.298329 | PR-AUC 0.7521, ROC-AUC 0.9368, P 0.6340, R 0.7618, F1 0.6920, Acc 0.8939 | `metrics.json:winner.heldout_at_oof_threshold` |
+| Confusion @OOF | TN 1,891 FP 168 FN 91 TP 291 | `metrics.json:winner.confusion_matrix_at_oof` |
+| LR baseline @0.5 | PR-AUC 0.6534, ROC-AUC 0.8990, F1 0.5356 | `metrics.json:baseline` |
+| CV comparison (12 runs) | e.g. LightGBM-raw 0.7434, LightGBM-SMOTE 0.7347, LR-raw 0.6347 | `metrics.json:cv_comparison` |
+| PageValues ablation | PR-AUC 0.7521→0.3739 (Δ−0.3782); F1 0.6920→0.4565 (Δ−0.2355); ROC Δ−0.1427 | `metrics.json:pagevalues_ablation` |
+| Global SHAP top-5 | PageValues 1.50488, Month_May 0.7125, Month_Nov 0.31771, Month_Mar 0.29757, ExitRates 0.24717 | `metrics.json:top_global_shap_features` |
+| K-Means | k=3, silhouette 0.3951 (k=2…8 curve); 9 behavioural features | `cluster_profiles.json:selected_k,selection_curve,behavioral_features` |
+| Personas (train) | C0 Product Explorers 14.99% (7,226); C1 Deep Researchers 23.8% (1,849); C2 Quick Bouncers 0.44% (689) | `cluster_profiles.json:train_clusters` |
+| Retrospective disclosure | PageValues is a clustering input; gaps partly definitional | `cluster_profiles.json:retrospective_disclosure` |
+| Limitations L1–L5 + future plan | as listed on slide 12 | `docs/report/report.html` §6 (final report) |
+
+## Charts in the deck (all native SVG geometry at true data scale; no fake screenshots)
+
+- S3: monthly conversion columns + PageValues split bars — `eda_summary.json`
+- S5: ablation grouped bars (PR-AUC/ROC-AUC/F1 with vs without PageValues) — `metrics.json`
+- S6: CV PR-AUC horizontal bars (top runs + baseline) — `metrics.json:cv_comparison`
+- S7: persona map (mean PageValues → train conversion) + persona cards — `cluster_profiles.json`
+- S8: global mean |SHAP| horizontal bars (top 8) — `metrics.json`
+
+No application screenshots were used (none exist in the repo); slides describe the live routes instead of fabricating UI captures.
+
+## Verified Smart AI Assistant questions (docs/assistant_verification.md)
+
+| # | Question (exact) | Verified answer (artifact ground truth) | Status |
+|---|---|---|---|
+| Q1 | Which month has the highest conversion rate and how does it compare to the overall average? | Nov 25.35% (760/2,998) vs 15.47% (1,908/12,330), +9.88 pp, 1.64× | Verified — tests + live Gemini; **re-verified live 2026-12-13** (`grounded:true`, `mode:gemini`) |
+| Q2 | How did our best model perform compared to the Logistic Regression baseline on PR-AUC and F1? | LightGBM 0.7521/0.6920 vs LR 0.6534/0.5356 | Verified — tests + live Gemini (per doc) |
+| Q3 | Which K-Means visitor segment converts the most, and what defines their browsing behavior? | Deep Researchers (C1), 23.8% train, silhouette 0.3951, with disclosure | Verified — tests + live Gemini (per doc) |
+| Q4 | What are the top SHAP features driving predictions, and what happens without PageValues? | Top-5 list; ablation 0.7521→0.3739 | Verified — tests (fallback) |
+| Q5 | Do New_Visitor or Returning_Visitor sessions convert at a higher rate? | New 24.91% vs Returning 13.93% | Verified — tests (fallback) |
+| Q6 | What is the average order value in USD? | Refused: no monetary data (`grounded:false`) | Verified — guardrail tests |
+
+The demo uses **Q1–Q3** (the three also live-Gemini-verified per the doc; Q1 additionally re-verified live for this package).
+
+## Verified What-If outputs (docs/bonus_verification.md; S1 re-verified live 2026-12-13)
+
+| Scenario | Changes | Baseline → Modified p | Δ (pp) | Persona |
+|---|---|---|---|---|
+| 1 Bounce Reduction | BounceRates 0.15→0.01; ExitRates 0.18→0.02 | 0.116701 → 0.571914 | **+45.5** | Quick Bouncers (C2) → Product Explorers (C0) |
+| 2 High-Value Discovery | PageValues 0→25; ProductRelated_Duration 120→1500 s | 0.007002 → 0.429518 | **+42.3** | C0 → C0 |
+| 3 Peak-Season Returning | New→Returning; Mar→Nov; Weekend on | 0.560057 → 0.496867 | **−6.3** | C0 → C0 |
+
+Live re-check (2026-12-13, `POST https://api.shopsense.asaleh.dev/api/what-if`, stored S1 preset): delta `0.455213`, baseline `0.116701`, modified `0.571914`, personas match exactly. Note: the artifact’s stored S2 preset also changes `ProductRelated` 8→35; the UI deliberately applies only the two specified changes (documented in `bonus_verification.md`). All What-If results are **model sensitivity, not causation**.
+
+## Live application check (2026-12-13)
+
+- `GET https://shopsense.asaleh.dev/` → HTTP 200; nav exposes Overview, Segments, Predictor, Batch CSV, What-If, Assistant.
+- `GET https://api.shopsense.asaleh.dev/health` → `{"status":"ok","artifacts_loaded":true,"models_loaded":true,"assistant_mode":"gemini"}` (first probe returned 503 while the free-tier service was waking; subsequent probes OK — consistent with README cold-start note).
+- Deployed version therefore exposes **both** bonus features. No deployment/hosting changes were made.
+
+## Unverified or missing information — user must supply/confirm
+
+1. **Team members’ names — supplied, partially applied.** The team lead supplied five verified names (Mohamed Hosny, Mostafa Abozead, Mohamed Hani, Ahmed Saleh, Mohamed Soliman), now used in `docs/QA_PREP.md`. Issue #14 refers to six members; no sixth name was supplied, so none is stated anywhere. Per explicit instruction the presentation files were **not modified** in this pass: the protected files on disk (`docs/ShopSense_AI_persentation.pptx/.pdf`, 12 slides, SHA-256 verified unchanged) contain no team names and no placeholder. Re-adding names to the deck requires a separate explicit instruction to regenerate/overwrite them.
+2. **[NEEDS VERIFICATION] Final demo video URL** — the video is recorded/uploaded by the user (no recording was faked here). README carries a marked placeholder.
+3. **[NEEDS VERIFICATION] Recorded-demo live take** — script/storyboard are ready and the batch sample `docs/demo_batch.csv` is prepared (8 real dataset rows, 17 raw columns, no `Revenue`); the user must still perform the screen recording on the public URL, upload it, and confirm the three Assistant answers render as expected in the take (Q1 was live-verified; Q2/Q3 rely on `assistant_verification.md`). **No demo video exists yet — recording and uploading remain outstanding; no video URL is stated anywhere in this package.**
+4. **University/faculty line** — verified only as “Alamein International University (AIU)”, course Data Mining AIE323 (README). No faculty/department name was found; none is stated.
+5. **Screenshots** — none in repo; deck uses native charts/diagrams only. If the team wants real screenshots in a revision, capture them from the live site (with API awake) and add via the ppt-master project (`projects/shopsense_ai_presentation_ppt169_20261213/`).
+
+## Assumptions requiring explicit user confirmation
+
+- **Delegated confirmation (ppt-master Default route):** the issue’s fixed 14-slide structure/content was treated as the Stage-1/Stage-2 direction (communication contract + roster), per the skill’s delegated branch — no Confirm-UI receipts were fabricated. Design identity (warm paper/pine/brick, Georgia/Calibri/Consolas) was derived from the final report’s stylesheet (`docs/report/report.css`).
+- **PDF generation:** produced by converting the exported PPTX with local Microsoft PowerPoint (COM, v16) so the PDF matches the PPTX exactly.
+- **Branch base:** `docs/14-presentation-and-demo` was created from updated `origin/main` (`5e28f43`, includes merged PR #28, PR #29, PR #30 deployment, PR #31 report). Nothing was committed/pushed; review-first applies.
+- **Untracked dirs:** `ppt-master-main/` (user-provided skill bundle) and `projects/shopsense_ai_presentation_ppt169_20261213/` (ppt-master working project: design_spec, spec_lock, SVGs, notes, exports) are local working material — not part of the deliverable commit unless the user asks.
