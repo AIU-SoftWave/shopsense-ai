@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ShopSense AI — Final Presentation (Issue #14)</title>
+<link rel="stylesheet" href="presentation.css">
+</head>
+<body>
+
+<!-- 1 · COVER -->
+<section class="slide cover">
+  <p class="kicker">Data Mining · AIE323 · Alamein International University</p>
+  <h1 class="title">ShopSense AI</h1>
+  <p class="subtitle">Intelligent e-commerce purchase prediction &amp; behavioural analytics</p>
+  <p class="names"><span class="lab">TEAM</span><br>
+  Mohamed Hosny · Mostafa Abozead · Muhammed Hany<br>
+  Ahmed Saleh · Mohamed Soliman · Mostafa Elbhary</p>
+  <div class="metrics">
+    <div class="metric"><span class="v">12,330</span><span class="k">sessions (UCI)</span></div>
+    <div class="metric"><span class="v">0.7521</span><span class="k">held-out PR-AUC</span></div>
+    <div class="metric"><span class="v">3</span><span class="k">K-Means personas</span></div>
+    <div class="metric"><span class="v">0.1565</span><span class="k">no-skill PR-AUC floor</span></div>
+  </div>
+  <div class="footer"><span>shopsense.asaleh.dev</span><span>01 / 12</span></div>
+</section>
+
+<!-- 2 · PROBLEM -->
+<section class="slide">
+  <p class="kicker">02 · Problem &amp; motivation</p>
+  <h2 class="title">Most sessions never buy — and nobody can tell which will.</h2>
+  <p class="body">ShopSense AI scores intent, segments behaviour, and explains every prediction — so attention goes to likely buyers. <span class="brick">PageValues accrues late; early scores under-read (L1).</span></p>
+  <img class="shot" src="screenshots/overview_crop.png" alt="Live overview dashboard: 12,205 sessions analysed, 15.63% conversion, best model PR-AUC 0.752, 3 visitor segments">
+  <p class="shot-cap">Live app · / (overview) · shopsense.asaleh.dev</p>
+  <div class="footer"><span>ShopSense AI · AIE323</span><span>02 / 12</span></div>
+</section>
+
+<!-- 3 · DATASET & EDA -->
+<section class="slide">
+  <p class="kicker">03 · Dataset &amp; EDA</p>
+  <h2 class="title">Conversion is concentrated, not uniform.</h2>
+  <p class="body" style="margin-bottom:0.08in">Conversion concentrates in November, and in sessions reaching valuable pages.</p>
+  <svg width="1145" height="255" viewBox="0 0 1150 255" font-family="Archivo" style="display:block;margin:0 auto" role="img" aria-label="Bar chart of monthly conversion rates in percent: February 1.63, March 10.07, May 10.85, June 10.07, July 15.28, August 17.55, September 19.20, October 20.95, November 25.35 (peak), December 12.51"><title>Monthly conversion rates (%) — November peaks at 25.35%</title><line x1="20" y1="205" x2="1130" y2="205" stroke="#16181D" stroke-width="2"/><rect x="45" y="196" width="68" height="9" fill="#0F5B4E"/><text x="79" y="186" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">1.63</text><text x="79" y="239" font-size="25" fill="#5C6169" text-anchor="middle">Feb</text><rect x="153" y="151" width="68" height="54" fill="#0F5B4E"/><text x="187" y="141" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">10.07</text><text x="187" y="239" font-size="25" fill="#5C6169" text-anchor="middle">Mar</text><rect x="261" y="147" width="68" height="58" fill="#0F5B4E"/><text x="295" y="137" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">10.85</text><text x="295" y="239" font-size="25" fill="#5C6169" text-anchor="middle">May</text><rect x="369" y="151" width="68" height="54" fill="#0F5B4E"/><text x="403" y="141" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">10.07</text><text x="403" y="239" font-size="25" fill="#5C6169" text-anchor="middle">June</text><rect x="477" y="123" width="68" height="82" fill="#0F5B4E"/><text x="511" y="113" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">15.28</text><text x="511" y="239" font-size="25" fill="#5C6169" text-anchor="middle">Jul</text><rect x="585" y="111" width="68" height="94" fill="#0F5B4E"/><text x="619" y="101" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">17.55</text><text x="619" y="239" font-size="25" fill="#5C6169" text-anchor="middle">Aug</text><rect x="693" y="102" width="68" height="103" fill="#0F5B4E"/><text x="727" y="92" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">19.20</text><text x="727" y="239" font-size="25" fill="#5C6169" text-anchor="middle">Sep</text><rect x="801" y="93" width="68" height="112" fill="#0F5B4E"/><text x="835" y="83" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">20.95</text><text x="835" y="239" font-size="25" fill="#5C6169" text-anchor="middle">Oct</text><rect x="909" y="69" width="68" height="136" fill="#B5482B"/><text x="943" y="59" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">25.35</text><text x="943" y="239" font-size="25" fill="#5C6169" text-anchor="middle">Nov</text><rect x="1017" y="138" width="68" height="67" fill="#0F5B4E"/><text x="1051" y="128" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">12.51</text><text x="1051" y="239" font-size="25" fill="#5C6169" text-anchor="middle">Dec</text></svg>
+  <p class="cap" style="margin-top:0.08in">Monthly conversion (%); November in brick; overall 15.47%. PageValues&nbsp;&gt;&nbsp;0 converts at 56.34%, PageValues&nbsp;=&nbsp;0 at&nbsp;3.85%.</p>
+  <p class="source" style="margin-top:0.08in">Source: artifacts/eda_summary.json</p>
+  <div class="footer"><span>ShopSense AI · AIE323</span><span>03 / 12</span></div>
+</section>
+
+<!-- 4 · PREPARATION & LEAKAGE -->
+<section class="slide">
+  <p class="kicker">04 · Preparation &amp; leakage prevention</p>
+  <h2 class="title">The data is split first, and preprocessing is fitted on training folds only.</h2>
+  <p class="body">The test set is scored once, at the end. Zero missing values; outliers retained via RobustScaler.</p>
+  <div class="flow">
+    <div class="step"><span class="lab">1 · Dedupe</span>125 duplicates removed<br>12,330 to 12,205</div><span class="arrow"></span>
+    <div class="step"><span class="lab">2 · Split</span>Stratified 80/20, seed 42<br>9,764 / 2,441 sessions</div><span class="arrow"></span>
+    <div class="step"><span class="lab">3 · Engineer</span>6 features from raw counts, durations, month</div><span class="arrow"></span>
+    <div class="step"><span class="lab">4 · Fit prep</span>RobustScaler + one-hot, fitted on train folds</div><span class="arrow"></span>
+    <div class="step last"><span class="lab">5 · Matrix</span>80 columns: 16 numeric + 64 one-hot</div>
+  </div>
+  <p class="source">Source: preprocessing_summary.json</p>
+  <div class="footer"><span>ShopSense AI · AIE323</span><span>04 / 12</span></div>
+</section>
+
+<!-- 5 · FEATURES & ABLATION -->
+<section class="slide">
+  <p class="kicker">05 · Features &amp; PageValues ablation</p>
+  <h2 class="title">PageValues carries the model.</h2>
+  <p class="body">Without PageValues, a near-checkout proxy (L1), held-out <span style="white-space:nowrap">PR-AUC</span> falls from 0.7521 to 0.3739.</p>
+  <svg width="1145" height="300" viewBox="0 0 1150 300" font-family="Archivo" style="display:block;margin:0 auto" role="img" aria-label="Grouped bar chart of held-out PR-AUC, ROC-AUC and F1 with and without PageValues: PR-AUC falls from 0.7521 to 0.3739, ROC-AUC from 0.9368 to 0.7941, F1 from 0.6920 to 0.4565"><title>Held-out metrics with vs without PageValues</title><line x1="20" y1="215" x2="1130" y2="215" stroke="#16181D" stroke-width="2"/><rect x="150" y="76" width="70" height="139" fill="#0F5B4E"/><text x="185" y="66" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.7521</text><rect x="238" y="146" width="70" height="69" fill="#B5482B"/><text x="273" y="136" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.3739</text><text x="229" y="251" font-family="IBM Plex Mono" font-size="25" fill="#5C6169" text-anchor="middle">PR-AUC</text><rect x="500" y="42" width="70" height="173" fill="#0F5B4E"/><text x="535" y="32" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.9368</text><rect x="588" y="68" width="70" height="147" fill="#B5482B"/><text x="623" y="58" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.7941</text><text x="579" y="251" font-family="IBM Plex Mono" font-size="25" fill="#5C6169" text-anchor="middle">ROC-AUC</text><rect x="850" y="87" width="70" height="128" fill="#0F5B4E"/><text x="885" y="77" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.6920</text><rect x="938" y="131" width="70" height="84" fill="#B5482B"/><text x="973" y="121" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.4565</text><text x="929" y="251" font-family="IBM Plex Mono" font-size="25" fill="#5C6169" text-anchor="middle">F1</text><rect x="430" y="262" width="26" height="16" fill="#0F5B4E"/><text x="466" y="278" font-size="25">Full model</text><rect x="640" y="262" width="26" height="16" fill="#B5482B"/><text x="676" y="278" font-size="25">Without PageValues</text></svg>
+  <p class="source" style="margin-top:0.08in">Source: metrics.json</p>
+  <div class="footer"><span>ShopSense AI · AIE323</span><span>05 / 12</span></div>
+</section>
+
+<!-- 6 · MODELS & EVALUATION -->
+<section class="slide">
+  <p class="kicker">06 · Models &amp; evaluation</p>
+  <h2 class="title">Strategy selection, tuning, and held-out testing are three stages that must never be mixed.</h2>
+  <p class="body" style="margin-bottom:0.1in">Each number answers a different question, on different data.</p>
+  <table class="compact">
+    <colgroup><col style="width:52%"><col style="width:18%"><col style="width:30%"></colgroup>
+    <tr><th>Stage (LightGBM, raw)</th><th>PR-AUC</th><th>Evaluation data</th></tr>
+    <tr><td>Strategy selection — default parameters, 12-run CV comparison</td><td class="num">0.7434</td><td>5-fold CV, train</td></tr>
+    <tr><td>Tuned winner — randomised-search best score</td><td class="num">0.7495</td><td>5-fold CV, train</td></tr>
+    <tr class="total"><td>Held-out test — scored once, threshold 0.298329</td><td class="num">0.7521</td><td>2,441 test sessions</td></tr>
+    <tr><td>Logistic Regression baseline (held-out, threshold 0.5)</td><td class="num">0.6534</td><td>2,441 test sessions</td></tr>
+    <tr><td>No-skill floor (test prevalence, 382 / 2,441)</td><td class="num">0.1565</td><td>2,441 test sessions</td></tr>
+  </table>
+  <p class="source" style="margin-top:0.08in">Source: metrics.json (winner, cv_comparison)</p>
+  <div class="footer"><span>ShopSense AI · AIE323</span><span>06 / 12</span></div>
+</section>
+
+<!-- 7 · K-MEANS PERSONAS (table, train-split means) -->
+<section class="slide">
+  <p class="kicker">07 · K-Means segmentation</p>
+  <h2 class="title" style="margin-bottom:0.1in">K-Means finds three behavioural personas that describe completed sessions.</h2>
+  <p class="body" style="margin-bottom:0.05in">k = 3 at the silhouette peak (0.3951). PageValues is an input — gaps are partly definitional.</p>
+  <table class="compact personas">
+    <colgroup><col style="width:27.5%"><col style="width:12%"><col style="width:22%"><col style="width:14.5%"><col style="width:12%"><col style="width:12%"></colgroup>
+    <tr><th>Persona</th><th>Sessions</th><th>Conv. train / test</th><th>PageValues</th><th>Prod. pages</th><th>Bounce rate</th></tr>
+    <tr><td>Product Explorers (C0)</td><td class="num">7,226</td><td class="num">14.99% / 14.13%</td><td class="num">5.96</td><td class="num">26.06</td><td class="num">0.0096</td></tr>
+    <tr><td>Deep Researchers (C1)</td><td class="num">1,849</td><td class="num">23.80% / 27.65%</td><td class="num">8.10</td><td class="num">66.76</td><td class="num">0.0074</td></tr>
+    <tr><td>Quick Bouncers (C2)</td><td class="num">689</td><td class="num">0.44% / 0.53%</td><td class="num">0.00</td><td class="num">2.47</td><td class="num">0.1667</td></tr>
+  </table>
+  <p class="source" style="margin-top:0.05in">Means are train-split · cluster_profiles.json</p>
+  <div class="footer"><span>ShopSense AI · AIE323</span><span>07 / 12</span></div>
+</section>
+
+<!-- 8 · SHAP -->
+<section class="slide">
+  <p class="kicker">08 · SHAP explainability</p>
+  <h2 class="title">Every score comes with its reasons.</h2>
+  <p class="body">Global drivers rank the model; local SHAP explains each score in the app.</p>
+  <img class="shot" style="width:10.3in" src="screenshots/predict_shap_crop.png" alt="Predictor with local SHAP drivers: Month May, PageValues, Month Nov, Month Mar, ExitRates">
+  <p class="shot-cap">Live app · /predict — local TreeExplainer top-5 drivers</p>
+  <p class="source" style="margin-top:0.08in">metrics.json · Global |SHAP|: 1.50, 0.71</p>
+  <div class="footer"><span>ShopSense AI · AIE323</span><span>08 / 12</span></div>
+</section>
+
+<!-- 9 · BONUS FEATURES -->
+<section class="slide">
+  <p class="kicker">09 · Bonus features</p>
+  <h2 class="title">Both bonus features run on the same saved pipelines, and neither invents a number.</h2>
+  <div class="split bonus">
+    <div>
+      <p class="col-head">AI Assistant (/assistant)</p>
+      <ul class="tight">
+        <li>7 artifact tools</li>
+        <li>Numbers checked against tool output</li>
+        <li>No-tool turns refused; deterministic fallback</li>
+      </ul>
+    </div>
+    <div>
+      <p class="col-head brick">What-If Simulator (/what-if)</p>
+      <ul class="tight">
+        <li>Bounce Reduction: 0.117 to 0.572 (+45.5 pp)</li>
+        <li>High-Value Discovery: 0.007 to 0.430 (+42.3 pp)</li>
+        <li>Peak-Season Returning: 0.560 to 0.497 (-6.3 pp)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="disclaimer">What-If measures model sensitivity, not causation.</p>
+  <p class="source">Source: bonus + assistant verification docs</p>
+  <div class="footer"><span>ShopSense AI · AIE323</span><span>09 / 12</span></div>
+</section>
+
+<!-- 10 · LIMITATIONS -->
+<section class="slide">
+  <p class="kicker">10 · Limitations &amp; future work</p>
+  <h2 class="title" style="margin-bottom:0.1in">Five limitations bound every claim, and the early-session model should be built first.</h2>
+  <div class="limits">
+    <div class="row"><span class="tag">L1</span><span>Near-checkout proxy; early scores under-read</span></div>
+    <div class="row"><span class="tag pine">L2</span><span>No user identity across sessions</span></div>
+    <div class="row"><span class="tag pine">L3</span><span>No money or product data</span></div>
+    <div class="row"><span class="tag pine">L4</span><span>One-year snapshot; seasonality unvalidated</span></div>
+    <div class="row"><span class="tag pine">L5</span><span>Retrospective personas; associations only</span></div>
+  </div>
+  <div class="future">
+    <p class="fh">PRIORITISED FUTURE WORK</p>
+    <div class="row"><span class="tag">1</span><span>Hurdle model — probability × basket value</span></div>
+    <div class="row"><span class="tag">2</span><span>PSI drift monitor — retrain on drift</span></div>
+    <div class="row"><span class="tag">3</span><span>A/B testing — prove uplift causally</span></div>
+  </div>
+  <p class="source" style="margin-top:0.05in">Source: docs/ShopSense_AI_Report.pdf §6</p>
+  <div class="footer"><span>ShopSense AI · AIE323</span><span>10 / 12</span></div>
+</section>
+
+<!-- 11 · CONCLUSION -->
+<section class="slide">
+  <p class="kicker">11 · Conclusion</p>
+  <h2 class="title">One pipeline predicts, segments, and explains — with its caveats attached.</h2>
+  <p class="body" style="margin-bottom:0.1in">Session in, score + persona + reasons out.</p>
+  <div class="flow">
+    <div class="step"><span class="lab">Session</span></div><span class="arrow"></span>
+    <div class="step"><span class="lab">Features</span></div><span class="arrow"></span>
+    <div class="step"><span class="lab">LightGBM score</span></div><span class="arrow"></span>
+    <div class="step"><span class="lab">K-Means persona</span></div><span class="arrow"></span>
+    <div class="step last"><span class="lab">SHAP reasons</span></div>
+  </div>
+  <table class="compact">
+    <tr><th>Held-out PR-AUC</th><th>Ablation delta (no PageValues)</th><th>Largest What-If delta</th></tr>
+    <tr><td class="num">0.7521</td><td class="num">-0.3782</td><td class="num">+45.5 pp</td></tr>
+  </table>
+  <p class="body" style="margin-top:0.05in;margin-bottom:0.12in">Every number traces to an artifact; every caveat is stated.</p>
+  <p class="source">Source: artifacts/*.json · verification docs</p>
+  <div class="footer"><span>ShopSense AI · AIE323</span><span>11 / 12</span></div>
+</section>
+
+<!-- 12 · THANK YOU -->
+<section class="slide closing">
+  <p class="kicker">ShopSense AI · Q&amp;A</p>
+  <h1 class="title">Thank you.</h1>
+  <p class="body">Questions welcome.</p>
+  <p class="url">shopsense.asaleh.dev</p>
+  <p class="body">Explore the live application and ask us anything.</p>
+  <div class="footer"><span>Data Mining (AIE323) · Alamein International University</span><span>12 / 12</span></div>
+</section>
+
+</body>
+</html>

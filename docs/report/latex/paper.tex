@@ -247,9 +247,9 @@ explanations use TreeSHAP~\cite{lundberg2017} on the deployed LightGBM pipeline.
 \Cref{tab:cv} reports mean cross-validated PR-AUC. LightGBM leads under every strategy. For
 LightGBM and Random Forest, neither weighting nor SMOTE beats the raw distribution; only
 XGBoost gains from weighting. Most gaps are within about one fold standard deviation:
-rebalancing mainly moves the operating point, which we tune explicitly. After tuning, raw
-LightGBM (\code{\V{win_params}}; CV PR-AUC \V{win_cv_ap}) beat raw Random Forest
-(\V{rf_tuned_cv_ap}).
+rebalancing mainly moves the operating point, which we tune explicitly. After tuning, tuned raw
+LightGBM (\code{\V{win_params}}; CV PR-AUC \V{win_cv_ap}) beat tuned raw Random Forest
+(CV PR-AUC \V{rf_tuned_cv_ap}; untuned, both families score lower --- see the table).
 
 \begin{table}[t]
 \caption{Mean 5-fold CV PR-AUC $\pm$ standard deviation (training partition).}
