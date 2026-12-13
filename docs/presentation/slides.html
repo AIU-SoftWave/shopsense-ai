@@ -28,7 +28,7 @@
 <section class="slide">
   <p class="kicker">02 · Problem &amp; motivation</p>
   <h2 class="title">Most sessions never buy — and nobody can tell which will.</h2>
-  <p class="body">ShopSense AI scores intent, segments behaviour, and explains every prediction — so attention goes to likely buyers. <span class="brick">PageValues accrues near checkout; early scores under-read (L1).</span></p>
+  <p class="body">ShopSense AI scores intent, segments behaviour, and explains every prediction — so attention goes to likely buyers. <span class="brick">PageValues accrues late; early scores under-read (L1).</span></p>
   <img class="shot" src="screenshots/overview_crop.png" alt="Live overview dashboard: 12,205 sessions analysed, 15.63% conversion, best model PR-AUC 0.752, 3 visitor segments">
   <p class="shot-cap">Live app · / (overview) · shopsense.asaleh.dev</p>
   <div class="footer"><span>ShopSense AI · AIE323</span><span>02 / 12</span></div>
@@ -65,7 +65,7 @@
 <section class="slide">
   <p class="kicker">05 · Features &amp; PageValues ablation</p>
   <h2 class="title">PageValues carries the model.</h2>
-  <p class="body">Without PageValues, held-out PR-AUC falls from 0.7521 to 0.3739. It is a near-checkout proxy, disclosed as limitation L1.</p>
+  <p class="body">Without PageValues, a near-checkout proxy (L1), held-out <span style="white-space:nowrap">PR-AUC</span> falls from 0.7521 to 0.3739.</p>
   <svg width="1145" height="300" viewBox="0 0 1150 300" font-family="Archivo" style="display:block;margin:0 auto" role="img" aria-label="Grouped bar chart of held-out PR-AUC, ROC-AUC and F1 with and without PageValues: PR-AUC falls from 0.7521 to 0.3739, ROC-AUC from 0.9368 to 0.7941, F1 from 0.6920 to 0.4565"><title>Held-out metrics with vs without PageValues</title><line x1="20" y1="215" x2="1130" y2="215" stroke="#16181D" stroke-width="2"/><rect x="150" y="76" width="70" height="139" fill="#0F5B4E"/><text x="185" y="66" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.7521</text><rect x="238" y="146" width="70" height="69" fill="#B5482B"/><text x="273" y="136" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.3739</text><text x="229" y="251" font-family="IBM Plex Mono" font-size="25" fill="#5C6169" text-anchor="middle">PR-AUC</text><rect x="500" y="42" width="70" height="173" fill="#0F5B4E"/><text x="535" y="32" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.9368</text><rect x="588" y="68" width="70" height="147" fill="#B5482B"/><text x="623" y="58" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.7941</text><text x="579" y="251" font-family="IBM Plex Mono" font-size="25" fill="#5C6169" text-anchor="middle">ROC-AUC</text><rect x="850" y="87" width="70" height="128" fill="#0F5B4E"/><text x="885" y="77" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.6920</text><rect x="938" y="131" width="70" height="84" fill="#B5482B"/><text x="973" y="121" font-family="IBM Plex Mono" font-size="25" text-anchor="middle">0.4565</text><text x="929" y="251" font-family="IBM Plex Mono" font-size="25" fill="#5C6169" text-anchor="middle">F1</text><rect x="430" y="262" width="26" height="16" fill="#0F5B4E"/><text x="466" y="278" font-size="25">Full model</text><rect x="640" y="262" width="26" height="16" fill="#B5482B"/><text x="676" y="278" font-size="25">Without PageValues</text></svg>
   <p class="source" style="margin-top:0.08in">Source: metrics.json</p>
   <div class="footer"><span>ShopSense AI · AIE323</span><span>05 / 12</span></div>
@@ -124,7 +124,8 @@
     <div>
       <p class="col-head">AI Assistant (/assistant)</p>
       <ul class="tight">
-        <li>7 deterministic artifact tools</li>
+        <li>7 artifact tools</li>
+        <li>Numbers checked against tool output</li>
         <li>No-tool turns refused; deterministic fallback</li>
       </ul>
     </div>
@@ -137,7 +138,7 @@
       </ul>
     </div>
   </div>
-  <p class="disclaimer">What-If measures model sensitivity — learned associations, not causation.</p>
+  <p class="disclaimer">What-If measures model sensitivity, not causation.</p>
   <p class="source">Source: bonus + assistant verification docs</p>
   <div class="footer"><span>ShopSense AI · AIE323</span><span>09 / 12</span></div>
 </section>

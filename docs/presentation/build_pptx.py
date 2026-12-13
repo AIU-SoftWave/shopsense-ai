@@ -29,6 +29,7 @@ ROOT = HERE.parents[1]
 OUT = ROOT / "docs" / "ShopSense_AI_Presentation.pptx"
 SHOTS = HERE / "screenshots"
 NOTES_PATH = HERE / "speaker_notes.json"
+TEST_SESSIONS = "2,441 test sessions"
 
 PAPER = RGBColor(0xFB, 0xFA, 0xF7)
 INK = RGBColor(0x16, 0x18, 0x1D)
@@ -155,7 +156,7 @@ notes(s, note_text(0))
 # 2 · PROBLEM
 s = slide()
 header(s, 2, "Problem & motivation", "Most sessions never buy — and nobody can tell which will.")
-tx(s, 0.7, 2.28, 7.6, "ShopSense AI scores intent, segments behaviour, and explains every prediction — so attention goes to likely buyers. PageValues accrues near checkout; early scores under-read (L1).", 18, SERIF, h=1.3)
+tx(s, 0.7, 2.28, 7.6, "ShopSense AI scores intent, segments behaviour, and explains every prediction — so attention goes to likely buyers. PageValues accrues late; early scores under-read (L1).", 18, SERIF, h=1.3)
 s.shapes.add_picture(str(SHOTS / "overview_crop.png"), Inches(0.7), Inches(3.5), width=Inches(11.93))
 tx(s, 0.7, 5.05, 11.9, "Live app · / (overview) · shopsense.asaleh.dev", 18, MONO, MUT)
 footer(s, 2)
@@ -167,7 +168,7 @@ header(s, 3, "Dataset & EDA", "Conversion is concentrated, not uniform.")
 tx(s, 0.7, 2.1, 7.6, "Conversion concentrates in November, and in sessions reaching valuable pages.", 18, SERIF, h=0.6)
 months = [("Feb", 1.63), ("Mar", 10.07), ("May", 10.85), ("June", 10.07), ("Jul", 15.28),
           ("Aug", 17.55), ("Sep", 19.20), ("Oct", 20.95), ("Nov", 25.35), ("Dec", 12.51)]
-base_y, scale = 5.9, 2.3 / 28
+base_y, scale = 5.3, 2.0 / 28
 for i, (m, v) in enumerate(months):
     x = 0.9 + i * 1.13
     h = max(0.06, v * scale)
@@ -175,7 +176,8 @@ for i, (m, v) in enumerate(months):
     tx(s, x - 0.2, base_y - h - 0.42, 1.15, f"{v:.2f}", 18, MONO, INK, align=PP_ALIGN.CENTER)
     tx(s, x - 0.2, base_y + 0.12, 1.15, m, 18, SANS, MUT, align=PP_ALIGN.CENTER)
 hline(s, 0.7, base_y, 11.93, INK, 1.5)
-tx(s, 0.7, 6.45, 7.0, "Monthly conversion (%); November in brick; overall 15.47%. PageValues\u00a0>\u00a00 converts at 56.34%, PageValues\u00a0=\u00a00 at\u00a03.85%.", 18, SANS, MUT, h=0.9)
+tx(s, 0.7, 5.85, 9.0, "Monthly conversion (%); November in brick; overall 15.47%.\nPageValues\u00a0>\u00a00 converts at 56.34%, PageValues\u00a0=\u00a00 at\u00a03.85%.", 18, SANS, MUT, h=0.8)
+tx(s, 0.7, 6.55, 7.6, "Source: artifacts/eda_summary.json", 18, MONO, MUT, h=0.4)
 footer(s, 3)
 notes(s, note_text(2))
 
@@ -200,7 +202,7 @@ notes(s, note_text(3))
 # 5 · ABLATION
 s = slide()
 header(s, 5, "Features & PageValues ablation", "PageValues carries the model.")
-tx(s, 0.7, 2.1, 7.6, "Without PageValues, held-out PR-AUC falls from 0.7521 to 0.3739. It is a near-checkout proxy, disclosed as limitation L1.", 18, SERIF, h=1.0)
+tx(s, 0.7, 2.1, 7.6, "Without PageValues, a near-checkout proxy (L1), held-out PR-AUC falls from 0.7521 to 0.3739.", 18, SERIF, h=1.0)
 tx(s, 0.7, 3.0, 7.6, "Pine = full model · brick = without PageValues", 18, MONO, MUT)
 groups = [("PR-AUC", 0.7521, 0.3739), ("ROC-AUC", 0.9368, 0.7941), ("F1", 0.6920, 0.4565)]
 base_y = 5.9
@@ -224,9 +226,9 @@ tx(s, 0.7, 2.35, 7.6, "Each number answers a different question, on different da
 rows = [("Stage (LightGBM, raw)", "PR-AUC", "Evaluation data"),
         ("Strategy selection — default parameters, 12-run CV comparison", "0.7434", "5-fold CV, train"),
         ("Tuned winner — randomised-search best score", "0.7495", "5-fold CV, train"),
-        ("Held-out test — scored once, threshold 0.298329", "0.7521", "2,441 test sessions"),
-        ("Logistic Regression baseline (held-out, threshold 0.5)", "0.6534", "2,441 test sessions"),
-        ("No-skill floor (test prevalence, 382 / 2,441)", "0.1565", "2,441 test sessions")]
+        ("Held-out test — scored once, threshold 0.298329", "0.7521", TEST_SESSIONS),
+        ("Logistic Regression baseline (held-out, threshold 0.5)", "0.6534", TEST_SESSIONS),
+        ("No-skill floor (test prevalence, 382 / 2,441)", "0.1565", TEST_SESSIONS)]
 tbl_shape = s.shapes.add_table(len(rows), 3, Inches(0.7), Inches(3.0), Inches(11.93), Inches(2.9))
 tbl = tbl_shape.table
 style_table(tbl)
@@ -256,7 +258,7 @@ rows = [("Persona", "Sessions", "Conv. train / test", "PageValues", "Prod. pages
 tbl_shape = s.shapes.add_table(len(rows), 6, Inches(0.7), Inches(3.0), Inches(11.93), Inches(2.5))
 tbl = tbl_shape.table
 style_table(tbl)
-for ci, w in enumerate([3.28, 1.43, 2.62, 1.74, 1.43, 1.43]):
+for ci, w in enumerate([3.08, 1.63, 2.62, 1.74, 1.43, 1.43]):
     tbl.columns[ci].width = Inches(w)
 for ri, row in enumerate(rows):
     for ci, val in enumerate(row):
@@ -276,19 +278,19 @@ notes(s, note_text(6))
 s = slide()
 header(s, 8, "SHAP explainability", "Every score comes with its reasons.")
 tx(s, 0.7, 2.1, 7.6, "Global drivers rank the model; local SHAP explains each score in the app.", 18, SERIF, h=0.6)
-s.shapes.add_picture(str(SHOTS / "predict_shap_crop.png"), Inches(0.7), Inches(2.75), width=Inches(11.93))
-tx(s, 0.7, 6.0, 7.6, "Live app · /predict — local TreeExplainer top-5 drivers", 18, MONO, MUT)
-tx(s, 0.7, 6.5, 7.6, "metrics.json · Global |SHAP|: 1.50, 0.71", 18, MONO, MUT)
+s.shapes.add_picture(str(SHOTS / "predict_shap_crop.png"), Inches(0.7), Inches(2.75), width=Inches(10.3))
+tx(s, 0.7, 5.55, 11.9, "Live app · /predict — local TreeExplainer top-5 drivers", 18, MONO, MUT, h=0.4)
+tx(s, 0.7, 6.1, 11.9, "metrics.json · Global |SHAP|: 1.50, 0.71", 18, MONO, MUT)
 footer(s, 8)
 notes(s, note_text(7))
 
 # 9 · BONUS (complete-sentence title)
 s = slide()
 header(s, 9, "Bonus features", "Both bonus features run on the same saved pipelines, and neither invents a number.")
-tx(s, 0.7, 2.6, 4.32, "AI Assistant (/assistant)\n7 deterministic artifact tools\nNo-tool turns refused; deterministic fallback", 18, h=2.2)
-tx(s, 5.72, 2.6, 6.91, "What-If Simulator (/what-if)\nBounce Reduction: 0.117 to 0.572 (+45.5 pp)\nHigh-Value Discovery: 0.007 to 0.430 (+42.3 pp)\nPeak-Season Returning: 0.560 to 0.497 (-6.3 pp)", 18, h=2.2)
+tx(s, 0.7, 2.6, 5.2, "AI Assistant (/assistant)\n7 artifact tools\nNumbers checked against tool output\nNo-tool turns refused; deterministic fallback", 18, h=2.2)
+tx(s, 6.6, 2.6, 6.03, "What-If Simulator (/what-if)\nBounce Reduction: 0.117 to 0.572 (+45.5 pp)\nHigh-Value Discovery: 0.007 to 0.430 (+42.3 pp)\nPeak-Season Returning: 0.560 to 0.497 (-6.3 pp)", 18, h=2.2)
 hline(s, 0.7, 5.3, 7.6, BRICK, 1.5)
-tx(s, 0.7, 5.5, 7.6, "What-If measures model sensitivity — learned associations, not causation.", 18, SANS, BRICK, bold=True)
+tx(s, 0.7, 5.5, 7.6, "What-If measures model sensitivity, not causation.", 18, SANS, BRICK, bold=True)
 tx(s, 0.7, 6.2, 7.6, "Source: bonus + assistant verification docs", 18, MONO, MUT)
 footer(s, 9)
 notes(s, note_text(8))
@@ -307,7 +309,7 @@ for tag, col, txt_ in lims:
     hline(s, 0.7, y, 11.93, DIV, 1.0)
     tx(s, 0.7, y + 0.06, 0.9, tag, 18, MONO, col)
     tx(s, 1.9, y + 0.06, 10.5, txt_, 18)
-    y += 0.42
+    y += 0.38
 tx(s, 0.7, y + 0.1, 11.9, "PRIORITISED FUTURE WORK", 18, MONO, PINE)
 y += 0.42
 for tag, txt_ in [("1", "Hurdle model — probability × basket value"),
@@ -316,7 +318,7 @@ for tag, txt_ in [("1", "Hurdle model — probability × basket value"),
     hline(s, 0.7, y, 11.93, DIV, 1.0)
     tx(s, 0.7, y + 0.06, 0.9, tag, 18, MONO, PINE)
     tx(s, 1.9, y + 0.06, 10.5, txt_, 18)
-    y += 0.38
+    y += 0.36
 tx(s, 0.7, y + 0.06, 7.6, "Source: ShopSense_AI_Report.pdf §6", 18, MONO, MUT)
 footer(s, 10)
 notes(s, note_text(9))

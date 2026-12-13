@@ -107,13 +107,13 @@ table.personas th, table.personas td { padding-left: 0.1in; padding-right: 0.1in
 /* Two-column hairline split */
 .split { display: flex; gap: 0.7in; margin-top: 0.2in; }
 .split > div { flex: 1; }
-.split.bonus > div:last-child { flex: 1.6; }
+.split.bonus > div:last-child { flex: 1.15; }
 .col-head { font-family: "IBM Plex Mono", monospace; font-size: 18pt; color: #0F5B4E; border-top: 3pt solid #0F5B4E; padding-top: 0.15in; margin: 0 0 0.18in 0; }
 .col-head.brick { color: #B5482B; border-top-color: #B5482B; }
 ul.tight { margin: 0; padding-left: 0.35in; }
 ul.tight li { margin-bottom: 0.14in; }
 
-.disclaimer { border-top: 1.5pt solid #B5482B; color: #B5482B; font-weight: 600; padding-top: 0.18in; margin-top: 0.3in; max-width: 7.6in; }
+.disclaimer { border-top: 1.5pt solid #B5482B; color: #B5482B; font-weight: 600; padding-top: 0.18in; margin-top: 0.18in; max-width: 7.6in; }
 
 /* Limits list */
 .limits { border-top: 1pt solid #D8D3C8; }
