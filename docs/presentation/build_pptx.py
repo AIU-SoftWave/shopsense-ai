@@ -92,13 +92,13 @@ def hline(s, x, y, w, color=DIV, weight=1.0):
     return ln
 
 
-def style_table(tbl, header_rows=1):
+def style_table(tbl):
     tbl.first_row = False
     tbl.horz_banding = False
-    for ri, row in enumerate(tbl.rows):
+    for row in tbl.rows:
         for cell in row.cells:
             cell.fill.solid()
-            cell.fill.fore_color.rgb = PAPER if ri == 0 else PAPER
+            cell.fill.fore_color.rgb = PAPER
             cell.margin_top = Inches(0.06); cell.margin_bottom = Inches(0.06)
             cell.margin_left = Inches(0.12); cell.margin_right = Inches(0.12)
 
@@ -116,7 +116,7 @@ if PRESERVED.exists():
         old_notes.append(sl.notes_slide.placeholders[1].text if sl.has_notes_slide else "")
 
 
-def N(i):
+def note_text(i):
     return old_notes[i] if i < len(old_notes) else ""
 
 
@@ -133,7 +133,7 @@ for i, (v, k) in enumerate([("12,330", "sessions (UCI)"), ("0.7521", "held-out P
     tx(s, x, 6.55, 3.0, k, 18, SANS, GREY_LT)
 tx(s, 0.7, 7.02, 9.0, "shopsense.asaleh.dev", 18, MONO, GREY_LT)
 tx(s, 11.2, 7.02, 1.43, "01 / 12", 18, MONO, GREY_LT, align=PP_ALIGN.RIGHT)
-notes(s, N(0))
+notes(s, note_text(0))
 
 # 2 · PROBLEM
 s = slide()
@@ -142,7 +142,7 @@ tx(s, 0.7, 2.28, 11.9, "Most sessions never buy. ShopSense AI scores intent, seg
 s.shapes.add_picture(str(SHOTS / "overview_crop.png"), Inches(0.7), Inches(3.05), Inches(11.93), Inches(3.35))
 tx(s, 0.7, 6.55, 11.9, "Live app · / (overview) · shopsense.asaleh.dev", 18, MONO, MUT)
 footer(s, 2)
-notes(s, N(1))
+notes(s, note_text(1))
 
 # 3 · DATASET & EDA chart
 s = slide()
@@ -160,7 +160,7 @@ for i, (m, v) in enumerate(months):
 hline(s, 0.7, base_y, 11.93, INK, 1.5)
 tx(s, 0.7, 6.55, 11.9, "Conversion rate (%) by month — UCI Online Shoppers, 12,330 raw sessions. PageValues > 0: 56.34% convert; = 0: 3.85%.", 18, SANS, MUT, h=0.75)
 footer(s, 3)
-notes(s, N(2))
+notes(s, note_text(2))
 
 # 4 · PREPARATION
 s = slide()
@@ -178,7 +178,7 @@ for i, (lab, body) in enumerate(steps):
     tx(s, x, 4.35, 2.15, body, 18, h=1.4)
 tx(s, 0.7, 6.35, 11.9, "Source: artifacts/preprocessing_summary.json · src/preprocessing.py", 18, MONO, MUT)
 footer(s, 4)
-notes(s, N(3))
+notes(s, note_text(3))
 
 # 5 · ABLATION
 s = slide()
@@ -197,7 +197,7 @@ for gi, (lab, full, wo) in enumerate(groups):
 hline(s, 0.7, base_y, 11.93, INK, 1.5)
 tx(s, 0.7, 6.55, 11.9, "Pine = full · brick = without PageValues · Source: metrics.json", 18, MONO, MUT)
 footer(s, 5)
-notes(s, N(4))
+notes(s, note_text(4))
 
 # 6 · MODELS (stage table)
 s = slide()
@@ -224,7 +224,7 @@ for ri, row in enumerate(rows):
         run.font.bold = (ri == 0 or ri == 3)
 tx(s, 0.7, 6.15, 11.9, "Source: artifacts/metrics.json (cv_comparison, winner) · SMOTE and weighting evaluated, not selected", 18, MONO, MUT, h=0.75)
 footer(s, 6)
-notes(s, N(5))
+notes(s, note_text(5))
 
 # 7 · PERSONAS (train table)
 s = slide()
@@ -251,7 +251,7 @@ for ri, row in enumerate(rows):
         run.font.bold = (ri == 0)
 tx(s, 0.7, 5.9, 11.9, "Train-split means · Source: artifacts/cluster_profiles.json", 18, MONO, MUT)
 footer(s, 7)
-notes(s, N(6))
+notes(s, note_text(6))
 
 # 8 · SHAP (screenshot)
 s = slide()
@@ -261,7 +261,7 @@ s.shapes.add_picture(str(SHOTS / "predict_shap_crop.png"), Inches(0.7), Inches(2
 tx(s, 0.7, 6.0, 11.9, "Live app · /predict — local TreeExplainer top-5 drivers, signed by direction", 18, MONO, MUT)
 tx(s, 0.7, 6.5, 11.9, "Source: metrics.json · Global |SHAP| top: PageValues 1.50, Month_May 0.71", 18, MONO, MUT)
 footer(s, 8)
-notes(s, N(7))
+notes(s, note_text(7))
 
 # 9 · BONUS (complete-sentence title)
 s = slide()
@@ -272,7 +272,7 @@ hline(s, 0.7, 5.3, 11.93, BRICK, 1.5)
 tx(s, 0.7, 5.5, 11.9, "What-If measures model sensitivity — learned associations, not causation.", 18, SANS, BRICK, bold=True)
 tx(s, 0.7, 6.2, 11.9, "Source: docs/bonus_verification.md · docs/assistant_verification.md", 18, MONO, MUT)
 footer(s, 9)
-notes(s, N(8))
+notes(s, note_text(8))
 
 # 10 · LIMITATIONS
 s = slide()
@@ -291,7 +291,7 @@ for tag, col, txt_ in lims:
     y += 0.55
 tx(s, 0.7, y + 0.15, 11.9, "Source: docs/ShopSense_AI_Report.pdf §6", 18, MONO, MUT)
 footer(s, 10)
-notes(s, N(9))
+notes(s, note_text(9))
 
 # 11 · CONCLUSION
 s = slide()
@@ -320,7 +320,7 @@ for ri, row in enumerate(rows):
         run.font.bold = (ri == 0)
 tx(s, 0.7, 6.15, 11.9, "Every number: artifacts/*.json · docs/*_verification.md", 18, MONO, MUT)
 footer(s, 11)
-notes(s, N(10))
+notes(s, note_text(10))
 
 # 12 · THANK YOU
 s = slide(INK)
@@ -331,7 +331,7 @@ tx(s, 0.7, 4.0, 11.9, "shopsense.asaleh.dev", 26, MONO, PAPER)
 tx(s, 0.7, 4.85, 11.9, "Final report: docs/ShopSense_AI_Report.pdf", 18, SANS, GREY_LT)
 tx(s, 0.7, 7.02, 9.0, "Data Mining (AIE323) · Alamein International University", 18, MONO, GREY_LT)
 tx(s, 11.2, 7.02, 1.43, "12 / 12", 18, MONO, GREY_LT, align=PP_ALIGN.RIGHT)
-notes(s, N(11))
+notes(s, note_text(11))
 
 prs.save(str(OUT))
 print(f"Wrote {OUT} ({OUT.stat().st_size} bytes), slides={len(prs.slides._sldIdLst)}")
